@@ -1,0 +1,138 @@
+name: territory-creation-ex
+version: "1.0.0"
+initial_node: 01_extract_alterego_spec
+
+complexity_threshold:
+  layers: 3
+  nodes: 5
+
+variables:
+  alterego_name: ""
+  alterego_role: ""
+  inviolable_objective: ""
+
+nodes:
+  01_extract_alterego_spec:
+    type: action
+    title: "Extract Alter Ego Territory & Objective Specification"
+    brief:
+      purpose: "Define the Alter Ego subagent's inviolable optimization objective (Pareto loss dimension), role, tool authority scope, and isolated workspace boundary. Vague boundaries lead to context bleed and conflicting agent mutations."
+      input_from: "User request or Master Orchestrator task assignment"
+      input_standard: "Natural language request defining subagent intent or Sakura Five archetype assignment"
+      output_artifacts:
+        - "artifacts/subagent_spec.json"
+      success_criteria:
+        - "subagent_spec.json contains non-empty fields: name (string), role (string), inviolable_objective (string), tool_authority (array >= 1), workspace_dir (string)"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Analyze the request for Alter Ego subagent "{{alterego_name}}" with role "{{alterego_role}}".
+      Consult references/alterego_archetypes.md for archetype definitions and loss functions.
+      Define:
+        - Inviolable Objective (e.g. min(Latency), min(VRAM), max(Context), min(Hallucination), max(Schema))
+        - Tool Authority (exclusive set of tools allowed for this territory)
+        - Workspace Directory (e.g. Subagents/{{alterego_name}}/)
+      Output artifacts/subagent_spec.json matching the success criteria in the brief.
+    required_artifacts:
+      - id: subagent_spec
+        type: file
+        path: "artifacts/subagent_spec.json"
+    gate:
+      type: file_exists
+      path: "artifacts/subagent_spec.json"
+    on_success: 02_scaffold_subagent
+
+  02_scaffold_subagent:
+    type: action
+    title: "Scaffold Alter Ego Workspace & AGENTS.md"
+    brief:
+      purpose: "Initialize isolated subagent directory structure and generate persona AGENTS.md with the non-negotiable optimization objective."
+      input_from: "01_extract_alterego_spec (artifacts/subagent_spec.json)"
+      input_standard: "Valid subagent_spec.json"
+      output_artifacts:
+        - "artifacts/scaffold_log.txt"
+      success_criteria:
+        - "Subagents/{{alterego_name}}/AGENTS.md exists and contains the inviolable objective"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Execute scaffolding:
+      bun scripts/scaffold_subagent.ts --name "{{alterego_name}}" --role "{{alterego_role}}" --objective "{{inviolable_objective}}" > artifacts/scaffold_log.txt
+    required_artifacts:
+      - id: scaffold_log
+        type: file
+        path: "artifacts/scaffold_log.txt"
+    gate:
+      type: file_exists
+      path: "artifacts/scaffold_log.txt"
+    on_success: 03_bind_tools_and_skills
+
+  03_bind_tools_and_skills:
+    type: action
+    title: "Bind Tool Authorities & Skills Territory"
+    brief:
+      purpose: "Configure tool permissions, MCP access, and skills allowed within this subagent's execution territory to prevent unauthorized actions."
+      input_from: "01_extract_alterego_spec"
+      input_standard: "Valid subagent_spec.json"
+      output_artifacts:
+        - "artifacts/territory_config.json"
+      success_criteria:
+        - "territory_config.json specifies allowed_tools and allowed_skills for this subagent"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Specify tool bindings and skill scopes for {{alterego_name}}.
+      Save configuration to artifacts/territory_config.json:
+      {
+        "name": "{{alterego_name}}",
+        "inviolable_objective": "{{inviolable_objective}}",
+        "allowed_tools": ["tool1", "tool2"],
+        "assigned_skills": ["skill1"],
+        "workspace_isolated": true
+      }
+    required_artifacts:
+      - id: territory_config
+        type: file
+        path: "artifacts/territory_config.json"
+    gate:
+      type: file_exists
+      path: "artifacts/territory_config.json"
+    on_success: 04_verify_isolation
+
+  04_verify_isolation:
+    type: action
+    title: "Verify Territory Isolation & Objective Purity"
+    brief:
+      purpose: "Audit the subagent workspace to guarantee zero context contamination, strict tool boundary compliance, and proper Pareto trade-off protocol."
+      input_from: "03_bind_tools_and_skills"
+      input_standard: "Valid territory_config.json"
+      output_artifacts:
+        - "artifacts/isolation_audit.json"
+      success_criteria:
+        - "isolation_audit.json contains passed: true, checks_verified: array >= 3"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Verify territory isolation:
+      1. Ensure AGENTS.md exists with clean instructions.
+      2. Verify tool authority does not leak out-of-territory write permissions.
+      3. Confirm proposal mechanism for Pareto trade-offs is declared.
+      Output artifacts/isolation_audit.json with verification results.
+    required_artifacts:
+      - id: isolation_audit
+        type: file
+        path: "artifacts/isolation_audit.json"
+    gate:
+      type: file_exists
+      path: "artifacts/isolation_audit.json"
+    on_success: 05_checkpoint_deploy
+
+  05_checkpoint_deploy:
+    type: checkpoint
+    title: "Alter Ego Territory Deployment Review"
+    review_prompt: |
+      Review Alter Ego territory setup:
+      - Inspect artifacts/subagent_spec.json, artifacts/territory_config.json, and artifacts/isolation_audit.json
+      - Confirm subagent {{alterego_name}} is ready for autonomous dispatch under BB's arbitration
+    required_params:
+      - name: approved
+        type: boolean
+        description: "Set to true to deploy Alter Ego subagent"
+    on_approval: COMPLETED
+    on_rejection: 01_extract_alterego_spec

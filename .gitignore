@@ -1,0 +1,5 @@
+node_modules/
+.agents/items/
+dist/tmp/
+*.log
+.DS_Store

@@ -1,0 +1,31 @@
+---
+name: {{skill_name}}
+description: "{{skill_description}}. USE ONLY WHEN: {{use_when_trigger}}. DO NOT USE FOR: {{do_not_use_trigger}}."
+dependencies:
+  mcp:
+    - {{mcp_dependency}}
+---
+
+# Skill: {{skill_name}}
+
+## Core Philosophy & Design Mentality
+
+> **Discriminative Activation & Minimal Context Bloat**
+> 1. **Zero Fluff Frontmatter**: Description fields exist strictly as a discriminative gate to avoid false-positive triggers. Never write promotional or generic copy.
+> 2. **Deterministic Control**: All decision nodes, gates, and parallel states are managed deterministically.
+> 3. **Progressive Disclosure**: Keep SKILL.md under 500 lines. Move reference material to references/ and executable code to scripts/.
+
+## Instructions
+<instructions>
+--- CONSTRUCTOR (Guard Gate & Initialization) ---
+1. **INPUT — VALIDATE (Required: [REQUIRED_INPUTS]).**
+2. **IF MISSING:** **ASK_USER — "Please provide required inputs."**
+3. **STATE — INIT.**
+
+--- EXECUTION LOOP ---
+4. **STEP_01 — LOAD & EXECUTE.**
+5. **[GATE] — VERIFY SUCCESS.**
+
+--- SYNTHESIS ---
+6. **FINAL_REPORT — NARRATE.**
+</instructions>

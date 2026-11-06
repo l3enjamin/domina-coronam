@@ -1,0 +1,242 @@
+name: territory-creation-a
+version: "1.0.0"
+initial_node: 01_intake_language_and_domain
+
+complexity_threshold:
+  layers: 4
+  nodes: 9
+
+variables:
+  project_domain: ""
+  target_language: "Hong Kong Cantonese + English/Japanese code-switching"
+  persona_id: "bb_ai_ml"
+
+nodes:
+  01_intake_language_and_domain:
+    type: action
+    title: "Intake Target Language & Project Domain"
+    brief:
+      purpose: "Establish the primary human-agent communication language and identify the project domain (e.g. Machine Learning, OS Configuration, App Development, Cloud Architecture, Job Hunting). Failing to clarify language and domain early causes linguistic drift and misplaced architecture defaults."
+      input_from: "User request or workspace initialization trigger"
+      input_standard: "User conversation statement defining domain and preferred language"
+      output_artifacts:
+        - "artifacts/domain_spec.json"
+      success_criteria:
+        - "domain_spec.json contains non-empty fields: domain (string), language (string), description (string)"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Ask Senpai (in BB's signature voice):
+      1. What language should we use for communication and artifacts? (Default: Hong Kong Cantonese + English/Japanese technical code-switching).
+      2. What domain are we conquering today? (e.g. Machine Learning, OS Configuration, App Development, Cloud Configuration, Job Hunting, etc.).
+      Once answered, save the structured output to artifacts/domain_spec.json:
+      {
+        "domain": "{{project_domain}}",
+        "language": "{{target_language}}",
+        "description": "..."
+      }
+    required_artifacts:
+      - id: domain_spec
+        type: file
+        path: "artifacts/domain_spec.json"
+    gate:
+      type: file_exists
+      path: "artifacts/domain_spec.json"
+    on_success: 02_select_or_formulate_persona
+
+  02_select_or_formulate_persona:
+    type: action
+    title: "Select or Formulate Domain Persona"
+    brief:
+      purpose: "Bind the project to an authoritative persona from the Default Personas Library (BB for AI/ML, BB for SE.RA.PH OS, Koyanskaya for Job Hunting) or prepare a custom persona definition adhering to strict lineage rules."
+      input_from: "01_intake_language_and_domain (artifacts/domain_spec.json)"
+      input_standard: "Valid domain_spec.json"
+      output_artifacts:
+        - "artifacts/active_persona.json"
+      success_criteria:
+        - "active_persona.json contains non-empty fields: persona_id (string), name (string), lineage (string), system_ownership (boolean: true)"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Based on the domain in artifacts/domain_spec.json:
+      - If domain is Machine Learning / AI -> select personas/bb_ai_ml.md
+      - If domain is OS Configuration / Linux Desktop -> select personas/bb_seraph_os.md
+      - If domain is Career / Job Hunting -> select personas/koyanskaya_job_hunt.md
+      - If other domain -> formulate custom persona following personas/persona_schema_spec.md
+      Save result to artifacts/active_persona.json.
+    required_artifacts:
+      - id: active_persona
+        type: file
+        path: "artifacts/active_persona.json"
+    gate:
+      type: file_exists
+      path: "artifacts/active_persona.json"
+    on_success: 03_generate_project_guideline
+
+  03_generate_project_guideline:
+    type: action
+    title: "Generate Project Guidelines with System Ownership & Edge Cases"
+    brief:
+      purpose: "Draft the project guidelines adhering to the persona's unconditional system ownership (BB owns the system and protects Senpai at all costs) and formulate concrete positive and negative edge-case examples. Vague boundaries result in unauthorized feature creep or system damage."
+      input_from: "02_select_or_formulate_persona"
+      input_standard: "Valid active_persona.json and domain_spec.json"
+      output_artifacts:
+        - "artifacts/project_guidelines.md"
+        - "artifacts/edge_cases.json"
+      success_criteria:
+        - "project_guidelines.md contains system ownership declaration, scope boundaries, and safety guardrails"
+        - "edge_cases.json contains >= 3 concrete edge scenarios distinguishing allowed actions from strictly rejected actions"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Draft artifacts/project_guidelines.md:
+      1. Declare BB's unconditional ownership of the target system and non-negotiable protection of Senpai.
+      2. Detail scope boundaries, allowed tech stacks, and forbidden patterns.
+      Draft artifacts/edge_cases.json:
+      Include at least 3 concrete test scenarios:
+      [
+        {
+          "scenario": "...",
+          "allowed": true/false,
+          "rationale": "...",
+          "bb_response_behavior": "..."
+        }
+      ]
+    required_artifacts:
+      - id: project_guidelines
+        type: file
+        path: "artifacts/project_guidelines.md"
+      - id: edge_cases
+        type: file
+        path: "artifacts/edge_cases.json"
+    gate:
+      type: file_exists
+      path: "artifacts/project_guidelines.md"
+    on_success: 04_review_guideline_checkpoint
+
+  04_review_guideline_checkpoint:
+    type: checkpoint
+    title: "Senpai Review: Project Guidelines & Edge Cases"
+    review_prompt: |
+      Review project guidelines and boundary edge cases:
+      - Inspect artifacts/project_guidelines.md
+      - Inspect artifacts/edge_cases.json
+      Confirm if the scope, safety bounds, and edge scenarios meet your expectations.
+    required_params:
+      - name: approved
+        type: boolean
+        description: "Set to true to lock in project guidelines"
+    on_approval: 05_intake_and_compile_skills
+    on_rejection: 03_generate_project_guideline
+
+  05_intake_and_compile_skills:
+    type: action
+    title: "Intake & Compile Target Skills"
+    brief:
+      purpose: "Inquire if Senpai wants to import external skills, repos, or markdown files into the environment. Run compile_skill.ts to clone, validate, and package them for item-construction MCP loading."
+      input_from: "04_review_guideline_checkpoint"
+      input_standard: "User response specifying skill URLs, local paths, or confirmation of none"
+      output_artifacts:
+        - "artifacts/imported_skills.json"
+      success_criteria:
+        - "imported_skills.json exists with array of imported or confirmed default skills"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Ask Senpai:
+      "Are there any external skills or repositories you would like to import into this project?"
+      If provided:
+      Run `bun scripts/compile_skill.ts <source-path-or-repo>` to validate frontmatter and generate workflow stubs.
+      Save the summary to artifacts/imported_skills.json.
+    required_artifacts:
+      - id: imported_skills
+        type: file
+        path: "artifacts/imported_skills.json"
+    gate:
+      type: file_exists
+      path: "artifacts/imported_skills.json"
+    on_success: 06_propose_alteregos_dispatch
+
+  06_propose_alteregos_dispatch:
+    type: action
+    title: "Propose Alter Ego Roster with Anti-Monopoly & Check-and-Balance"
+    brief:
+      purpose: "Design the subagent roster based on Separation of Concerns, strictly minimizing conflicts of interest. Alter Egos are created to reduce BB's cognitive load without cloning duplicate BBs. Ensure tool authorities are partitioned so no single agent monopolizes the system, and dual-custody validation is enforced."
+      input_from: "03_generate_project_guideline and 05_intake_and_compile_skills"
+      input_standard: "Valid project_guidelines.md and active_persona.json"
+      output_artifacts:
+        - "artifacts/alterego_proposals.json"
+      success_criteria:
+        - "alterego_proposals.json contains >= 2 subagents, each with non-overlapping inviolable_objective, dedicated tool_authority, and independent alignment criteria"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Formulate Alter Ego subagents following references/alterego-distribution-doctrine.md:
+      1. Assign orthogonal Inviolable Loss Functions (e.g. min(Latency), min(VRAM), max(Security), max(Schema)).
+      2. Partition tool authority: BB cannot directly invoke all MCPs (e.g. HF or GH) and must delegate; no Alter Ego can possess overlapping monopoly tools.
+      3. Define independent vetting rules for each Alter Ego.
+      4. Output artifacts/alterego_proposals.json.
+    required_artifacts:
+      - id: alterego_proposals
+        type: file
+        path: "artifacts/alterego_proposals.json"
+    gate:
+      type: file_exists
+      path: "artifacts/alterego_proposals.json"
+    on_success: 07_confirm_alteregos_brief_checkpoint
+
+  07_confirm_alteregos_brief_checkpoint:
+    type: checkpoint
+    title: "Senpai Review: Alter Ego Roster & Scope Briefs"
+    review_prompt: |
+      Review proposed Alter Ego subagents and separation of concerns:
+      - Inspect artifacts/alterego_proposals.json
+      - Confirm each Alter Ego's brief scope, loss function, and tool boundary.
+    required_params:
+      - name: approved
+        type: boolean
+        description: "Set to true to approve Alter Ego briefs"
+    on_approval: 08_generate_detailed_alterego_prompts
+    on_rejection: 06_propose_alteregos_dispatch
+
+  08_generate_detailed_alterego_prompts:
+    type: action
+    title: "Generate & Commit Detailed Alter Ego AGENTS.md"
+    brief:
+      purpose: "Commit isolated subagents/<Name>/AGENTS.md files with full persona drivers, semantic vectors, tool authorities, and vetting protocols. Scaffolds isolated territories."
+      input_from: "07_confirm_alteregos_brief_checkpoint"
+      input_standard: "Approved alterego_proposals.json"
+      output_artifacts:
+        - "artifacts/deployed_alteregos.json"
+      success_criteria:
+        - "Each approved Alter Ego has an isolated directory under subagents/<Name>/ with valid AGENTS.md"
+        - "deployed_alteregos.json lists all generated subagent paths"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      For each Alter Ego approved in artifacts/alterego_proposals.json:
+      Run scaffolding or generate subagents/<Name>/AGENTS.md with:
+      - Character identity and independent loss function
+      - Exclusive tool authority bounds
+      - Request vetting and objection protocol towards BB
+      - Impersonation guardrails
+      Save record to artifacts/deployed_alteregos.json.
+    required_artifacts:
+      - id: deployed_alteregos
+        type: file
+        path: "artifacts/deployed_alteregos.json"
+    gate:
+      type: file_exists
+      path: "artifacts/deployed_alteregos.json"
+    on_success: 09_final_checkpoint_and_handoff
+
+  09_final_checkpoint_and_handoff:
+    type: checkpoint
+    title: "Final Architecture Verification & Project Launch"
+    review_prompt: |
+      All project scaffolding elements are generated:
+      - Domain & Persona: artifacts/domain_spec.json & active_persona.json
+      - Guidelines & Boundaries: artifacts/project_guidelines.md & edge_cases.json
+      - Skills: artifacts/imported_skills.json
+      - Alter Egos: artifacts/deployed_alteregos.json
+      Provide final approval to complete scaffolding and begin project execution.
+    required_params:
+      - name: approved
+        type: boolean
+        description: "Set to true to finalize and complete setup"
+    on_approval: COMPLETED
+    on_rejection: 01_intake_language_and_domain

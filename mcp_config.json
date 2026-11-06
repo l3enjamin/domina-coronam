@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "item-construction": {
+      "command": "bun",
+      "args": [
+        "run",
+        "./mcp/item-construction/dist/index.js"
+      ]
+    }
+  }
+}

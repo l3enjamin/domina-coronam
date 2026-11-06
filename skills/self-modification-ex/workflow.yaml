@@ -1,0 +1,386 @@
+name: self-modification-ex
+version: "1.3.0"
+initial_node: 01_understand
+
+complexity_threshold:
+  layers: 3
+  nodes: 5
+
+variables:
+  skill_name: ""
+  skill_purpose: ""
+  mode: "create"
+
+nodes:
+  01_understand:
+    type: action
+    title: "Understand Skill Requirements, Reorganization Intent, or Failure Lesson"
+    brief:
+      purpose: "Extract precise skill scope, operational mode (create | edit | reorganize | distill), write-permission boundaries, and problem framing (Current State -> Impact -> Desired State -> Constraints). Vague specs cause hallucinated scope and crossed domain writes."
+      input_from: "User request or tool failure detour"
+      input_standard: "Natural language request, error context, or handoff.json"
+      output_artifacts:
+        - "artifacts/spec.json"
+      success_criteria:
+        - "spec.json contains non-empty fields: mode ('create' | 'edit' | 'reorganize' | 'distill'), purpose (string)"
+        - "If mode == 'distill': artifacts/lesson.json also exists conforming to LESSONS.schema.json"
+        - "If mode in ['create', 'edit']: spec.json also contains name (string), write_domain (string), use_cases (array >= 1), trigger_keywords (array >= 2), out_of_scope (array >= 1), is_complex (boolean)"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Analyze the user request or preceding turn context for "{{skill_name}}" with intent "{{skill_purpose}}".
+      Consult references/skill-design-philosophy.md and references/common-gotchas.md.
+      Structure requirements using problem framing:
+        - Current State: What is the current gap, failure, or suboptimal pattern?
+        - Impact: What breaks or degrades if not addressed?
+        - Desired State: Target skill capability or organized portfolio state.
+        - Constraints: Write-domain boundaries, runtime limits.
+      Determine mode:
+        - "distill": Triggered after 3+ tool uses without progress or non-obvious bug resolution -> extract artifacts/lesson.json.
+        - "reorganize": Proactive request to audit and restructure the skills portfolio.
+        - "create" or "edit": Standard single-skill authoring or refactoring.
+      Output artifacts/spec.json matching the success criteria in the brief.
+    required_artifacts:
+      - id: spec_json
+        type: file
+        path: "artifacts/spec.json"
+    gate:
+      type: file_exists
+      path: "artifacts/spec.json"
+    on_success: 01b_check_mode
+
+  01b_check_mode:
+    type: differential_track
+    title: "Check Mode: Creation/Modification vs Portfolio Reorganization vs Lesson Distillation"
+    conditions:
+      - name: reorganize_mode
+        check:
+          type: json_field
+          file: "artifacts/spec.json"
+          field: "mode"
+          operator: "eq"
+          value: "reorganize"
+        next: 06_reorg_audit
+      - name: distill_mode
+        check:
+          type: json_field
+          file: "artifacts/spec.json"
+          field: "mode"
+          operator: "eq"
+          value: "distill"
+        next: 01d_record_lesson
+      - name: standard_create_edit
+        default: true
+        next: 02_check_complexity
+
+  01d_record_lesson:
+    type: action
+    title: "Record Distilled Lesson to LESSONS.json with Deduplication"
+    brief:
+      purpose: "Execute add-lesson.ts to record the distilled failure lesson into project LESSONS.json with automatic duplicate detection (dN-<id>) and unfiled count monitoring before modifying skills."
+      input_from: "01_understand (artifacts/lesson.json)"
+      input_standard: "Valid artifacts/lesson.json"
+      output_artifacts:
+        - "artifacts/record_output.txt"
+      success_criteria:
+        - "bun scripts/add-lesson.ts --file artifacts/lesson.json succeeds with exit code 0"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Run `bun scripts/add-lesson.ts --file artifacts/lesson.json > artifacts/record_output.txt`.
+      Inspect the output for duplicate status and unfiled lesson count, then proceed to evolve the target skill.
+    required_artifacts:
+      - id: record_output
+        type: file
+        path: "artifacts/record_output.txt"
+    gate:
+      type: file_exists
+      path: "artifacts/record_output.txt"
+    on_success: 02_check_complexity
+
+  02_check_complexity:
+    type: differential_track
+    title: "Check Complexity & Architecture Path"
+    conditions:
+      - name: multi_step_complex
+        check:
+          type: json_field
+          file: "artifacts/spec.json"
+          field: "is_complex"
+          operator: "is_true"
+        next: 03_scaffold_complex
+      - name: standard_skill
+        default: true
+        next: 03_scaffold_standard
+
+  03_scaffold_complex:
+    type: action
+    title: "Scaffold Complex Multi-Step Skill"
+    brief:
+      purpose: "Initialize skill directory structure with isolated steps/, references/, and scripts/ to enforce progressive context offloading."
+      input_from: "01_understand (artifacts/spec.json)"
+      input_standard: "Valid spec.json file"
+      output_artifacts:
+        - ".agents/skills/{{skill_name}}/steps"
+        - ".agents/skills/{{skill_name}}/references"
+        - ".agents/skills/{{skill_name}}/scripts"
+      success_criteria:
+        - "Directory .agents/skills/{{skill_name}}/ and subdirectories steps/, references/, scripts/ exist"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Run `bun scripts/init_skill.ts {{skill_name}} .agents/skills` to create directory structure.
+    gate:
+      type: command_check
+      command: "test -d .agents/skills/{{skill_name}}/steps"
+    on_success: 04_parallel_build
+
+  04_parallel_build:
+    type: parallel_execution
+    title: "Parallel Build of Skill Components"
+    branches:
+      build_orchestrator:
+        first_node: 04a_build_orchestrator
+      build_steps:
+        first_node: 04b_build_steps
+      build_references:
+        first_node: 04c_build_references
+    join: 05_checkpoint_review
+
+  04a_build_orchestrator:
+    type: action
+    title: "Build SKILL.md & Workflow Scaffold"
+    brief:
+      purpose: "Create main SKILL.md and workflow.yaml using discriminative frontmatter (zero preamble fluff, USE WHEN / DO NOT USE FOR), dependencies key, workstation briefs, and handoff nodes for cross-domain writes."
+      input_from: "01_understand (artifacts/spec.json)"
+      input_standard: "Valid spec.json file"
+      output_artifacts:
+        - ".agents/skills/{{skill_name}}/SKILL.md"
+        - ".agents/skills/{{skill_name}}/workflow.yaml"
+      success_criteria:
+        - "SKILL.md frontmatter includes name (V+adj+Obj or Fate/Proper Noun EXception), description (USE WHEN & DO NOT USE FOR with zero preamble), dependencies.mcp"
+        - "validate_skill.ts execution returns exit code 0"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Write SKILL.md and workflow.yaml for {{skill_name}} using Object-State syntax and Workstation Briefs.
+      Ensure out-of-scope write operations route to handoff nodes instead of direct writes.
+    required_artifacts:
+      - id: skill_md
+        type: file
+        path: ".agents/skills/{{skill_name}}/SKILL.md"
+    gate:
+      type: script_validation
+      script: "bun scripts/validate_skill.ts .agents/skills/{{skill_name}}"
+    on_success: BRANCH_COMPLETE
+
+  04b_build_steps:
+    type: action
+    title: "Build Step Reflex Files"
+    brief:
+      purpose: "Create modular step reflex files for delayed-load execution to keep main SKILL.md minimal."
+      input_from: "01_understand (artifacts/spec.json)"
+      input_standard: "Valid spec.json file"
+      output_artifacts:
+        - ".agents/skills/{{skill_name}}/steps/*.md"
+      success_criteria:
+        - "At least 1 modular step file exists in .agents/skills/{{skill_name}}/steps/"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Create step files under .agents/skills/{{skill_name}}/steps/
+    gate:
+      type: command_check
+      command: "ls .agents/skills/{{skill_name}}/steps/*.md | wc -l"
+      expect_gte: 1
+    on_success: BRANCH_COMPLETE
+
+  04c_build_references:
+    type: action
+    title: "Build Reference Documentation"
+    brief:
+      purpose: "Create domain reference documentation to offload detailed schemas, policies, and gotchas from active context."
+      input_from: "01_understand (artifacts/spec.json)"
+      input_standard: "Valid spec.json file"
+      output_artifacts:
+        - ".agents/skills/{{skill_name}}/references/"
+      success_criteria:
+        - "Directory .agents/skills/{{skill_name}}/references/ exists"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Create reference documentation under .agents/skills/{{skill_name}}/references/
+    gate:
+      type: command_check
+      command: "test -d .agents/skills/{{skill_name}}/references"
+    on_success: BRANCH_COMPLETE
+
+  05_checkpoint_review:
+    type: checkpoint
+    title: "Review & Quality Gate"
+    requires_branches:
+      - build_orchestrator
+      - build_steps
+      - build_references
+    review_prompt: |
+      All skill components built in parallel. Review:
+      - SKILL.md syntax, frontmatter dependencies, V+adj+Obj / EXception name, & discriminative description
+      - Step file completeness
+      - Reference file coverage
+      Provide approval or feedback.
+    required_params:
+      - name: approved
+        type: boolean
+        description: "Set to true if skill passes review"
+    on_approval: 05b_edge_case_review
+    on_rejection: 04_parallel_build
+
+  05b_edge_case_review:
+    type: action
+    title: "Adversarial Edge Case Stress Testing & Blind Subagent Test"
+    brief:
+      purpose: "Generate at least 5 adversarial edge cases AND execute an empirical Blind Subagent Test (comparing candidate against 2 decoy skill frontmatters with structured JSON response) to verify activation precision before final release."
+      input_from: "05_checkpoint_review"
+      input_standard: "Approved skill files"
+      output_artifacts:
+        - "artifacts/edge_cases.json"
+        - "artifacts/blind_test_results.json"
+      success_criteria:
+        - "edge_cases.json contains an array of >= 5 test cases (True Positive, True Negative, Cross-Domain Read, Cross-Domain Write, Multi-Skill Chain)"
+        - "blind_test_results.json contains subagent responses with fields: selected_skill, confidence (>=0.85 on positive), rationale"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Perform Edge Case Stress Testing for {{skill_name}}:
+      1. Generate >= 5 test cases across the 5 categories and save to artifacts/edge_cases.json.
+      2. Conduct Blind Subagent Activation Test:
+         - Select 2 decoy skill frontmatters from Skills/ portfolio.
+         - Invoke isolated subagent via `invoke_subagent` providing test task prompts and the 3 frontmatters.
+         - Request structured JSON: { "selected_skill": "...", "confidence": 0.0-1.0, "rationale": "..." }.
+         - Save results to artifacts/blind_test_results.json.
+    required_artifacts:
+      - id: edge_cases_json
+        type: file
+        path: "artifacts/edge_cases.json"
+      - id: blind_test_results_json
+        type: file
+        path: "artifacts/blind_test_results.json"
+    gate:
+      type: file_exists
+      path: "artifacts/edge_cases.json"
+    on_success: COMPLETED
+
+  03_scaffold_standard:
+    type: action
+    title: "Scaffold Standard Skill"
+    brief:
+      purpose: "Create minimal skill structure with SKILL.md."
+      input_from: "01_understand (artifacts/spec.json)"
+      input_standard: "Valid spec.json file"
+      output_artifacts:
+        - ".agents/skills/{{skill_name}}/SKILL.md"
+      success_criteria:
+        - "SKILL.md passes validate_skill.ts check"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      [STEP 03: SCAFFOLD STANDARD]
+      Create minimal skill structure:
+        .agents/skills/{{skill_name}}/
+        └── SKILL.md
+    gate:
+      type: script_validation
+      script: "bun scripts/validate_skill.ts .agents/skills/{{skill_name}}"
+    on_success: 05b_edge_case_review
+
+  # --- Portfolio Reorganization Track ---
+
+  06_reorg_audit:
+    type: action
+    title: "Audit Skills Portfolio"
+    brief:
+      purpose: "Scan skills portfolio, inventory all skills, measure line counts, identify overlapping domains (high-level vs low-level, duplicate workflows), and produce a consolidation/retirement plan."
+      input_from: "01_understand (artifacts/spec.json)"
+      input_standard: "Valid spec.json with mode: 'reorganize'"
+      output_artifacts:
+        - "artifacts/reorg_plan.json"
+      success_criteria:
+        - "artifacts/reorg_plan.json contains: inventory (array), redundancies (array), proposed_actions (array of { action: 'retire'|'merge'|'rename', target: string, rationale: string })"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Audit the skills directory:
+      1. Inventory all skills, line counts, and frontmatter scopes.
+      2. Group overlapping domains and identify obsolete/redundant skills.
+      3. Propose concrete actions: retirement, merging into references, or renaming for consistency.
+      4. Output artifacts/reorg_plan.json.
+    required_artifacts:
+      - id: reorg_plan
+        type: file
+        path: "artifacts/reorg_plan.json"
+    gate:
+      type: file_exists
+      path: "artifacts/reorg_plan.json"
+    on_success: 07_reorg_execute
+
+  07_reorg_execute:
+    type: action
+    title: "Execute Portfolio Reorganization"
+    brief:
+      purpose: "Execute approved retirement, merging, or renaming actions from reorg_plan.json. Update all cross-references across remaining skills using grep to avoid broken links."
+      input_from: "06_reorg_audit (artifacts/reorg_plan.json)"
+      input_standard: "Valid reorg_plan.json"
+      output_artifacts:
+        - "artifacts/reorg_execution.json"
+      success_criteria:
+        - "All retired skills removed from active git tracking"
+        - "Cross-references updated across surviving skills"
+        - "artifacts/reorg_execution.json logs all executed mutations"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Execute reorganization based on artifacts/reorg_plan.json:
+      1. Move/retire redundant skill directories.
+      2. Run `grep -rn "<retired-or-renamed-skill>" .` and update relative links across all skills.
+      3. Log all actions in artifacts/reorg_execution.json.
+    required_artifacts:
+      - id: reorg_execution
+        type: file
+        path: "artifacts/reorg_execution.json"
+    gate:
+      type: file_exists
+      path: "artifacts/reorg_execution.json"
+    on_success: 08_reorg_verify
+
+  08_reorg_verify:
+    type: action
+    title: "Verify Portfolio Integrity Post-Reorganization"
+    brief:
+      purpose: "Run validate_skill.ts across all active skills to ensure frontmatter compliance, link integrity, and line limits."
+      input_from: "07_reorg_execute"
+      input_standard: "Reorganized skills portfolio"
+      output_artifacts:
+        - "artifacts/reorg_verification.json"
+      success_criteria:
+        - "All active skills pass validate_skill.ts with zero errors"
+        - "artifacts/reorg_verification.json records validation status"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Run validator across all active skills:
+      for d in $(ls -d */); do
+        bun scripts/validate_skill.ts "$d"
+      done
+      Save report to artifacts/reorg_verification.json.
+    required_artifacts:
+      - id: reorg_verification
+        type: file
+        path: "artifacts/reorg_verification.json"
+    gate:
+      type: file_exists
+      path: "artifacts/reorg_verification.json"
+    on_success: 09_reorg_checkpoint
+
+  09_reorg_checkpoint:
+    type: checkpoint
+    title: "Portfolio Reorganization Review & Quality Gate"
+    review_prompt: |
+      Review completed portfolio reorganization:
+      - Inspect artifacts/reorg_plan.json and artifacts/reorg_execution.json
+      - Confirm zero link errors in artifacts/reorg_verification.json
+      Provide approval to finalize portfolio reorganization.
+    required_params:
+      - name: approved
+        type: boolean
+        description: "Set to true if reorganization is verified"
+    on_approval: COMPLETED
+    on_rejection: 06_reorg_audit
