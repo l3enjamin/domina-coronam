@@ -41,20 +41,20 @@ dependencies:
      - Portfolio reorganization (Mode: `reorganize` — audit and restructure skills).
      - Standard creation/modification (Mode: `create` or `edit`).
    - If skill creation and inputs missing, ask user for name and intent.
-2. **TOOL — ST_GRAPH_INIT_SESSION (scaffold_path: "./workflow.yaml", session_id: "self-mod-[TIMESTAMP]").**
+2. **TOOL — ITEM_INIT_SESSION (scaffold_path: "./workflow.yaml", session_id: "self-mod-[TIMESTAMP]").**
 
 --- EXECUTION LOOP (State Machine Teleprompter Dispatch) ---
-3. **LOOP — GET_ACTION (Tool: `st_graph_get_next_action`).**
+3. **LOOP — GET_ACTION (Tool: `item_get_next_action`).**
 4. **EVALUATE_RESPONSE:**
    - **IF `type == "prompt"`:**
      - **EXECUTE — Workstation brief & output requirements.**
-     - **SUBMIT — Tool `st_graph_submit_result` with generated artifacts and parameters.**
+     - **SUBMIT — Tool `item_submit_result` with generated artifacts and parameters.**
    - **IF `type == "fork"`:**
      - **DISPATCH — Subagents via `invoke_subagent`.**
-     - **CLAIM — Each subagent calls `st_graph_claim_branch` and executes its track.**
+     - **CLAIM — Each subagent calls `item_claim_branch` and executes its track.**
    - **IF `type == "review"`:**
      - **CHECKPOINT — Inspect completed branch / reorganization / lesson artifacts.**
-     - **APPROVE — Tool `st_graph_approve_checkpoint` (approved: true/false).**
+     - **APPROVE — Tool `item_approve_checkpoint` (approved: true/false).**
    - **IF `type == "handoff"`:**
      - **COMPLETE — Complete current session and follow handoff instructions to start target skill.**
    - **IF `type == "completed"`:**

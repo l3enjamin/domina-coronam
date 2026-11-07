@@ -1,12 +1,15 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "fs";
-import { resolve, dirname } from "path";
+import { resolve, dirname, join } from "path";
 import {
   SessionState,
   SessionConfig,
   WorkflowDefinition,
   NodeExecutionRecord,
   ArtifactRecord,
-  ApprovalRecord
+  ApprovalRecord,
+  IssueTreeState,
+  IssueTreeNode,
+  DecisionRecord
 } from "../types";
 import { FileLock } from "./file-lock";
 
@@ -75,6 +78,8 @@ export class StateManager {
       ],
       artifacts: {},
       approvals: {},
+      issue_trees: {},
+      decisions: [],
       config: {
         state_dir: dir,
         gitignore: createGitignore,
@@ -93,7 +98,10 @@ export class StateManager {
     }
 
     const content = readFileSync(statePath, "utf-8");
-    return JSON.parse(content) as SessionState;
+    const parsed = JSON.parse(content) as SessionState;
+    if (!parsed.issue_trees) parsed.issue_trees = {};
+    if (!parsed.decisions) parsed.decisions = [];
+    return parsed;
   }
 
   saveState(state: SessionState): void {
@@ -183,5 +191,92 @@ export class StateManager {
     };
 
     state.approvals[checkpointId] = record;
+  }
+
+  recordDecision(
+    state: SessionState,
+    record: DecisionRecord
+  ): void {
+    state.decisions.push(record);
+
+    // Also persist to artifacts/decision_ledger.json
+    const artifactsDir = resolve(state.config.state_dir, "artifacts");
+    mkdirSync(artifactsDir, { recursive: true });
+    const ledgerPath = resolve(artifactsDir, "decision_ledger.json");
+    writeFileSync(ledgerPath, JSON.stringify(state.decisions, null, 2), "utf-8");
+  }
+
+  expandIssueTree(
+    state: SessionState,
+    nodeId: string,
+    rootStatement: string,
+    nodesToAdd: IssueTreeNode[]
+  ): IssueTreeState {
+    let tree = state.issue_trees[nodeId];
+    if (!tree) {
+      const rootId = "root";
+      tree = {
+        root_id: rootId,
+        nodes: {
+          [rootId]: {
+            id: rootId,
+            parent_id: null,
+            type: "problem",
+            statement: rootStatement,
+            status: "EXPLORING",
+            children: [],
+            timestamp: new Date().toISOString()
+          }
+        }
+      };
+      state.issue_trees[nodeId] = tree;
+    }
+
+    for (const n of nodesToAdd) {
+      tree.nodes[n.id] = {
+        ...n,
+        timestamp: n.timestamp || new Date().toISOString(),
+        children: n.children || []
+      };
+
+      if (n.parent_id && tree.nodes[n.parent_id]) {
+        if (!tree.nodes[n.parent_id].children.includes(n.id)) {
+          tree.nodes[n.parent_id].children.push(n.id);
+        }
+      }
+    }
+
+    // Generate Mermaid diagram
+    tree.mermaid_diagram = this.renderMermaidTree(tree);
+
+    // Save to artifacts
+    const artifactsDir = resolve(state.config.state_dir, "artifacts");
+    mkdirSync(artifactsDir, { recursive: true });
+    writeFileSync(
+      resolve(artifactsDir, `issue_tree_${nodeId}.json`),
+      JSON.stringify(tree, null, 2),
+      "utf-8"
+    );
+    writeFileSync(
+      resolve(artifactsDir, `issue_tree_${nodeId}.mmd`),
+      tree.mermaid_diagram,
+      "utf-8"
+    );
+
+    return tree;
+  }
+
+  private renderMermaidTree(tree: IssueTreeState): string {
+    const lines = ["graph TD"];
+    for (const [id, node] of Object.entries(tree.nodes)) {
+      const cleanLabel = node.statement.replace(/"/g, "'").replace(/\n/g, " ");
+      const shape = node.status === "SELECTED" ? `["⭐ ${cleanLabel}"]` :
+                    node.status === "PRUNED" ? `["❌ ${cleanLabel}"]` : `["${cleanLabel}"]`;
+      lines.push(`    ${id}${shape}`);
+      if (node.parent_id) {
+        lines.push(`    ${node.parent_id} --> ${id}`);
+      }
+    }
+    return lines.join("\n");
   }
 }

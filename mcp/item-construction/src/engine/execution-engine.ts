@@ -270,4 +270,28 @@ export class ExecutionEngine {
     this.stateManager.saveState(state);
     return branch;
   }
+
+  expandIssueTree(
+    sessionId: string,
+    nodeId: string,
+    rootStatement: string,
+    nodesToAdd: any[],
+    customDir?: string
+  ) {
+    const state = this.stateManager.loadState(sessionId, customDir);
+    const tree = this.stateManager.expandIssueTree(state, nodeId, rootStatement, nodesToAdd);
+    this.stateManager.saveState(state);
+    return tree;
+  }
+
+  recordDecision(
+    sessionId: string,
+    record: any,
+    customDir?: string
+  ) {
+    const state = this.stateManager.loadState(sessionId, customDir);
+    this.stateManager.recordDecision(state, record);
+    this.stateManager.saveState(state);
+    return record;
+  }
 }

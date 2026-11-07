@@ -5,7 +5,13 @@
 
 // --- Node & Workflow Definitions ---
 
-export type NodeType = "action" | "differential_track" | "parallel_execution" | "checkpoint" | "handoff";
+export type NodeType =
+  | "action"
+  | "differential_track"
+  | "parallel_execution"
+  | "checkpoint"
+  | "handoff"
+  | "divergent_thinking";
 
 export interface ArtifactRequirement {
   id: string;
@@ -50,6 +56,15 @@ export interface HandoffTarget {
   fallback_instructions?: string;
 }
 
+export interface DivergentThinkingConfig {
+  root_question?: string;
+  min_branches?: number;
+  mece_criteria?: string[];
+  evaluation_metrics?: string[]; // e.g. ["impact", "feasibility", "risk"]
+  prune_rationale_required?: boolean;
+  export_mermaid?: boolean;
+}
+
 export interface WorkflowNode {
   id: string;
   type: NodeType;
@@ -65,14 +80,14 @@ export interface WorkflowNode {
   gate?: GateDefinition;
   on_success?: string;
   on_failure?: string;
-  
+
   // Differential track specifics
   conditions?: DifferentialCondition[];
-  
+
   // Parallel execution specifics
   branches?: Record<string, { first_node: string }>;
   join?: string;
-  
+
   // Checkpoint specifics
   requires_branches?: string[];
   review_prompt?: string;
@@ -81,6 +96,9 @@ export interface WorkflowNode {
 
   // Handoff specifics
   handoff_target?: HandoffTarget;
+
+  // Divergent thinking specifics
+  divergent_thinking?: DivergentThinkingConfig;
 }
 
 export interface WorkflowDefinition {
@@ -93,6 +111,53 @@ export interface WorkflowDefinition {
   };
   variables?: Record<string, unknown>;
   nodes: Record<string, WorkflowNode>;
+}
+
+// --- Divergent-Thinking & Issue Tree Models ---
+
+export interface IssueTreeNode {
+  id: string;
+  parent_id: string | null;
+  type: "problem" | "question" | "hypothesis" | "solution" | "evidence";
+  statement: string;
+  status: "EXPLORING" | "VALIDATED" | "PRUNED" | "SELECTED";
+  metrics?: {
+    impact_score?: number;      // 1-10
+    feasibility_score?: number; // 1-10
+    evidence_strength?: string;
+  };
+  prune_or_select_rationale?: string;
+  children: string[];
+  created_by?: string;
+  timestamp: string;
+}
+
+export interface IssueTreeState {
+  root_id: string;
+  nodes: Record<string, IssueTreeNode>;
+  mermaid_diagram?: string;
+}
+
+// --- Forensic Decision & Negotiation Record Models ---
+
+export interface DecisionRecord {
+  decision_id: string;
+  node_id: string;
+  timestamp: string;
+  decision_type:
+    | "persona_selection"
+    | "alterego_proposal"
+    | "hypothesis_verdict"
+    | "architecture_tradeoff"
+    | "checkpoint_ruling";
+  requester: string;           // e.g. "BB" or "Senpai"
+  responder: string;           // e.g. "Passionlip", "Violet", "Kazuradrop"
+  request_summary: string;     // What was asked
+  decision: "ACCEPTED" | "REJECTED" | "COUNTER_PROPOSED";
+  rationale: string;           // Why this decision was made (anchored to loss function)
+  counter_proposal?: string;   // What alternative was proposed if rejected/modified
+  final_result: string;        // Final enacted configuration
+  artifact_path?: string;
 }
 
 // --- Session & State Objects ---
@@ -162,6 +227,8 @@ export interface SessionState {
   history: NodeExecutionRecord[];
   artifacts: Record<string, ArtifactRecord>;
   approvals: Record<string, ApprovalRecord>;
+  issue_trees: Record<string, IssueTreeState>;
+  decisions: DecisionRecord[];
   config: SessionConfig;
 }
 
@@ -193,7 +260,7 @@ export interface GateResult {
 }
 
 export interface ActionResponse {
-  type: "prompt" | "fork" | "review" | "waiting" | "completed" | "failed" | "handoff";
+  type: "prompt" | "fork" | "review" | "waiting" | "completed" | "failed" | "handoff" | "divergent_thinking";
   session_id: string;
   node_id?: string;
   branch_id?: string;
@@ -208,6 +275,11 @@ export interface ActionResponse {
   reason?: string;
   summary?: string;
   handoff?: HandoffTarget;
+  divergent_thinking?: {
+    root_question?: string;
+    min_branches?: number;
+    active_tree?: IssueTreeState;
+  };
 }
 
 export interface NodeHandler {

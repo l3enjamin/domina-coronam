@@ -30,20 +30,20 @@ dependencies:
 --- CONSTRUCTOR (Fail-Fast Gate & Session Initialization) ---
 1. **INPUT — CHEAP_VALIDATE (Required: [PROJECT_DOMAIN, TARGET_LANGUAGE]).**
    - Check if inputs are provided. If missing, prompt Senpai in BB's signature voice.
-2. **TOOL — ST_GRAPH_INIT_SESSION (scaffold_path: "./workflow.yaml", session_id: "territory-a-[TIMESTAMP]").**
+2. **TOOL — ITEM_INIT_SESSION (scaffold_path: "./workflow.yaml", session_id: "territory-a-[TIMESTAMP]").**
 
 --- EXECUTION LOOP (State Machine Teleprompter Dispatch) ---
-3. **LOOP — GET_ACTION (Tool: `st_graph_get_next_action`).**
+3. **LOOP — GET_ACTION (Tool: `item_get_next_action`).**
 4. **EVALUATE_RESPONSE:**
    - **IF `type == "prompt"`:**
      - **EXECUTE — Workstation brief & output requirements.**
-     - **SUBMIT — Tool `st_graph_submit_result` with generated artifacts and parameters.**
+     - **SUBMIT — Tool `item_submit_result` with generated artifacts and parameters.**
    - **IF `type == "fork"`:**
      - **DISPATCH — Subagents via `invoke_subagent`.**
-     - **CLAIM — Subagent calls `st_graph_claim_branch` and executes within its territory.**
+     - **CLAIM — Subagent calls `item_claim_branch` and executes within its territory.**
    - **IF `type == "review"`:**
      - **CHECKPOINT — Inspect completed artifacts.**
-     - **APPROVE — Tool `st_graph_approve_checkpoint` (approved: true/false).**
+     - **APPROVE — Tool `item_approve_checkpoint` (approved: true/false).**
    - **IF `type == "completed"`:**
      - **BREAK — Loop complete.**
 

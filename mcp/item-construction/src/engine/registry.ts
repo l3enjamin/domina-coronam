@@ -4,6 +4,7 @@ import { DifferentialTrackHandler } from "../handlers/differential-track";
 import { ParallelExecutionHandler } from "../handlers/parallel-execution";
 import { CheckpointHandler } from "../handlers/checkpoint";
 import { HandoffHandler } from "../handlers/handoff";
+import { DivergentThinkingHandler } from "../handlers/divergent-thinking";
 
 export class NodeHandlerRegistry {
   private handlers: Map<NodeType, NodeHandler> = new Map();
@@ -15,6 +16,7 @@ export class NodeHandlerRegistry {
     this.register(new ParallelExecutionHandler());
     this.register(new CheckpointHandler());
     this.register(new HandoffHandler());
+    this.register(new DivergentThinkingHandler());
   }
 
   register(handler: NodeHandler): void {

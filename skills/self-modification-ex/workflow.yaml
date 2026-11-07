@@ -67,10 +67,40 @@ nodes:
           field: "mode"
           operator: "eq"
           value: "distill"
-        next: 01d_record_lesson
+        next: 01c_divergent_root_cause_tree
       - name: standard_create_edit
         default: true
         next: 02_check_complexity
+
+  01c_divergent_root_cause_tree:
+    type: divergent_thinking
+    title: "Divergent Root Cause Decomposition (Issue Tree DAG)"
+    brief:
+      purpose: "Construct an MECE root cause hypothesis tree using item_expand_issue_tree. LLMs greedily jump to nearest symptoms rather than root causes. Decomposing failure hypotheses into mutually exclusive branches (Environment, Code, Input, Assumption) ensures the true root cause is isolated and visualized in artifacts/issue_tree.mmd."
+      input_from: "01_understand (artifacts/spec.json, artifacts/lesson.json)"
+      input_standard: "Valid artifacts/spec.json with mode == 'distill'"
+      output_artifacts:
+        - "artifacts/issue_tree.json"
+        - "artifacts/issue_tree.mmd"
+      success_criteria:
+        - "artifacts/issue_tree.json exists with valid root node and MECE branches"
+        - "Selected root cause branch matches the distilled failure in artifacts/lesson.json"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Construct an issue tree hypothesis DAG using the `item_expand_issue_tree` tool:
+      1. Define root question: "Why did the task/tool call fail?"
+      2. Expand branches into MECE hypotheses (e.g., Environment/Tooling, Code/Logic, Input/Format, Assumption/Prompt).
+      3. Prune invalid branches with rationale.
+      4. Select and confirm the verified root cause branch.
+      Save the tree state to artifacts/issue_tree.json and artifacts/issue_tree.mmd.
+    required_artifacts:
+      - id: issue_tree
+        type: file
+        path: "artifacts/issue_tree.json"
+    gate:
+      type: file_exists
+      path: "artifacts/issue_tree.json"
+    on_success: 01d_record_lesson
 
   01d_record_lesson:
     type: action

@@ -7,12 +7,12 @@ const engine = new ExecutionEngine();
 
 const server = new McpServer({
   name: "item-construction",
-  version: "1.0.0"
+  version: "1.2.0"
 });
 
-// Tool 1: st_graph_init_session
+// Tool 1: item_init_session
 server.registerTool(
-  "st_graph_init_session",
+  "item_init_session",
   {
     title: "Initialize Item Construction Workflow Session",
     description: "Swallows a workflow.yaml scaffold, initializes session state, creates .agents/items/<session_id>/, and returns the initial step prompt.",
@@ -56,9 +56,9 @@ server.registerTool(
   }
 );
 
-// Tool 2: st_graph_get_next_action
+// Tool 2: item_get_next_action
 server.registerTool(
-  "st_graph_get_next_action",
+  "item_get_next_action",
   {
     title: "Get Next Action Prompt Script",
     description: "Evaluates current state machine node and returns ONLY the prompt script and required artifacts for the active step.",
@@ -85,9 +85,9 @@ server.registerTool(
   }
 );
 
-// Tool 3: st_graph_submit_result
+// Tool 3: item_submit_result
 server.registerTool(
-  "st_graph_submit_result",
+  "item_submit_result",
   {
     title: "Submit Step Execution Result & Artifacts",
     description: "Submits completed step artifacts and parameters. Item Construction MCP runs gate validation checks deterministically and advances cursor if passed.",
@@ -135,9 +135,9 @@ server.registerTool(
   }
 );
 
-// Tool 4: st_graph_approve_checkpoint
+// Tool 4: item_approve_checkpoint
 server.registerTool(
-  "st_graph_approve_checkpoint",
+  "item_approve_checkpoint",
   {
     title: "Approve or Reject Review Checkpoint",
     description: "Approve or reject a breakpoint checkpoint (used by main agent or user to review merged branch outputs).",
@@ -183,9 +183,9 @@ server.registerTool(
   }
 );
 
-// Tool 5: st_graph_claim_branch
+// Tool 5: item_claim_branch
 server.registerTool(
-  "st_graph_claim_branch",
+  "item_claim_branch",
   {
     title: "Claim Parallel Execution Branch",
     description: "Claims an unassigned parallel execution branch for a subagent.",
@@ -219,9 +219,9 @@ server.registerTool(
   }
 );
 
-// Tool 6: st_graph_get_status
+// Tool 6: item_get_status
 server.registerTool(
-  "st_graph_get_status",
+  "item_get_status",
   {
     title: "Get Full Session State Tree",
     description: "Returns the complete SessionState object tree for progress inspection, debugging, and visualization.",
@@ -246,9 +246,9 @@ server.registerTool(
   }
 );
 
-// Tool 7: st_graph_resume_session
+// Tool 7: item_resume_session
 server.registerTool(
-  "st_graph_resume_session",
+  "item_resume_session",
   {
     title: "Resume Workflow Session",
     description: "Restores a workflow session safely from disk state.json after a system crash, process restart, or session resumption.",
@@ -279,6 +279,140 @@ server.registerTool(
       return {
         isError: true,
         content: [{ type: "text", text: `Error resuming session: ${err.message}` }]
+      };
+    }
+  }
+);
+
+// Tool 8: item_expand_issue_tree
+server.registerTool(
+  "item_expand_issue_tree",
+  {
+    title: "Expand MECE Issue Tree DAG for Divergent Thinking",
+    description: "Constructs and updates a declarative Issue Tree / Hypothesis DAG. Adds branches, scores impact/feasibility, prunes unviable paths with explicit rationales, and marks the selected solution node. Auto-generates Mermaid diagram.",
+    inputSchema: {
+      session_id: z.string().describe("Session identifier"),
+      node_id: z.string().describe("Active divergent_thinking workflow node ID"),
+      root_statement: z.string().describe("Core problem statement or hypothesis objective"),
+      nodes: z.array(
+        z.object({
+          id: z.string().describe("Unique node identifier within the issue tree, e.g. branch_1, hyp_2a"),
+          parent_id: z.string().nullable().describe("Parent node ID, or 'root' if direct branch from root"),
+          type: z.enum(["problem", "question", "hypothesis", "solution", "evidence"]).describe("Node semantics"),
+          statement: z.string().describe("Descriptive hypothesis, question, or solution branch"),
+          status: z.enum(["EXPLORING", "VALIDATED", "PRUNED", "SELECTED"]).describe("Current status of this branch"),
+          metrics: z.object({
+            impact_score: z.number().min(1).max(10).optional().describe("Impact score from 1-10"),
+            feasibility_score: z.number().min(1).max(10).optional().describe("Feasibility score from 1-10"),
+            evidence_strength: z.string().optional().describe("Qualitative or quantitative evidence strength")
+          }).optional(),
+          prune_or_select_rationale: z.string().optional().describe("Mandatory justification when status is PRUNED or SELECTED")
+        })
+      ).describe("Issue tree nodes to add or update"),
+      state_dir: z.string().optional().describe("State directory override")
+    }
+  },
+  async ({ session_id, node_id, root_statement, nodes, state_dir }) => {
+    try {
+      const tree = engine.expandIssueTree(
+        session_id,
+        node_id,
+        root_statement,
+        nodes,
+        state_dir
+      );
+
+      const result = {
+        session_id,
+        node_id,
+        root_id: tree.root_id,
+        total_nodes: Object.keys(tree.nodes).length,
+        tree: tree,
+        mermaid_diagram: tree.mermaid_diagram
+      };
+
+      return {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        structuredContent: result
+      };
+    } catch (err: any) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: `Error expanding issue tree: ${err.message}` }]
+      };
+    }
+  }
+);
+
+// Tool 9: item_record_decision
+server.registerTool(
+  "item_record_decision",
+  {
+    title: "Record Forensic Decision & Alter Ego Negotiation Ledger",
+    description: "Records an auditable decision point, persona selection, or Alter Ego negotiation (request, loss function alignment check, accepted/rejected/counter_proposed decision, rationale, counter-proposal, and final result). Persists to session state and artifacts/decision_ledger.json.",
+    inputSchema: {
+      session_id: z.string().describe("Session identifier"),
+      decision_id: z.string().describe("Unique identifier for this decision event, e.g. dec_model_selection_01"),
+      node_id: z.string().describe("Active workflow node ID where decision was enacted"),
+      decision_type: z.enum([
+        "persona_selection",
+        "alterego_proposal",
+        "hypothesis_verdict",
+        "architecture_tradeoff",
+        "checkpoint_ruling"
+      ]).describe("Type of decision"),
+      requester: z.string().describe("Requesting agent or actor, e.g. 'BB' or 'Senpai'"),
+      responder: z.string().describe("Responding agent or Alter Ego, e.g. 'Passionlip', 'Violet', 'Kazuradrop'"),
+      request_summary: z.string().describe("Summary of what was requested or proposed"),
+      decision: z.enum(["ACCEPTED", "REJECTED", "COUNTER_PROPOSED"]).describe("Decision outcome"),
+      rationale: z.string().describe("Detailed rationale anchored to the responder's loss function or project guardrails"),
+      counter_proposal: z.string().optional().describe("Alternative proposed by the Alter Ego if rejected or modified"),
+      final_result: z.string().describe("Final enacted decision or configuration"),
+      artifact_path: z.string().optional().describe("Associated artifact path if any"),
+      state_dir: z.string().optional().describe("State directory override")
+    }
+  },
+  async ({
+    session_id,
+    decision_id,
+    node_id,
+    decision_type,
+    requester,
+    responder,
+    request_summary,
+    decision,
+    rationale,
+    counter_proposal,
+    final_result,
+    artifact_path,
+    state_dir
+  }) => {
+    try {
+      const record = {
+        decision_id,
+        node_id,
+        timestamp: new Date().toISOString(),
+        decision_type,
+        requester,
+        responder,
+        request_summary,
+        decision,
+        rationale,
+        counter_proposal,
+        final_result,
+        artifact_path
+      };
+
+      engine.recordDecision(session_id, record, state_dir);
+
+      return {
+        content: [{ type: "text", text: JSON.stringify(record, null, 2) }],
+        structuredContent: record
+      };
+    } catch (err: any) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: `Error recording decision: ${err.message}` }]
       };
     }
   }

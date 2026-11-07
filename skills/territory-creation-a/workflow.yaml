@@ -62,6 +62,7 @@ nodes:
       - If domain is Career / Job Hunting -> select personas/koyanskaya_job_hunt.md
       - If other domain -> formulate custom persona following personas/persona_schema_spec.md
       Save result to artifacts/active_persona.json.
+      Call `item_record_decision` to log the persona selection into artifacts/decision_ledger.json.
     required_artifacts:
       - id: active_persona
         type: file
@@ -171,6 +172,7 @@ nodes:
       2. Partition tool authority: BB cannot directly invoke all MCPs (e.g. HF or GH) and must delegate; each Alter Ego operates strictly within its designated territory to maintain decentralized democratic governance.
       3. Define independent vetting rules for each Alter Ego.
       4. Output artifacts/alterego_proposals.json.
+      5. Call `item_record_decision` for each Alter Ego proposal, logging alignment checks and tool boundaries into artifacts/decision_ledger.json.
     required_artifacts:
       - id: alterego_proposals
         type: file
@@ -187,6 +189,7 @@ nodes:
       Review proposed Alter Ego subagents and separation of concerns:
       - Inspect artifacts/alterego_proposals.json
       - Confirm each Alter Ego's brief scope, loss function, and tool boundary.
+      - Log Senpai's review decision (accept/reject/counter_proposed) with `item_record_decision`.
     required_params:
       - name: approved
         type: boolean

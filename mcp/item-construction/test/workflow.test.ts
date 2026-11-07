@@ -210,4 +210,84 @@ describe("Item Construction MCP Engine Test Suite", () => {
     expect(action.handoff?.handoff_artifact).toBe("artifacts/handoff.json");
     expect(action.prompt).toContain("TARGET SKILL UNAVAILABLE");
   });
+
+  test("8. Expand MECE Issue Tree DAG for Divergent Thinking", async () => {
+    const divSessionId = "test-divergent-session";
+    const divSessionDir = resolve(TEST_DIR, ".agents/items", divSessionId);
+    engine.initSession(divSessionId, SCAFFOLD_PATH, {}, divSessionDir);
+
+    const tree = engine.expandIssueTree(
+      divSessionId,
+      "divergent_node_1",
+      "Why is inference latency exceeding 100ms?",
+      [
+        {
+          id: "hyp_kv_cache",
+          parent_id: "root",
+          type: "hypothesis",
+          statement: "KV cache memory bandwidth saturation",
+          status: "EXPLORING",
+          metrics: { impact_score: 9, feasibility_score: 8 }
+        },
+        {
+          id: "hyp_kernel_unfused",
+          parent_id: "root",
+          type: "hypothesis",
+          statement: "Unfused attention kernel launching overhead",
+          status: "SELECTED",
+          metrics: { impact_score: 9, feasibility_score: 9 },
+          prune_or_select_rationale: "Profiling shows FlashAttention-2 reduces launch overhead by 4.2x"
+        },
+        {
+          id: "hyp_network_overhead",
+          parent_id: "root",
+          type: "hypothesis",
+          statement: "HTTP payload network serialization lag",
+          status: "PRUNED",
+          metrics: { impact_score: 2, feasibility_score: 9 },
+          prune_or_select_rationale: "Measured loopback latency is <0.3ms; network is not the bottleneck"
+        }
+      ],
+      divSessionDir
+    );
+
+    expect(tree.root_id).toBe("root");
+    expect(Object.keys(tree.nodes).length).toBe(4);
+    expect(tree.nodes["hyp_kernel_unfused"].status).toBe("SELECTED");
+    expect(tree.nodes["hyp_network_overhead"].status).toBe("PRUNED");
+    expect(tree.mermaid_diagram).toContain("graph TD");
+    expect(tree.mermaid_diagram).toContain("⭐");
+    expect(tree.mermaid_diagram).toContain("❌");
+  });
+
+  test("9. Record Forensic Decision & Alter Ego Negotiation Ledger", async () => {
+    const decSessionId = "test-decision-session";
+    const decSessionDir = resolve(TEST_DIR, ".agents/items", decSessionId);
+    engine.initSession(decSessionId, SCAFFOLD_PATH, {}, decSessionDir);
+
+    const decision = engine.recordDecision(
+      decSessionId,
+      {
+        decision_id: "dec_model_selection_001",
+        node_id: "06_propose_alteregos_dispatch",
+        timestamp: new Date().toISOString(),
+        decision_type: "alterego_proposal",
+        requester: "BB",
+        responder: "Passionlip",
+        request_summary: "Download raw 70B FP16 model onto 16GB GPU",
+        decision: "COUNTER_PROPOSED",
+        rationale: "Raw 70B model requires ~140GB VRAM, which would cause an immediate OOM crash on a 16GB GPU.",
+        counter_proposal: "Use 4-bit AWQ quantized 8B model (5.5GB VRAM) achieving 98% domain accuracy with zero OOM risk.",
+        final_result: "Enacted 4-bit AWQ 8B model configuration."
+      },
+      decSessionDir
+    );
+
+    expect(decision.decision).toBe("COUNTER_PROPOSED");
+    expect(decision.responder).toBe("Passionlip");
+
+    const state = engine.loadSession(decSessionId, decSessionDir);
+    expect(state.decisions.length).toBe(1);
+    expect(state.decisions[0].decision_id).toBe("dec_model_selection_001");
+  });
 });

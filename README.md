@@ -28,6 +28,7 @@ flowchart TD
         S1["<b>territory-creation-a</b><br/>Domain-Agnostic Project Scaffolder"]
         S2["<b>territory-creation-ex</b><br/>Alter Ego Territory Scaffolder"]
         S3["<b>self-modification-ex</b><br/>Skill Self-Evolution & Distillation"]
+        S4["<b>aurea-poculum</b><br/>Corrupted Grail Design Thinking & Issue Trees"]
     end
 
     subgraph Subagents["🌸 Sakura Five Decentralized Subagents"]
@@ -78,7 +79,7 @@ domina-coronam/
 │   └── item-construction/       # Item Construction (道具作成) state machine MCP
 │       ├── dist/index.js        # Bundled standalone MCP server (zero node_modules needed)
 │       ├── src/                 # TypeScript source code
-│       └── test/                # Unit test suite (7/7 passed)
+│       └── test/                # Unit test suite (9/9 passed, 34 assertions)
 ├── personas/                    # Curated library of authentic character personas
 │   ├── bb_ai_ml.md              # AI/ML Orchestrator (Sakura Five lineage)
 │   ├── bb_seraph_os.md          # SE.RA.PH OS / CachyOS Linux SysAdmin
@@ -87,7 +88,8 @@ domina-coronam/
 ├── skills/
 │   ├── territory-creation-a/    # 9-node domain-agnostic project scaffolding skill
 │   ├── territory-creation-ex/   # Alter Ego workspace & territory binding skill
-│   └── self-modification-ex/    # Autonomous skill creation, audit, & failure distillation
+│   ├── self-modification-ex/    # Autonomous skill creation, audit, & failure distillation
+│   └── aurea-poculum/           # Corrupted Grail 7-stage Design Thinking & MECE issue tree engine
 ├── subagents/                   # Isolated territories for Sakura Five Alter Egos
 │   ├── Meltryllis/AGENTS.md     # Latency & Inference Optimization
 │   ├── Passionlip/AGENTS.md     # VRAM Defense & Data Compaction
@@ -95,7 +97,6 @@ domina-coronam/
 │   ├── Kazuradrop/AGENTS.md     # Constitutional AI & Anti-Hallucination
 │   └── Violet/AGENTS.md         # MCP Tool Protocol & Schema Enforcement
 └── roadmap/                     # Phase 2 architectural blueprints
-    ├── aurea-poculum-design-thinking-spec.md   # Design Thinking & Requirements engine
     └── character-research-engine-spec.md       # Dynamic character persona research
 ```
 
@@ -106,12 +107,14 @@ domina-coronam/
 The **Item Construction MCP** provides deterministic state machine orchestration for LLMs via the Model Context Protocol:
 
 * **Key Tools**:
-  * `st_graph_init_session`: Initializes a workflow session from a declarative `workflow.yaml`.
-  * `st_graph_get_next_action`: Evaluates current state machine nodes and returns the active step's workstation brief and prompt.
-  * `st_graph_submit_result`: Submits step deliverables and verifies gate conditions.
-  * `st_graph_approve_checkpoint`: Human-in-the-loop review and approval gate.
-  * `st_graph_claim_branch`: Dispatches parallel branch execution to isolated subagents.
-  * `st_graph_get_status` & `st_graph_resume_session`: Full state inspection and crash recovery.
+  * `item_init_session`: Initializes a workflow session from a declarative `workflow.yaml`.
+  * `item_get_next_action`: Evaluates current state machine nodes and returns the active step's workstation brief and prompt.
+  * `item_submit_result`: Submits step deliverables and verifies gate conditions.
+  * `item_approve_checkpoint`: Human-in-the-loop review and approval gate.
+  * `item_claim_branch`: Dispatches parallel branch execution to isolated subagents.
+  * `item_get_status` & `item_resume_session`: Full state inspection and crash recovery.
+  * `item_expand_issue_tree`: Declarative MECE issue tree hypothesis DAG generation with automatic Mermaid flowchart export (`artifacts/issue_tree.mmd`).
+  * `item_record_decision`: Immutable forensic decision and alter ego negotiation ledger (`artifacts/decision_ledger.json`).
 
 ---
 

@@ -26408,6 +26408,8 @@ class StateManager {
       ],
       artifacts: {},
       approvals: {},
+      issue_trees: {},
+      decisions: [],
       config: {
         state_dir: dir,
         gitignore: createGitignore,
@@ -26423,7 +26425,12 @@ class StateManager {
       throw new Error(`Session state file not found: ${statePath}`);
     }
     const content = readFileSync3(statePath, "utf-8");
-    return JSON.parse(content);
+    const parsed = JSON.parse(content);
+    if (!parsed.issue_trees)
+      parsed.issue_trees = {};
+    if (!parsed.decisions)
+      parsed.decisions = [];
+    return parsed;
   }
   saveState(state) {
     const dir = state.config.state_dir;
@@ -26478,6 +26485,65 @@ class StateManager {
       notes
     };
     state.approvals[checkpointId] = record;
+  }
+  recordDecision(state, record) {
+    state.decisions.push(record);
+    const artifactsDir = resolve3(state.config.state_dir, "artifacts");
+    mkdirSync(artifactsDir, { recursive: true });
+    const ledgerPath = resolve3(artifactsDir, "decision_ledger.json");
+    writeFileSync2(ledgerPath, JSON.stringify(state.decisions, null, 2), "utf-8");
+  }
+  expandIssueTree(state, nodeId, rootStatement, nodesToAdd) {
+    let tree = state.issue_trees[nodeId];
+    if (!tree) {
+      const rootId = "root";
+      tree = {
+        root_id: rootId,
+        nodes: {
+          [rootId]: {
+            id: rootId,
+            parent_id: null,
+            type: "problem",
+            statement: rootStatement,
+            status: "EXPLORING",
+            children: [],
+            timestamp: new Date().toISOString()
+          }
+        }
+      };
+      state.issue_trees[nodeId] = tree;
+    }
+    for (const n of nodesToAdd) {
+      tree.nodes[n.id] = {
+        ...n,
+        timestamp: n.timestamp || new Date().toISOString(),
+        children: n.children || []
+      };
+      if (n.parent_id && tree.nodes[n.parent_id]) {
+        if (!tree.nodes[n.parent_id].children.includes(n.id)) {
+          tree.nodes[n.parent_id].children.push(n.id);
+        }
+      }
+    }
+    tree.mermaid_diagram = this.renderMermaidTree(tree);
+    const artifactsDir = resolve3(state.config.state_dir, "artifacts");
+    mkdirSync(artifactsDir, { recursive: true });
+    writeFileSync2(resolve3(artifactsDir, `issue_tree_${nodeId}.json`), JSON.stringify(tree, null, 2), "utf-8");
+    writeFileSync2(resolve3(artifactsDir, `issue_tree_${nodeId}.mmd`), tree.mermaid_diagram, "utf-8");
+    return tree;
+  }
+  renderMermaidTree(tree) {
+    const lines = ["graph TD"];
+    for (const [id, node] of Object.entries(tree.nodes)) {
+      const cleanLabel = node.statement.replace(/"/g, "'").replace(/\n/g, " ");
+      const shape = node.status === "SELECTED" ? `["\u2B50 ${cleanLabel}"]` : node.status === "PRUNED" ? `["\u274C ${cleanLabel}"]` : `["${cleanLabel}"]`;
+      lines.push(`    ${id}${shape}`);
+      if (node.parent_id) {
+        lines.push(`    ${node.parent_id} --> ${id}`);
+      }
+    }
+    return lines.join(`
+`);
   }
 }
 
@@ -26971,6 +27037,72 @@ ${fallbackInstructions}
   }
 }
 
+// src/handlers/divergent-thinking.ts
+class DivergentThinkingHandler {
+  type = "divergent_thinking";
+  async evaluate(node, state, context) {
+    const config = node.divergent_thinking || {};
+    const rootQuestion = interpolateTemplate(config.root_question || node.prompt || "Decompose the problem into a MECE Issue Tree & Hypotheses.", { ...state.variables, ...context.variables });
+    const activeTree = state.issue_trees[node.id];
+    return {
+      actionResponse: {
+        type: "divergent_thinking",
+        session_id: state.session_id,
+        node_id: node.id,
+        prompt: `[DIVERGENT THINKING WORKSTATION: ${node.title}]
+
+${node.prompt || ""}
+
+Objective: Construct an Issue Tree DAG using tool 'item_expand_issue_tree'. Do NOT jump to the nearest intuitive answer. Systematically generate at least ${config.min_branches || 3} MECE branches, score them, prune dead-ends with rationales, and select the winning hypothesis branch.`,
+        brief: node.brief,
+        required_artifacts: node.required_artifacts,
+        divergent_thinking: {
+          root_question: rootQuestion,
+          min_branches: config.min_branches || 3,
+          active_tree: activeTree
+        }
+      }
+    };
+  }
+  async validateGate(node, submission, state, _context) {
+    const config = node.divergent_thinking || {};
+    const minBranches = config.min_branches || 3;
+    const tree = state.issue_trees[node.id];
+    if (!tree) {
+      return {
+        passed: false,
+        status: "FAIL",
+        reason: `Divergent thinking node '${node.id}' requires an expanded Issue Tree. Call 'item_expand_issue_tree' first.`
+      };
+    }
+    const nodeCount = Object.keys(tree.nodes).length;
+    if (nodeCount < minBranches + 1) {
+      return {
+        passed: false,
+        status: "FAIL",
+        reason: `Issue Tree has only ${nodeCount - 1} branches; requires at least ${minBranches} MECE branches to prevent greedy token selection.`
+      };
+    }
+    const hasSelected = Object.values(tree.nodes).some((n) => n.status === "SELECTED");
+    if (!hasSelected) {
+      return {
+        passed: false,
+        status: "FAIL",
+        reason: "Issue Tree must designate at least one branch as 'SELECTED' with clear rationale."
+      };
+    }
+    const hasPruned = Object.values(tree.nodes).some((n) => n.status === "PRUNED" && !!n.prune_or_select_rationale);
+    if (!hasPruned && nodeCount > 2) {
+      return {
+        passed: false,
+        status: "FAIL",
+        reason: "Issue Tree must document at least one 'PRUNED' inferior branch with explicit justification to confirm deliberate exploration."
+      };
+    }
+    return { passed: true, status: "PASS", details: { tree_nodes: nodeCount, root_id: tree.root_id } };
+  }
+}
+
 // src/engine/registry.ts
 class NodeHandlerRegistry {
   handlers = new Map;
@@ -26980,6 +27112,7 @@ class NodeHandlerRegistry {
     this.register(new ParallelExecutionHandler);
     this.register(new CheckpointHandler);
     this.register(new HandoffHandler);
+    this.register(new DivergentThinkingHandler);
   }
   register(handler) {
     this.handlers.set(handler.type, handler);
@@ -27141,15 +27274,27 @@ class ExecutionEngine {
     this.stateManager.saveState(state);
     return branch;
   }
+  expandIssueTree(sessionId, nodeId, rootStatement, nodesToAdd, customDir) {
+    const state = this.stateManager.loadState(sessionId, customDir);
+    const tree = this.stateManager.expandIssueTree(state, nodeId, rootStatement, nodesToAdd);
+    this.stateManager.saveState(state);
+    return tree;
+  }
+  recordDecision(sessionId, record, customDir) {
+    const state = this.stateManager.loadState(sessionId, customDir);
+    this.stateManager.recordDecision(state, record);
+    this.stateManager.saveState(state);
+    return record;
+  }
 }
 
 // src/index.ts
 var engine = new ExecutionEngine;
 var server = new McpServer({
   name: "item-construction",
-  version: "1.0.0"
+  version: "1.2.0"
 });
-server.registerTool("st_graph_init_session", {
+server.registerTool("item_init_session", {
   title: "Initialize Item Construction Workflow Session",
   description: "Swallows a workflow.yaml scaffold, initializes session state, creates .agents/items/<session_id>/, and returns the initial step prompt.",
   inputSchema: {
@@ -27180,7 +27325,7 @@ server.registerTool("st_graph_init_session", {
     };
   }
 });
-server.registerTool("st_graph_get_next_action", {
+server.registerTool("item_get_next_action", {
   title: "Get Next Action Prompt Script",
   description: "Evaluates current state machine node and returns ONLY the prompt script and required artifacts for the active step.",
   inputSchema: {
@@ -27203,7 +27348,7 @@ server.registerTool("st_graph_get_next_action", {
     };
   }
 });
-server.registerTool("st_graph_submit_result", {
+server.registerTool("item_submit_result", {
   title: "Submit Step Execution Result & Artifacts",
   description: "Submits completed step artifacts and parameters. Item Construction MCP runs gate validation checks deterministically and advances cursor if passed.",
   inputSchema: {
@@ -27241,7 +27386,7 @@ server.registerTool("st_graph_submit_result", {
     };
   }
 });
-server.registerTool("st_graph_approve_checkpoint", {
+server.registerTool("item_approve_checkpoint", {
   title: "Approve or Reject Review Checkpoint",
   description: "Approve or reject a breakpoint checkpoint (used by main agent or user to review merged branch outputs).",
   inputSchema: {
@@ -27273,7 +27418,7 @@ server.registerTool("st_graph_approve_checkpoint", {
     };
   }
 });
-server.registerTool("st_graph_claim_branch", {
+server.registerTool("item_claim_branch", {
   title: "Claim Parallel Execution Branch",
   description: "Claims an unassigned parallel execution branch for a subagent.",
   inputSchema: {
@@ -27301,7 +27446,7 @@ server.registerTool("st_graph_claim_branch", {
     };
   }
 });
-server.registerTool("st_graph_get_status", {
+server.registerTool("item_get_status", {
   title: "Get Full Session State Tree",
   description: "Returns the complete SessionState object tree for progress inspection, debugging, and visualization.",
   inputSchema: {
@@ -27322,7 +27467,7 @@ server.registerTool("st_graph_get_status", {
     };
   }
 });
-server.registerTool("st_graph_resume_session", {
+server.registerTool("item_resume_session", {
   title: "Resume Workflow Session",
   description: "Restores a workflow session safely from disk state.json after a system crash, process restart, or session resumption.",
   inputSchema: {
@@ -27349,6 +27494,116 @@ server.registerTool("st_graph_resume_session", {
     return {
       isError: true,
       content: [{ type: "text", text: `Error resuming session: ${err.message}` }]
+    };
+  }
+});
+server.registerTool("item_expand_issue_tree", {
+  title: "Expand MECE Issue Tree DAG for Divergent Thinking",
+  description: "Constructs and updates a declarative Issue Tree / Hypothesis DAG. Adds branches, scores impact/feasibility, prunes unviable paths with explicit rationales, and marks the selected solution node. Auto-generates Mermaid diagram.",
+  inputSchema: {
+    session_id: stringType().describe("Session identifier"),
+    node_id: stringType().describe("Active divergent_thinking workflow node ID"),
+    root_statement: stringType().describe("Core problem statement or hypothesis objective"),
+    nodes: arrayType(objectType({
+      id: stringType().describe("Unique node identifier within the issue tree, e.g. branch_1, hyp_2a"),
+      parent_id: stringType().nullable().describe("Parent node ID, or 'root' if direct branch from root"),
+      type: enumType(["problem", "question", "hypothesis", "solution", "evidence"]).describe("Node semantics"),
+      statement: stringType().describe("Descriptive hypothesis, question, or solution branch"),
+      status: enumType(["EXPLORING", "VALIDATED", "PRUNED", "SELECTED"]).describe("Current status of this branch"),
+      metrics: objectType({
+        impact_score: numberType().min(1).max(10).optional().describe("Impact score from 1-10"),
+        feasibility_score: numberType().min(1).max(10).optional().describe("Feasibility score from 1-10"),
+        evidence_strength: stringType().optional().describe("Qualitative or quantitative evidence strength")
+      }).optional(),
+      prune_or_select_rationale: stringType().optional().describe("Mandatory justification when status is PRUNED or SELECTED")
+    })).describe("Issue tree nodes to add or update"),
+    state_dir: stringType().optional().describe("State directory override")
+  }
+}, async ({ session_id, node_id, root_statement, nodes, state_dir }) => {
+  try {
+    const tree = engine.expandIssueTree(session_id, node_id, root_statement, nodes, state_dir);
+    const result = {
+      session_id,
+      node_id,
+      root_id: tree.root_id,
+      total_nodes: Object.keys(tree.nodes).length,
+      tree,
+      mermaid_diagram: tree.mermaid_diagram
+    };
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      structuredContent: result
+    };
+  } catch (err) {
+    return {
+      isError: true,
+      content: [{ type: "text", text: `Error expanding issue tree: ${err.message}` }]
+    };
+  }
+});
+server.registerTool("item_record_decision", {
+  title: "Record Forensic Decision & Alter Ego Negotiation Ledger",
+  description: "Records an auditable decision point, persona selection, or Alter Ego negotiation (request, loss function alignment check, accepted/rejected/counter_proposed decision, rationale, counter-proposal, and final result). Persists to session state and artifacts/decision_ledger.json.",
+  inputSchema: {
+    session_id: stringType().describe("Session identifier"),
+    decision_id: stringType().describe("Unique identifier for this decision event, e.g. dec_model_selection_01"),
+    node_id: stringType().describe("Active workflow node ID where decision was enacted"),
+    decision_type: enumType([
+      "persona_selection",
+      "alterego_proposal",
+      "hypothesis_verdict",
+      "architecture_tradeoff",
+      "checkpoint_ruling"
+    ]).describe("Type of decision"),
+    requester: stringType().describe("Requesting agent or actor, e.g. 'BB' or 'Senpai'"),
+    responder: stringType().describe("Responding agent or Alter Ego, e.g. 'Passionlip', 'Violet', 'Kazuradrop'"),
+    request_summary: stringType().describe("Summary of what was requested or proposed"),
+    decision: enumType(["ACCEPTED", "REJECTED", "COUNTER_PROPOSED"]).describe("Decision outcome"),
+    rationale: stringType().describe("Detailed rationale anchored to the responder's loss function or project guardrails"),
+    counter_proposal: stringType().optional().describe("Alternative proposed by the Alter Ego if rejected or modified"),
+    final_result: stringType().describe("Final enacted decision or configuration"),
+    artifact_path: stringType().optional().describe("Associated artifact path if any"),
+    state_dir: stringType().optional().describe("State directory override")
+  }
+}, async ({
+  session_id,
+  decision_id,
+  node_id,
+  decision_type,
+  requester,
+  responder,
+  request_summary,
+  decision,
+  rationale,
+  counter_proposal,
+  final_result,
+  artifact_path,
+  state_dir
+}) => {
+  try {
+    const record = {
+      decision_id,
+      node_id,
+      timestamp: new Date().toISOString(),
+      decision_type,
+      requester,
+      responder,
+      request_summary,
+      decision,
+      rationale,
+      counter_proposal,
+      final_result,
+      artifact_path
+    };
+    engine.recordDecision(session_id, record, state_dir);
+    return {
+      content: [{ type: "text", text: JSON.stringify(record, null, 2) }],
+      structuredContent: record
+    };
+  } catch (err) {
+    return {
+      isError: true,
+      content: [{ type: "text", text: `Error recording decision: ${err.message}` }]
     };
   }
 });
