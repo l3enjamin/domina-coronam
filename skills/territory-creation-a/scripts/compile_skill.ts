@@ -2,7 +2,7 @@
 /**
  * External Skill Compiler for territory-creation-a
  * Ingests external skill repositories or markdown files, validates YAML frontmatter,
- * and generates Saint Graph workflow.yaml scaffolds compatible with item-construction MCP.
+ * and generates Item Construction workflow.yaml scaffolds compatible with item-construction MCP.
  */
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "fs";

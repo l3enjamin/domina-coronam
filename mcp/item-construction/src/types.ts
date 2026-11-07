@@ -1,5 +1,5 @@
 /**
- * Saint Graph (靈基) MCP - Type Definitions
+ * Item Construction (道具作成) MCP - Type Definitions
  * All state models are object-oriented for clean serialization and inspection.
  */
 

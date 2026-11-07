@@ -27146,11 +27146,11 @@ class ExecutionEngine {
 // src/index.ts
 var engine = new ExecutionEngine;
 var server = new McpServer({
-  name: "st-graph-mcp",
+  name: "item-construction",
   version: "1.0.0"
 });
 server.registerTool("st_graph_init_session", {
-  title: "Initialize Saint Graph Workflow Session",
+  title: "Initialize Item Construction Workflow Session",
   description: "Swallows a workflow.yaml scaffold, initializes session state, creates .agents/items/<session_id>/, and returns the initial step prompt.",
   inputSchema: {
     session_id: stringType().describe("Unique identifier for this session"),
@@ -27205,7 +27205,7 @@ server.registerTool("st_graph_get_next_action", {
 });
 server.registerTool("st_graph_submit_result", {
   title: "Submit Step Execution Result & Artifacts",
-  description: "Submits completed step artifacts and parameters. Saint Graph MCP runs gate validation checks deterministically and advances cursor if passed.",
+  description: "Submits completed step artifacts and parameters. Item Construction MCP runs gate validation checks deterministically and advances cursor if passed.",
   inputSchema: {
     session_id: stringType().describe("Session identifier"),
     node_id: stringType().describe("ID of the node being completed"),
@@ -27355,9 +27355,9 @@ server.registerTool("st_graph_resume_session", {
 async function main() {
   const transport = new StdioServerTransport;
   await server.connect(transport);
-  console.error("Saint Graph (\u9748\u57FA) MCP Server listening on stdio");
+  console.error("Item Construction (\u9053\u5177\u4F5C\u6210) MCP Server listening on stdio");
 }
 main().catch((error) => {
-  console.error("Fatal error in Saint Graph MCP server:", error);
+  console.error("Fatal error in Item Construction MCP server:", error);
   process.exit(1);
 });

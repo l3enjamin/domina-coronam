@@ -155,9 +155,9 @@ nodes:
 
   06_propose_alteregos_dispatch:
     type: action
-    title: "Propose Alter Ego Roster with Anti-Monopoly & Check-and-Balance"
+    title: "Propose Alter Ego Roster with Decentralized Authority & Democratic Checks-and-Balances"
     brief:
-      purpose: "Design the subagent roster based on Separation of Concerns, strictly minimizing conflicts of interest. Alter Egos are created to reduce BB's cognitive load without cloning duplicate BBs. Ensure tool authorities are partitioned so no single agent monopolizes the system, and dual-custody validation is enforced."
+      purpose: "Design the subagent roster based on Separation of Concerns, strictly minimizing conflicts of interest. Alter Egos are created to reduce BB's cognitive load without cloning duplicate BBs. Ensure tool authorities are partitioned across specialized territories so authority remains distributed and democratic, and dual-custody validation is enforced."
       input_from: "03_generate_project_guideline and 05_intake_and_compile_skills"
       input_standard: "Valid project_guidelines.md and active_persona.json"
       output_artifacts:
@@ -168,7 +168,7 @@ nodes:
     prompt: |
       Formulate Alter Ego subagents following references/alterego-distribution-doctrine.md:
       1. Assign orthogonal Inviolable Loss Functions (e.g. min(Latency), min(VRAM), max(Security), max(Schema)).
-      2. Partition tool authority: BB cannot directly invoke all MCPs (e.g. HF or GH) and must delegate; no Alter Ego can possess overlapping monopoly tools.
+      2. Partition tool authority: BB cannot directly invoke all MCPs (e.g. HF or GH) and must delegate; each Alter Ego operates strictly within its designated territory to maintain decentralized democratic governance.
       3. Define independent vetting rules for each Alter Ego.
       4. Output artifacts/alterego_proposals.json.
     required_artifacts:

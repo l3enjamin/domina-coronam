@@ -106,7 +106,7 @@ afterAll(() => {
   rmSync(TEST_DIR, { recursive: true, force: true });
 });
 
-describe("Saint Graph MCP Engine Test Suite", () => {
+describe("Item Construction MCP Engine Test Suite", () => {
   const engine = new ExecutionEngine();
   const sessionId = "test-session-001";
   const sessionDir = resolve(TEST_DIR, ".agents/items", sessionId);

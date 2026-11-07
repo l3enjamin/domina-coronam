@@ -77,4 +77,4 @@ Following the core Domina Coronam doctrine:
    - When the agent generates requirements for a persona, the generating subagent cannot approve the specification.
    - A dedicated auditor subagent (e.g. Kazuradrop for data hygiene / consistency, or Violet for schema validation) must verify calculations and data parity assumptions.
 2. **Deterministic Parity Gates**:
-   - Data join assumptions must include executable validation tests (e.g., `join_parity >= 97.5%`) enforced by Saint Graph MCP gates before advancing to implementation phases.
+   - Data join assumptions must include executable validation tests (e.g., `join_parity >= 97.5%`) enforced by Item Construction MCP gates before advancing to implementation phases.

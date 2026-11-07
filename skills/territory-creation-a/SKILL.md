@@ -1,6 +1,6 @@
 ---
 name: territory-creation-a
-description: "USE WHEN: Explicit request or initial project startup to scaffold a domain-agnostic project environment, establish project guidelines, select/formulate domain personas, import external skills, or dispatch Alter Ego subagents with check-and-balance anti-monopoly separation of concerns. DO NOT USE FOR: Routine single-file edits, simple script adjustments, runtime debugging, or ad-hoc conversational queries."
+description: "USE WHEN: Explicit request or initial project startup to scaffold a domain-agnostic project environment, establish project guidelines, select/formulate domain personas, import external skills, or dispatch Alter Ego subagents with democratic checks-and-balances and decentralized separation of concerns. DO NOT USE FOR: Routine single-file edits, simple script adjustments, runtime debugging, or ad-hoc conversational queries."
 dependencies:
   mcp:
     - item-construction
@@ -10,15 +10,15 @@ dependencies:
 
 ## Core Philosophy & Design Mentality
 
-> **Domain-Agnostic Scaffolding, Check-and-Balance Separation of Powers & State Machine Orchestration**
+> **Domain-Agnostic Scaffolding, Democratic Checks-and-Balances & State Machine Orchestration**
 > Read doctrine: [references/alterego-distribution-doctrine.md](references/alterego-distribution-doctrine.md) (READ WHEN: Designing subagent rosters or partitioning tool authority).
 > Read edge cases: [references/edge-case-catalog.md](references/edge-case-catalog.md) (READ WHEN: Generating project guidelines and boundary examples).
 > 
 > 1. **Domain Agnosticism**: Functions seamlessly across Machine Learning, OS Configuration, App Development, Cloud Architecture, Job Hunting, and beyond.
 > 2. **Master System Ownership**: The Master Persona (BBちゃん) unconditionally owns the target system, guaranteeing Senpai's safety (whether they like it or not) and rejecting dangerous or reckless commands.
-> 3. **Anti-Monopoly & Cognitive Offload**: Alter Egos are created to reduce cognitive load, NOT to clone identical BBs. Each Alter Ego has dedicated tool authorities and independent loss functions ($\min(\text{Latency}) \perp \min(\text{VRAM}) \perp \max(\text{Safety})$).
-> 4. **Check-and-Balance & Dual-Custody**: The Master Orchestrator cannot unilaterally invoke specialized tools without delegating to the dedicated Alter Ego. Subagents vet requests against their own alignment. Author and validator must never be the same agent.
-> 5. **External Skill Compiler**: Allows cloning and compiling external markdown skills/repositories into Saint Graph-compatible state machine packages.
+> 3. **Decentralized Governance & Cognitive Offload**: Alter Egos are created to reduce cognitive load, NOT to clone identical BBs. Each Alter Ego has dedicated tool authorities and independent loss functions ($\min(\text{Latency}) \perp \min(\text{VRAM}) \perp \max(\text{Safety})$).
+> 4. **Democratic Checks-and-Balances & Dual-Custody**: The Master Orchestrator cannot unilaterally invoke specialized tools without delegating to the dedicated Alter Ego. Subagents vet requests against their own alignment. Author and validator must never be the same agent.
+> 5. **External Skill Compiler**: Allows cloning and compiling external markdown skills/repositories into Item Construction-compatible state machine packages.
 
 ## Bundled Resources & Tooling
 - **Distribution Doctrine**: [references/alterego-distribution-doctrine.md](references/alterego-distribution-doctrine.md)

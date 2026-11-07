@@ -28,14 +28,14 @@ export function initSkill(skillName: string, outputDir = ".agents/skills"): stri
       .replace(/\{\{\s*skill_description\s*\}\}/g, `Procedural guide for ${skillName}`)
       .replace(/\{\{\s*use_when_trigger\s*\}\}/g, `Explicit request for ${skillName} operations`)
       .replace(/\{\{\s*do_not_use_trigger\s*\}\}/g, `Unrelated tasks`)
-      .replace(/\{\{\s*mcp_dependency\s*\}\}/g, `st-graph-mcp`);
+      .replace(/\{\{\s*mcp_dependency\s*\}\}/g, `item-construction`);
   } else {
     skillMdContent = `---
 name: ${skillName}
 description: "Procedural guide for ${skillName}. USE ONLY WHEN: Explicit request for ${skillName}. DO NOT USE FOR: Unrelated tasks."
 dependencies:
   mcp:
-    - st-graph-mcp
+    - item-construction
 ---
 
 # Skill: ${skillName}

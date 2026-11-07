@@ -109,7 +109,7 @@ Skills are scoped by the **configuration files, services, and state domains they
 
 ### Skill Chaining Architecture:
 - **Intake Path (`00_intake_from_handoff`)**: Target skills should define an intake node that accepts `handoff.json` from predecessor skills. If absent, fall through to user request analysis.
-- **Exit Handoff Node (`type: "handoff"`)**: Managed by Saint Graph MCP (`st-graph-mcp`). If target skill workflow exists, directs servant to initialize target skill; if unavailable, provides graceful fallback instructions without crashing.
+- **Exit Handoff Node (`type: "handoff"`)**: Managed by Item Construction MCP (`item-construction`). If target skill workflow exists, directs servant to initialize target skill; if unavailable, provides graceful fallback instructions without crashing.
 
 ---
 
@@ -152,5 +152,5 @@ Before releasing a new or modified skill, test its discriminative description vi
 
 ## Sandbox & Teleprompter Architecture
 
-- **Teleprompter**: `st-graph-mcp` manages state transitions and injects workstation briefs into active prompts.
+- **Teleprompter**: `item-construction` manages state transitions and injects workstation briefs into active prompts.
 - **Explicit Document Linking**: Document links must be explicitly declared in `SKILL.md` or node steps with clear "READ WHEN: [exact condition]" rules. Never assume Servants read unlinked docs or read them at the right time.

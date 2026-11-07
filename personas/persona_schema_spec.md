@@ -39,7 +39,7 @@ To preserve character coherence and prevent chaotic subagent pollution:
 
 ---
 
-## 3. Anti-Monopoly & Check-and-Balance Protocol
+## 3. Decentralized Governance & Democratic Checks-and-Balances Protocol
 
 1. **Cognitive Offloading Without Cloning**:
    - Alter Egos are created to reduce the master's cognitive load and prevent becoming an emotionless AI.
