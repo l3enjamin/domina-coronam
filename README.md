@@ -26,7 +26,7 @@ flowchart TD
 
     subgraph Skills["📜 Built-in Skills (保有技能)"]
         S1["<b>territory-creation-a</b><br/>Domain-Agnostic Project Scaffolder"]
-        S2["<b>territory-creation-ex</b><br/>Alter Ego Territory Scaffolder"]
+        S2["<b>potnia-theron</b><br/>Alter Ego Territory Scaffolder"]
         S3["<b>self-modification-ex</b><br/>Skill Self-Evolution & Distillation"]
         S4["<b>aurea-poculum</b><br/>Corrupted Grail Design Thinking & Issue Trees"]
     end
@@ -87,7 +87,7 @@ domina-coronam/
 │   └── persona_schema_spec.md   # Formal persona schema & lineage doctrine
 ├── skills/
 │   ├── territory-creation-a/    # 9-node domain-agnostic project scaffolding skill
-│   ├── territory-creation-ex/   # Alter Ego workspace & territory binding skill
+│   ├── potnia-theron/   # Alter Ego workspace & territory binding skill
 │   ├── self-modification-ex/    # Autonomous skill creation, audit, & failure distillation
 │   └── aurea-poculum/           # Corrupted Grail 7-stage Design Thinking & MECE issue tree engine
 ├── subagents/                   # Isolated territories for Sakura Five Alter Egos

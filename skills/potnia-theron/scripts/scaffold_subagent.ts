@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Subagent Scaffolding Script (territory-creation-ex)
+ * Subagent Scaffolding Script (potnia-theron)
  * Creates isolated subagent workspace under Subagents/<Name> with AGENTS.md.
  */
 

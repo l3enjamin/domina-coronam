@@ -1,12 +1,12 @@
 ---
-name: territory-creation-ex
+name: potnia-theron
 description: "USE WHEN: Explicit request to build, configure, scaffold, or orchestrate Alter Ego subagents with isolated context, dedicated tool authority, and Pareto-optimal objective guardrails. DO NOT USE FOR: General coding, simple script edits, or single-agent linear tasks."
 dependencies:
   mcp:
     - item-construction
 ---
 
-# Skill: territory-creation-ex (陣地作成 EX)
+# Skill: potnia-theron (獣たちの女主人 / 陣地作成 EX)
 
 ## Core Philosophy & Design Mentality
 
