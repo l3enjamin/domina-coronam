@@ -19,6 +19,7 @@ export class FileLock {
 
   acquire(timeoutMs = 5000): void {
     const start = Date.now();
+    let brokeStale = false;
     for (;;) {
       try {
         writeFileSync(this.lockPath, String(Date.now()), { flag: "wx" });
@@ -28,11 +29,12 @@ export class FileLock {
       }
 
       if (Date.now() - start > timeoutMs) {
-        if (this.isStale()) {
+        if (!brokeStale && this.isStale()) {
+          brokeStale = true;
           try {
             unlinkSync(this.lockPath);
-          } catch {
-            // another process removed or re-created it first
+          } catch (err: any) {
+            if (err?.code !== "ENOENT") throw err;
           }
           continue;
         }

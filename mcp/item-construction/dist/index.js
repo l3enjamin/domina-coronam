@@ -4,38 +4,31 @@ var __getProtoOf = Object.getPrototypeOf;
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-function __accessProp(key) {
-  return this[key];
-}
-var __toESMCache_node;
-var __toESMCache_esm;
 var __toESM = (mod, isNodeMode, target) => {
-  var canCache = mod != null && typeof mod === "object";
-  if (canCache) {
-    var cache = isNodeMode ? __toESMCache_node ??= new WeakMap : __toESMCache_esm ??= new WeakMap;
-    var cached = cache.get(mod);
-    if (cached)
-      return cached;
-  }
   target = mod != null ? __create(__getProtoOf(mod)) : {};
-  const to = isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", { value: mod, enumerable: true }) : target;
-  if (mod && typeof mod === "object" || typeof mod === "function") {
-    for (let key of __getOwnPropNames(mod))
-      if (!__hasOwnProp.call(to, key))
-        __defProp(to, key, {
-          get: __accessProp.bind(mod, key),
-          enumerable: true
-        });
-  }
-  if (canCache)
-    cache.set(mod, to);
+  const to = isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target;
+  for (let key of __getOwnPropNames(mod))
+    if (!__hasOwnProp.call(to, key))
+      __defProp(to, key, {
+        get: () => mod[key],
+        enumerable: true
+      });
   return to;
 };
 var __commonJS = (cb, mod) => () => (mod || cb((mod = { exports: {} }).exports, mod), mod.exports);
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, {
+      get: all[name],
+      enumerable: true,
+      configurable: true,
+      set: (newValue) => all[name] = () => newValue
+    });
+};
 var __require = import.meta.require;
 
 // node_modules/ajv/dist/compile/codegen/code.js
-var require_code = __commonJS(function(exports) {
+var require_code = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.regexpCode = exports.getEsmExportName = exports.getProperty = exports.safeStringify = exports.stringify = exports.strConcat = exports.addCodeArg = exports.str = exports._ = exports.nil = exports._Code = exports.Name = exports.IDENTIFIER = exports._CodeOrName = undefined;
 
@@ -189,7 +182,7 @@ var require_code = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/codegen/scope.js
-var require_scope = __commonJS(function(exports) {
+var require_scope = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = undefined;
   var code_1 = require_code();
@@ -201,9 +194,9 @@ var require_scope = __commonJS(function(exports) {
     }
   }
   var UsedValueState;
-  (function(UsedValueState) {
-    UsedValueState[UsedValueState["Started"] = 0] = "Started";
-    UsedValueState[UsedValueState["Completed"] = 1] = "Completed";
+  (function(UsedValueState2) {
+    UsedValueState2[UsedValueState2["Started"] = 0] = "Started";
+    UsedValueState2[UsedValueState2["Completed"] = 1] = "Completed";
   })(UsedValueState || (exports.UsedValueState = UsedValueState = {}));
   exports.varKinds = {
     const: new code_1.Name("const"),
@@ -335,7 +328,7 @@ var require_scope = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/codegen/index.js
-var require_codegen = __commonJS(function(exports) {
+var require_codegen = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.or = exports.and = exports.not = exports.CodeGen = exports.operators = exports.varKinds = exports.ValueScopeName = exports.ValueScope = exports.Scope = exports.Name = exports.regexpCode = exports.stringify = exports.getProperty = exports.nil = exports.strConcat = exports.str = exports._ = undefined;
   var code_1 = require_code();
@@ -480,9 +473,9 @@ var require_codegen = __commonJS(function(exports) {
   }
 
   class Throw extends Node {
-    constructor(error) {
+    constructor(error2) {
       super();
-      this.error = error;
+      this.error = error2;
     }
     render({ _n }) {
       return `throw ${this.error};` + _n;
@@ -733,9 +726,9 @@ var require_codegen = __commonJS(function(exports) {
   }
 
   class Catch extends BlockNode {
-    constructor(error) {
+    constructor(error2) {
       super();
-      this.error = error;
+      this.error = error2;
     }
     render(opts) {
       return `catch(${this.error})` + super.render(opts);
@@ -903,9 +896,9 @@ var require_codegen = __commonJS(function(exports) {
       this._blockNode(node);
       this.code(tryBody);
       if (catchCode) {
-        const error = this.name("e");
-        this._currNode = node.catch = new Catch(error);
-        catchCode(error);
+        const error2 = this.name("e");
+        this._currNode = node.catch = new Catch(error2);
+        catchCode(error2);
       }
       if (finallyCode) {
         this._currNode = node.finally = new Finally;
@@ -913,8 +906,8 @@ var require_codegen = __commonJS(function(exports) {
       }
       return this._endBlockNode(Catch, Finally);
     }
-    throw(error) {
-      return this._leafNode(new Throw(error));
+    throw(error2) {
+      return this._leafNode(new Throw(error2));
     }
     block(body, nodeCount) {
       this._blockStarts.push(this._nodes.length);
@@ -1045,7 +1038,7 @@ var require_codegen = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/util.js
-var require_util = __commonJS(function(exports) {
+var require_util = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.checkStrictMode = exports.getErrorPath = exports.Type = exports.useFunc = exports.setEvaluated = exports.evaluatedPropsToName = exports.mergeEvaluated = exports.eachItem = exports.unescapeJsonPointer = exports.escapeJsonPointer = exports.escapeFragment = exports.unescapeFragment = exports.schemaRefOrVal = exports.schemaHasRulesButRef = exports.schemaHasRules = exports.checkUnknownRules = exports.alwaysValidSchema = exports.toHash = undefined;
   var codegen_1 = require_codegen();
@@ -1134,9 +1127,9 @@ var require_util = __commonJS(function(exports) {
     }
   }
   exports.eachItem = eachItem;
-  function makeMergeEvaluated({ mergeNames, mergeToName, mergeValues, resultToName }) {
+  function makeMergeEvaluated({ mergeNames, mergeToName, mergeValues: mergeValues3, resultToName }) {
     return (gen, from, to, toName) => {
-      const res = to === undefined ? from : to instanceof codegen_1.Name ? (from instanceof codegen_1.Name ? mergeNames(gen, from, to) : mergeToName(gen, from, to), to) : from instanceof codegen_1.Name ? (mergeToName(gen, to, from), from) : mergeValues(from, to);
+      const res = to === undefined ? from : to instanceof codegen_1.Name ? (from instanceof codegen_1.Name ? mergeNames(gen, from, to) : mergeToName(gen, from, to), to) : from instanceof codegen_1.Name ? (mergeToName(gen, to, from), from) : mergeValues3(from, to);
       return toName === codegen_1.Name && !(res instanceof codegen_1.Name) ? resultToName(gen, res) : res;
     };
   }
@@ -1185,9 +1178,9 @@ var require_util = __commonJS(function(exports) {
   }
   exports.useFunc = useFunc;
   var Type;
-  (function(Type) {
-    Type[Type["Num"] = 0] = "Num";
-    Type[Type["Str"] = 1] = "Str";
+  (function(Type2) {
+    Type2[Type2["Num"] = 0] = "Num";
+    Type2[Type2["Str"] = 1] = "Str";
   })(Type || (exports.Type = Type = {}));
   function getErrorPath(dataProp, dataPropType, jsPropertySyntax) {
     if (dataProp instanceof codegen_1.Name) {
@@ -1209,7 +1202,7 @@ var require_util = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/names.js
-var require_names = __commonJS(function(exports) {
+var require_names = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
   var names = {
@@ -1234,7 +1227,7 @@ var require_names = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/errors.js
-var require_errors = __commonJS(function(exports) {
+var require_errors = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.extendErrors = exports.resetErrorsCount = exports.reportExtraError = exports.reportError = exports.keyword$DataError = exports.keywordError = undefined;
   var codegen_1 = require_codegen();
@@ -1246,10 +1239,10 @@ var require_errors = __commonJS(function(exports) {
   exports.keyword$DataError = {
     message: ({ keyword, schemaType }) => schemaType ? (0, codegen_1.str)`"${keyword}" keyword must be ${schemaType} ($data)` : (0, codegen_1.str)`"${keyword}" keyword is invalid ($data)`
   };
-  function reportError(cxt, error = exports.keywordError, errorPaths, overrideAllErrors) {
+  function reportError(cxt, error2 = exports.keywordError, errorPaths, overrideAllErrors) {
     const { it } = cxt;
     const { gen, compositeRule, allErrors } = it;
-    const errObj = errorObjectCode(cxt, error, errorPaths);
+    const errObj = errorObjectCode(cxt, error2, errorPaths);
     if (overrideAllErrors !== null && overrideAllErrors !== undefined ? overrideAllErrors : compositeRule || allErrors) {
       addError(gen, errObj);
     } else {
@@ -1257,10 +1250,10 @@ var require_errors = __commonJS(function(exports) {
     }
   }
   exports.reportError = reportError;
-  function reportExtraError(cxt, error = exports.keywordError, errorPaths) {
+  function reportExtraError(cxt, error2 = exports.keywordError, errorPaths) {
     const { it } = cxt;
     const { gen, compositeRule, allErrors } = it;
-    const errObj = errorObjectCode(cxt, error, errorPaths);
+    const errObj = errorObjectCode(cxt, error2, errorPaths);
     addError(gen, errObj);
     if (!(compositeRule || allErrors)) {
       returnErrors(it, names_1.default.vErrors);
@@ -1310,19 +1303,19 @@ var require_errors = __commonJS(function(exports) {
     schema: new codegen_1.Name("schema"),
     parentSchema: new codegen_1.Name("parentSchema")
   };
-  function errorObjectCode(cxt, error, errorPaths) {
+  function errorObjectCode(cxt, error2, errorPaths) {
     const { createErrors } = cxt.it;
     if (createErrors === false)
       return (0, codegen_1._)`{}`;
-    return errorObject(cxt, error, errorPaths);
+    return errorObject(cxt, error2, errorPaths);
   }
-  function errorObject(cxt, error, errorPaths = {}) {
+  function errorObject(cxt, error2, errorPaths = {}) {
     const { gen, it } = cxt;
     const keyValues = [
       errorInstancePath(it, errorPaths),
       errorSchemaPath(cxt, errorPaths)
     ];
-    extraErrorProps(cxt, error, keyValues);
+    extraErrorProps(cxt, error2, keyValues);
     return gen.object(...keyValues);
   }
   function errorInstancePath({ errorPath }, { instancePath }) {
@@ -1352,7 +1345,7 @@ var require_errors = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/validate/boolSchema.js
-var require_boolSchema = __commonJS(function(exports) {
+var require_boolSchema = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.boolOrEmptySchema = exports.topBoolOrEmptySchema = undefined;
   var errors_1 = require_errors();
@@ -1400,7 +1393,7 @@ var require_boolSchema = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/rules.js
-var require_rules = __commonJS(function(exports) {
+var require_rules = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.getRules = exports.isJSONType = undefined;
   var _jsonTypes = ["string", "number", "integer", "boolean", "null", "object", "array"];
@@ -1428,7 +1421,7 @@ var require_rules = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/validate/applicability.js
-var require_applicability = __commonJS(function(exports) {
+var require_applicability = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.shouldUseRule = exports.shouldUseGroup = exports.schemaHasRulesForType = undefined;
   function schemaHasRulesForType({ schema, self }, type) {
@@ -1448,7 +1441,7 @@ var require_applicability = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/validate/dataType.js
-var require_dataType = __commonJS(function(exports) {
+var require_dataType = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.reportTypeError = exports.checkDataTypes = exports.checkDataType = exports.coerceAndCheckDataType = exports.getJSONTypes = exports.getSchemaTypes = exports.DataType = undefined;
   var rules_1 = require_rules();
@@ -1457,42 +1450,42 @@ var require_dataType = __commonJS(function(exports) {
   var codegen_1 = require_codegen();
   var util_1 = require_util();
   var DataType;
-  (function(DataType) {
-    DataType[DataType["Correct"] = 0] = "Correct";
-    DataType[DataType["Wrong"] = 1] = "Wrong";
+  (function(DataType2) {
+    DataType2[DataType2["Correct"] = 0] = "Correct";
+    DataType2[DataType2["Wrong"] = 1] = "Wrong";
   })(DataType || (exports.DataType = DataType = {}));
   function getSchemaTypes(schema) {
-    const types = getJSONTypes(schema.type);
-    const hasNull = types.includes("null");
+    const types2 = getJSONTypes(schema.type);
+    const hasNull = types2.includes("null");
     if (hasNull) {
       if (schema.nullable === false)
         throw new Error("type: null contradicts nullable: false");
     } else {
-      if (!types.length && schema.nullable !== undefined) {
+      if (!types2.length && schema.nullable !== undefined) {
         throw new Error('"nullable" cannot be used without "type"');
       }
       if (schema.nullable === true)
-        types.push("null");
+        types2.push("null");
     }
-    return types;
+    return types2;
   }
   exports.getSchemaTypes = getSchemaTypes;
   function getJSONTypes(ts) {
-    const types = Array.isArray(ts) ? ts : ts ? [ts] : [];
-    if (types.every(rules_1.isJSONType))
-      return types;
-    throw new Error("type must be JSONType or JSONType[]: " + types.join(","));
+    const types2 = Array.isArray(ts) ? ts : ts ? [ts] : [];
+    if (types2.every(rules_1.isJSONType))
+      return types2;
+    throw new Error("type must be JSONType or JSONType[]: " + types2.join(","));
   }
   exports.getJSONTypes = getJSONTypes;
-  function coerceAndCheckDataType(it, types) {
+  function coerceAndCheckDataType(it, types2) {
     const { gen, data, opts } = it;
-    const coerceTo = coerceToTypes(types, opts.coerceTypes);
-    const checkTypes = types.length > 0 && !(coerceTo.length === 0 && types.length === 1 && (0, applicability_1.schemaHasRulesForType)(it, types[0]));
+    const coerceTo = coerceToTypes(types2, opts.coerceTypes);
+    const checkTypes = types2.length > 0 && !(coerceTo.length === 0 && types2.length === 1 && (0, applicability_1.schemaHasRulesForType)(it, types2[0]));
     if (checkTypes) {
-      const wrongType = checkDataTypes(types, data, opts.strictNumbers, DataType.Wrong);
+      const wrongType = checkDataTypes(types2, data, opts.strictNumbers, DataType.Wrong);
       gen.if(wrongType, () => {
         if (coerceTo.length)
-          coerceData(it, types, coerceTo);
+          coerceData(it, types2, coerceTo);
         else
           reportTypeError(it);
       });
@@ -1501,15 +1494,15 @@ var require_dataType = __commonJS(function(exports) {
   }
   exports.coerceAndCheckDataType = coerceAndCheckDataType;
   var COERCIBLE = new Set(["string", "number", "integer", "boolean", "null"]);
-  function coerceToTypes(types, coerceTypes) {
-    return coerceTypes ? types.filter((t) => COERCIBLE.has(t) || coerceTypes === "array" && t === "array") : [];
+  function coerceToTypes(types2, coerceTypes) {
+    return coerceTypes ? types2.filter((t) => COERCIBLE.has(t) || coerceTypes === "array" && t === "array") : [];
   }
-  function coerceData(it, types, coerceTo) {
+  function coerceData(it, types2, coerceTo) {
     const { gen, data, opts } = it;
     const dataType = gen.let("dataType", (0, codegen_1._)`typeof ${data}`);
     const coerced = gen.let("coerced", (0, codegen_1._)`undefined`);
     if (opts.coerceTypes === "array") {
-      gen.if((0, codegen_1._)`${dataType} == 'object' && Array.isArray(${data}) && ${data}.length == 1`, () => gen.assign(data, (0, codegen_1._)`${data}[0]`).assign(dataType, (0, codegen_1._)`typeof ${data}`).if(checkDataTypes(types, data, opts.strictNumbers), () => gen.assign(coerced, data)));
+      gen.if((0, codegen_1._)`${dataType} == 'object' && Array.isArray(${data}) && ${data}.length == 1`, () => gen.assign(data, (0, codegen_1._)`${data}[0]`).assign(dataType, (0, codegen_1._)`typeof ${data}`).if(checkDataTypes(types2, data, opts.strictNumbers), () => gen.assign(coerced, data)));
     }
     gen.if((0, codegen_1._)`${coerced} !== undefined`);
     for (const t of coerceTo) {
@@ -1585,19 +1578,19 @@ var require_dataType = __commonJS(function(exports) {
       return checkDataType(dataTypes[0], data, strictNums, correct);
     }
     let cond;
-    const types = (0, util_1.toHash)(dataTypes);
-    if (types.array && types.object) {
+    const types2 = (0, util_1.toHash)(dataTypes);
+    if (types2.array && types2.object) {
       const notObj = (0, codegen_1._)`typeof ${data} != "object"`;
-      cond = types.null ? notObj : (0, codegen_1._)`!${data} || ${notObj}`;
-      delete types.null;
-      delete types.array;
-      delete types.object;
+      cond = types2.null ? notObj : (0, codegen_1._)`!${data} || ${notObj}`;
+      delete types2.null;
+      delete types2.array;
+      delete types2.object;
     } else {
       cond = codegen_1.nil;
     }
-    if (types.number)
-      delete types.integer;
-    for (const t in types)
+    if (types2.number)
+      delete types2.integer;
+    for (const t in types2)
       cond = (0, codegen_1.and)(cond, checkDataType(t, data, strictNums, correct));
     return cond;
   }
@@ -1629,7 +1622,7 @@ var require_dataType = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/validate/defaults.js
-var require_defaults = __commonJS(function(exports) {
+var require_defaults = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.assignDefaults = undefined;
   var codegen_1 = require_codegen();
@@ -1663,7 +1656,7 @@ var require_defaults = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/code.js
-var require_code2 = __commonJS(function(exports) {
+var require_code2 = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.validateUnion = exports.validateArray = exports.usePattern = exports.callValidateCode = exports.schemaProperties = exports.allSchemaProperties = exports.noPropertyInData = exports.propertyInData = exports.isOwnProperty = exports.hasPropFunc = exports.reportMissingProp = exports.checkMissingProp = exports.checkReportMissingProp = undefined;
   var codegen_1 = require_codegen();
@@ -1792,7 +1785,7 @@ var require_code2 = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/validate/keyword.js
-var require_keyword = __commonJS(function(exports) {
+var require_keyword = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.validateKeywordUsage = exports.validSchemaType = exports.funcKeywordCode = exports.macroKeywordCode = undefined;
   var codegen_1 = require_codegen();
@@ -1854,9 +1847,9 @@ var require_keyword = __commonJS(function(exports) {
       const passSchema = !(("compile" in def) && !$data || def.schema === false);
       gen.assign(valid, (0, codegen_1._)`${_await}${(0, code_1.callValidateCode)(cxt, validateRef, passCxt, passSchema)}`, def.modifying);
     }
-    function reportErrs(errors) {
-      var _a;
-      gen.if((0, codegen_1.not)((_a = def.valid) !== null && _a !== undefined ? _a : valid), errors);
+    function reportErrs(errors4) {
+      var _a2;
+      gen.if((0, codegen_1.not)((_a2 = def.valid) !== null && _a2 !== undefined ? _a2 : valid), errors4);
     }
   }
   exports.funcKeywordCode = funcKeywordCode;
@@ -1907,7 +1900,7 @@ var require_keyword = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/validate/subschema.js
-var require_subschema = __commonJS(function(exports) {
+var require_subschema = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.extendSubschemaMode = exports.extendSubschemaData = exports.getSubschema = undefined;
   var codegen_1 = require_codegen();
@@ -1987,7 +1980,7 @@ var require_subschema = __commonJS(function(exports) {
 });
 
 // node_modules/fast-deep-equal/index.js
-var require_fast_deep_equal = __commonJS(function(exports, module) {
+var require_fast_deep_equal = __commonJS((exports, module) => {
   module.exports = function equal(a, b) {
     if (a === b)
       return true;
@@ -2029,7 +2022,7 @@ var require_fast_deep_equal = __commonJS(function(exports, module) {
 });
 
 // node_modules/json-schema-traverse/index.js
-var require_json_schema_traverse = __commonJS(function(exports, module) {
+var require_json_schema_traverse = __commonJS((exports, module) => {
   var traverse = module.exports = function(schema, opts, cb) {
     if (typeof opts == "function") {
       cb = opts;
@@ -2112,7 +2105,7 @@ var require_json_schema_traverse = __commonJS(function(exports, module) {
 });
 
 // node_modules/ajv/dist/compile/resolve.js
-var require_resolve = __commonJS(function(exports) {
+var require_resolve = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.getSchemaRefs = exports.resolveUrl = exports.normalizeId = exports._getFullPath = exports.getFullPath = exports.inlineRef = undefined;
   var util_1 = require_util();
@@ -2265,7 +2258,7 @@ var require_resolve = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/validate/index.js
-var require_validate = __commonJS(function(exports) {
+var require_validate = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.getData = exports.KeywordCxt = exports.validateFunctionCode = undefined;
   var boolSchema_1 = require_boolSchema();
@@ -2385,9 +2378,9 @@ var require_validate = __commonJS(function(exports) {
   function typeAndKeywords(it, errsCount) {
     if (it.opts.jtd)
       return schemaKeywords(it, [], false, errsCount);
-    const types = (0, dataType_1.getSchemaTypes)(it.schema);
-    const checkedTypes = (0, dataType_1.coerceAndCheckDataType)(it, types);
-    schemaKeywords(it, types, !checkedTypes, errsCount);
+    const types2 = (0, dataType_1.getSchemaTypes)(it.schema);
+    const checkedTypes = (0, dataType_1.coerceAndCheckDataType)(it, types2);
+    schemaKeywords(it, types2, !checkedTypes, errsCount);
   }
   function checkRefsAndKeywords(it) {
     const { schema, errSchemaPath, opts, self } = it;
@@ -2437,7 +2430,7 @@ var require_validate = __commonJS(function(exports) {
     if (items instanceof codegen_1.Name)
       gen.assign((0, codegen_1._)`${evaluated}.items`, items);
   }
-  function schemaKeywords(it, types, typeErrors, errsCount) {
+  function schemaKeywords(it, types2, typeErrors, errsCount) {
     const { gen, schema, data, allErrors, opts, self } = it;
     const { RULES } = self;
     if (schema.$ref && (opts.ignoreKeywordsWithRef || !(0, util_1.schemaHasRulesButRef)(schema, RULES))) {
@@ -2445,7 +2438,7 @@ var require_validate = __commonJS(function(exports) {
       return;
     }
     if (!opts.jtd)
-      checkStrictTypes(it, types);
+      checkStrictTypes(it, types2);
     gen.block(() => {
       for (const group of RULES.rules)
         groupKeywords(group);
@@ -2457,7 +2450,7 @@ var require_validate = __commonJS(function(exports) {
       if (group.type) {
         gen.if((0, dataType_2.checkDataType)(group.type, data, opts.strictNumbers));
         iterateKeywords(it, group);
-        if (types.length === 1 && types[0] === group.type && typeErrors) {
+        if (types2.length === 1 && types2[0] === group.type && typeErrors) {
           gen.else();
           (0, dataType_2.reportTypeError)(it);
         }
@@ -2481,27 +2474,27 @@ var require_validate = __commonJS(function(exports) {
       }
     });
   }
-  function checkStrictTypes(it, types) {
+  function checkStrictTypes(it, types2) {
     if (it.schemaEnv.meta || !it.opts.strictTypes)
       return;
-    checkContextTypes(it, types);
+    checkContextTypes(it, types2);
     if (!it.opts.allowUnionTypes)
-      checkMultipleTypes(it, types);
+      checkMultipleTypes(it, types2);
     checkKeywordTypes(it, it.dataTypes);
   }
-  function checkContextTypes(it, types) {
-    if (!types.length)
+  function checkContextTypes(it, types2) {
+    if (!types2.length)
       return;
     if (!it.dataTypes.length) {
-      it.dataTypes = types;
+      it.dataTypes = types2;
       return;
     }
-    types.forEach((t) => {
+    types2.forEach((t) => {
       if (!includesType(it.dataTypes, t)) {
         strictTypesError(it, `type "${t}" not allowed by context "${it.dataTypes.join(",")}"`);
       }
     });
-    narrowSchemaTypes(it, types);
+    narrowSchemaTypes(it, types2);
   }
   function checkMultipleTypes(it, ts) {
     if (ts.length > 1 && !(ts.length === 2 && ts.includes("null"))) {
@@ -2770,13 +2763,13 @@ var require_validate = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/runtime/validation_error.js
-var require_validation_error = __commonJS(function(exports) {
+var require_validation_error = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
 
   class ValidationError extends Error {
-    constructor(errors) {
+    constructor(errors4) {
       super("validation failed");
-      this.errors = errors;
+      this.errors = errors4;
       this.ajv = this.validation = true;
     }
   }
@@ -2784,7 +2777,7 @@ var require_validation_error = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/ref_error.js
-var require_ref_error = __commonJS(function(exports) {
+var require_ref_error = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var resolve_1 = require_resolve();
 
@@ -2799,7 +2792,7 @@ var require_ref_error = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/compile/index.js
-var require_compile = __commonJS(function(exports) {
+var require_compile = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.resolveSchema = exports.getCompilingSchema = exports.resolveRef = exports.compileSchema = exports.SchemaEnv = undefined;
   var codegen_1 = require_codegen();
@@ -3020,7 +3013,7 @@ var require_compile = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/refs/data.json
-var require_data = __commonJS(function(exports, module) {
+var require_data = __commonJS((exports, module) => {
   module.exports = {
     $id: "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#",
     description: "Meta-schema for $data reference (JSON AnySchema extension proposal)",
@@ -3037,7 +3030,7 @@ var require_data = __commonJS(function(exports, module) {
 });
 
 // node_modules/fast-uri/lib/utils.js
-var require_utils = __commonJS(function(exports, module) {
+var require_utils = __commonJS((exports, module) => {
   var isUUID = RegExp.prototype.test.bind(/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu);
   var isIPv4 = RegExp.prototype.test.bind(/^(?:(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)$/u);
   var isHexPair = RegExp.prototype.test.bind(/^[\da-f]{2}$/iu);
@@ -3140,13 +3133,13 @@ var require_utils = __commonJS(function(exports, module) {
     if (findToken(host, ":") < 2) {
       return { host, isIPV6: false };
     }
-    const ipv6 = getIPV6(host);
-    if (!ipv6.error) {
-      let newHost = ipv6.address;
-      let escapedHost = ipv6.address;
-      if (ipv6.zone) {
-        newHost += "%" + ipv6.zone;
-        escapedHost += "%25" + ipv6.zone;
+    const ipv62 = getIPV6(host);
+    if (!ipv62.error) {
+      let newHost = ipv62.address;
+      let escapedHost = ipv62.address;
+      if (ipv62.zone) {
+        newHost += "%" + ipv62.zone;
+        escapedHost += "%25" + ipv62.zone;
       }
       return { host: newHost, isIPV6: true, escapedHost };
     } else {
@@ -3348,7 +3341,7 @@ var require_utils = __commonJS(function(exports, module) {
 });
 
 // node_modules/fast-uri/lib/schemes.js
-var require_schemes = __commonJS(function(exports, module) {
+var require_schemes = __commonJS((exports, module) => {
   var { isUUID } = require_utils();
   var URN_REG = /([\da-z][\d\-a-z]{0,31}):((?:[\w!$'()*+,\-.:;=@]|%[\da-f]{2})+)/iu;
   var supportedSchemeNames = [
@@ -3522,28 +3515,28 @@ var require_schemes = __commonJS(function(exports, module) {
 });
 
 // node_modules/fast-uri/index.js
-var require_fast_uri = __commonJS(function(exports, module) {
+var require_fast_uri = __commonJS((exports, module) => {
   var { normalizeIPv6, removeDotSegments, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, escapePreservingEscapes, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
   var { SCHEMES, getSchemeHandler } = require_schemes();
   function normalize(uri, options) {
     if (typeof uri === "string") {
       uri = normalizeString(uri, options);
     } else if (typeof uri === "object") {
-      uri = parse(serialize(uri, options), options);
+      uri = parse6(serialize(uri, options), options);
     }
     return uri;
   }
   function resolve(baseURI, relativeURI, options) {
     const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
-    const resolved = resolveComponent(parse(baseURI, schemelessOptions), parse(relativeURI, schemelessOptions), schemelessOptions, true);
+    const resolved = resolveComponent(parse6(baseURI, schemelessOptions), parse6(relativeURI, schemelessOptions), schemelessOptions, true);
     schemelessOptions.skipEscape = true;
     return serialize(resolved, schemelessOptions);
   }
   function resolveComponent(base, relative, options, skipNormalization) {
     const target = {};
     if (!skipNormalization) {
-      base = parse(serialize(base, options), options);
-      relative = parse(serialize(relative, options), options);
+      base = parse6(serialize(base, options), options);
+      relative = parse6(serialize(relative, options), options);
     }
     options = options || {};
     if (!options.tolerant && relative.scheme) {
@@ -3773,7 +3766,7 @@ var require_fast_uri = __commonJS(function(exports, module) {
     }
     return { parsed, malformedAuthorityOrPort };
   }
-  function parse(uri, opts) {
+  function parse6(uri, opts) {
     return parseWithStatus(uri, opts).parsed;
   }
   function normalizeString(uri, opts) {
@@ -3802,7 +3795,7 @@ var require_fast_uri = __commonJS(function(exports, module) {
     resolveComponent,
     equal,
     serialize,
-    parse
+    parse: parse6
   };
   module.exports = fastUri;
   module.exports.default = fastUri;
@@ -3810,7 +3803,7 @@ var require_fast_uri = __commonJS(function(exports, module) {
 });
 
 // node_modules/ajv/dist/runtime/uri.js
-var require_uri = __commonJS(function(exports) {
+var require_uri = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var uri = require_fast_uri();
   uri.code = 'require("ajv/dist/runtime/uri").default';
@@ -3818,7 +3811,7 @@ var require_uri = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/core.js
-var require_core = __commonJS(function(exports) {
+var require_core = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = undefined;
   var validate_1 = require_validate();
@@ -4192,10 +4185,10 @@ var require_core = __commonJS(function(exports) {
       this.formats[name] = format;
       return this;
     }
-    errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
-      if (!errors || errors.length === 0)
+    errorsText(errors4 = this.errors, { separator = ", ", dataVar = "data" } = {}) {
+      if (!errors4 || errors4.length === 0)
         return "No errors";
-      return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text, msg) => text + separator + msg);
+      return errors4.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text, msg) => text + separator + msg);
     }
     $dataMetaSchema(metaSchema, keywordsJsonPointers) {
       const rules = this.RULES.all;
@@ -4217,15 +4210,15 @@ var require_core = __commonJS(function(exports) {
       }
       return metaSchema;
     }
-    _removeAllSchemas(schemas, regex) {
-      for (const keyRef in schemas) {
-        const sch = schemas[keyRef];
+    _removeAllSchemas(schemas4, regex) {
+      for (const keyRef in schemas4) {
+        const sch = schemas4[keyRef];
         if (!regex || regex.test(keyRef)) {
           if (typeof sch == "string") {
-            delete schemas[keyRef];
+            delete schemas4[keyRef];
           } else if (sch && !sch.meta) {
             this._cache.delete(sch.schema);
-            delete schemas[keyRef];
+            delete schemas4[keyRef];
           }
         }
       }
@@ -4411,7 +4404,7 @@ var require_core = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/core/id.js
-var require_id = __commonJS(function(exports) {
+var require_id = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var def = {
     keyword: "id",
@@ -4423,7 +4416,7 @@ var require_id = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/core/ref.js
-var require_ref = __commonJS(function(exports) {
+var require_ref = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.callRef = exports.getValidate = undefined;
   var ref_error_1 = require_ref_error();
@@ -4542,11 +4535,11 @@ var require_ref = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/core/index.js
-var require_core2 = __commonJS(function(exports) {
+var require_core2 = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var id_1 = require_id();
   var ref_1 = require_ref();
-  var core = [
+  var core2 = [
     "$schema",
     "$id",
     "$defs",
@@ -4556,11 +4549,11 @@ var require_core2 = __commonJS(function(exports) {
     id_1.default,
     ref_1.default
   ];
-  exports.default = core;
+  exports.default = core2;
 });
 
 // node_modules/ajv/dist/vocabularies/validation/limitNumber.js
-var require_limitNumber = __commonJS(function(exports) {
+var require_limitNumber = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
   var ops = codegen_1.operators;
@@ -4570,7 +4563,7 @@ var require_limitNumber = __commonJS(function(exports) {
     exclusiveMaximum: { okStr: "<", ok: ops.LT, fail: ops.GTE },
     exclusiveMinimum: { okStr: ">", ok: ops.GT, fail: ops.LTE }
   };
-  var error = {
+  var error2 = {
     message: ({ keyword, schemaCode }) => (0, codegen_1.str)`must be ${KWDs[keyword].okStr} ${schemaCode}`,
     params: ({ keyword, schemaCode }) => (0, codegen_1._)`{comparison: ${KWDs[keyword].okStr}, limit: ${schemaCode}}`
   };
@@ -4579,7 +4572,7 @@ var require_limitNumber = __commonJS(function(exports) {
     type: "number",
     schemaType: "number",
     $data: true,
-    error,
+    error: error2,
     code(cxt) {
       const { keyword, data, schemaCode } = cxt;
       cxt.fail$data((0, codegen_1._)`${data} ${KWDs[keyword].fail} ${schemaCode} || isNaN(${data})`);
@@ -4589,10 +4582,10 @@ var require_limitNumber = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/validation/multipleOf.js
-var require_multipleOf = __commonJS(function(exports) {
+var require_multipleOf = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
-  var error = {
+  var error2 = {
     message: ({ schemaCode }) => (0, codegen_1.str)`must be multiple of ${schemaCode}`,
     params: ({ schemaCode }) => (0, codegen_1._)`{multipleOf: ${schemaCode}}`
   };
@@ -4601,7 +4594,7 @@ var require_multipleOf = __commonJS(function(exports) {
     type: "number",
     schemaType: "number",
     $data: true,
-    error,
+    error: error2,
     code(cxt) {
       const { gen, data, schemaCode, it } = cxt;
       const prec = it.opts.multipleOfPrecision;
@@ -4614,7 +4607,7 @@ var require_multipleOf = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/runtime/ucs2length.js
-var require_ucs2length = __commonJS(function(exports) {
+var require_ucs2length = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   function ucs2length(str) {
     const len = str.length;
@@ -4637,12 +4630,12 @@ var require_ucs2length = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/validation/limitLength.js
-var require_limitLength = __commonJS(function(exports) {
+var require_limitLength = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
   var util_1 = require_util();
   var ucs2length_1 = require_ucs2length();
-  var error = {
+  var error2 = {
     message({ keyword, schemaCode }) {
       const comp = keyword === "maxLength" ? "more" : "fewer";
       return (0, codegen_1.str)`must NOT have ${comp} than ${schemaCode} characters`;
@@ -4654,7 +4647,7 @@ var require_limitLength = __commonJS(function(exports) {
     type: "string",
     schemaType: "number",
     $data: true,
-    error,
+    error: error2,
     code(cxt) {
       const { keyword, data, schemaCode, it } = cxt;
       const op = keyword === "maxLength" ? codegen_1.operators.GT : codegen_1.operators.LT;
@@ -4666,12 +4659,12 @@ var require_limitLength = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/validation/pattern.js
-var require_pattern = __commonJS(function(exports) {
+var require_pattern = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var code_1 = require_code2();
   var util_1 = require_util();
   var codegen_1 = require_codegen();
-  var error = {
+  var error2 = {
     message: ({ schemaCode }) => (0, codegen_1.str)`must match pattern "${schemaCode}"`,
     params: ({ schemaCode }) => (0, codegen_1._)`{pattern: ${schemaCode}}`
   };
@@ -4680,7 +4673,7 @@ var require_pattern = __commonJS(function(exports) {
     type: "string",
     schemaType: "string",
     $data: true,
-    error,
+    error: error2,
     code(cxt) {
       const { gen, data, $data, schema, schemaCode, it } = cxt;
       const u = it.opts.unicodeRegExp ? "u" : "";
@@ -4700,10 +4693,10 @@ var require_pattern = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/validation/limitProperties.js
-var require_limitProperties = __commonJS(function(exports) {
+var require_limitProperties = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
-  var error = {
+  var error2 = {
     message({ keyword, schemaCode }) {
       const comp = keyword === "maxProperties" ? "more" : "fewer";
       return (0, codegen_1.str)`must NOT have ${comp} than ${schemaCode} properties`;
@@ -4715,7 +4708,7 @@ var require_limitProperties = __commonJS(function(exports) {
     type: "object",
     schemaType: "number",
     $data: true,
-    error,
+    error: error2,
     code(cxt) {
       const { keyword, data, schemaCode } = cxt;
       const op = keyword === "maxProperties" ? codegen_1.operators.GT : codegen_1.operators.LT;
@@ -4726,12 +4719,12 @@ var require_limitProperties = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/validation/required.js
-var require_required = __commonJS(function(exports) {
+var require_required = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var code_1 = require_code2();
   var codegen_1 = require_codegen();
   var util_1 = require_util();
-  var error = {
+  var error2 = {
     message: ({ params: { missingProperty } }) => (0, codegen_1.str)`must have required property '${missingProperty}'`,
     params: ({ params: { missingProperty } }) => (0, codegen_1._)`{missingProperty: ${missingProperty}}`
   };
@@ -4740,7 +4733,7 @@ var require_required = __commonJS(function(exports) {
     type: "object",
     schemaType: "array",
     $data: true,
-    error,
+    error: error2,
     code(cxt) {
       const { gen, schema, schemaCode, data, $data, it } = cxt;
       const { opts } = it;
@@ -4805,10 +4798,10 @@ var require_required = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/validation/limitItems.js
-var require_limitItems = __commonJS(function(exports) {
+var require_limitItems = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
-  var error = {
+  var error2 = {
     message({ keyword, schemaCode }) {
       const comp = keyword === "maxItems" ? "more" : "fewer";
       return (0, codegen_1.str)`must NOT have ${comp} than ${schemaCode} items`;
@@ -4820,7 +4813,7 @@ var require_limitItems = __commonJS(function(exports) {
     type: "array",
     schemaType: "number",
     $data: true,
-    error,
+    error: error2,
     code(cxt) {
       const { keyword, data, schemaCode } = cxt;
       const op = keyword === "maxItems" ? codegen_1.operators.GT : codegen_1.operators.LT;
@@ -4831,7 +4824,7 @@ var require_limitItems = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/runtime/equal.js
-var require_equal = __commonJS(function(exports) {
+var require_equal = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var equal = require_fast_deep_equal();
   equal.code = 'require("ajv/dist/runtime/equal").default';
@@ -4839,13 +4832,13 @@ var require_equal = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
-var require_uniqueItems = __commonJS(function(exports) {
+var require_uniqueItems = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var dataType_1 = require_dataType();
   var codegen_1 = require_codegen();
   var util_1 = require_util();
   var equal_1 = require_equal();
-  var error = {
+  var error2 = {
     message: ({ params: { i, j } }) => (0, codegen_1.str)`must NOT have duplicate items (items ## ${j} and ${i} are identical)`,
     params: ({ params: { i, j } }) => (0, codegen_1._)`{i: ${i}, j: ${j}}`
   };
@@ -4854,7 +4847,7 @@ var require_uniqueItems = __commonJS(function(exports) {
     type: "array",
     schemaType: "boolean",
     $data: true,
-    error,
+    error: error2,
     code(cxt) {
       const { gen, data, $data, schema, parentSchema, schemaCode, it } = cxt;
       if (!$data && !schema)
@@ -4903,19 +4896,19 @@ var require_uniqueItems = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/validation/const.js
-var require_const = __commonJS(function(exports) {
+var require_const = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
   var util_1 = require_util();
   var equal_1 = require_equal();
-  var error = {
+  var error2 = {
     message: "must be equal to constant",
     params: ({ schemaCode }) => (0, codegen_1._)`{allowedValue: ${schemaCode}}`
   };
   var def = {
     keyword: "const",
     $data: true,
-    error,
+    error: error2,
     code(cxt) {
       const { gen, data, $data, schemaCode, schema } = cxt;
       if ($data || schema && typeof schema == "object") {
@@ -4929,12 +4922,12 @@ var require_const = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/validation/enum.js
-var require_enum = __commonJS(function(exports) {
+var require_enum = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
   var util_1 = require_util();
   var equal_1 = require_equal();
-  var error = {
+  var error2 = {
     message: "must be equal to one of the allowed values",
     params: ({ schemaCode }) => (0, codegen_1._)`{allowedValues: ${schemaCode}}`
   };
@@ -4942,7 +4935,7 @@ var require_enum = __commonJS(function(exports) {
     keyword: "enum",
     schemaType: "array",
     $data: true,
-    error,
+    error: error2,
     code(cxt) {
       const { gen, data, $data, schema, schemaCode, it } = cxt;
       if (!$data && schema.length === 0)
@@ -4975,7 +4968,7 @@ var require_enum = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/validation/index.js
-var require_validation = __commonJS(function(exports) {
+var require_validation = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var limitNumber_1 = require_limitNumber();
   var multipleOf_1 = require_multipleOf();
@@ -5005,12 +4998,12 @@ var require_validation = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
-var require_additionalItems = __commonJS(function(exports) {
+var require_additionalItems = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.validateAdditionalItems = undefined;
   var codegen_1 = require_codegen();
   var util_1 = require_util();
-  var error = {
+  var error2 = {
     message: ({ params: { len } }) => (0, codegen_1.str)`must NOT have more than ${len} items`,
     params: ({ params: { len } }) => (0, codegen_1._)`{limit: ${len}}`
   };
@@ -5019,7 +5012,7 @@ var require_additionalItems = __commonJS(function(exports) {
     type: "array",
     schemaType: ["boolean", "object"],
     before: "uniqueItems",
-    error,
+    error: error2,
     code(cxt) {
       const { parentSchema, it } = cxt;
       const { items } = parentSchema;
@@ -5055,7 +5048,7 @@ var require_additionalItems = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/items.js
-var require_items = __commonJS(function(exports) {
+var require_items = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.validateTuple = undefined;
   var codegen_1 = require_codegen();
@@ -5109,7 +5102,7 @@ var require_items = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
-var require_prefixItems = __commonJS(function(exports) {
+var require_prefixItems = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var items_1 = require_items();
   var def = {
@@ -5123,13 +5116,13 @@ var require_prefixItems = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/items2020.js
-var require_items2020 = __commonJS(function(exports) {
+var require_items2020 = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
   var util_1 = require_util();
   var code_1 = require_code2();
   var additionalItems_1 = require_additionalItems();
-  var error = {
+  var error2 = {
     message: ({ params: { len } }) => (0, codegen_1.str)`must NOT have more than ${len} items`,
     params: ({ params: { len } }) => (0, codegen_1._)`{limit: ${len}}`
   };
@@ -5138,7 +5131,7 @@ var require_items2020 = __commonJS(function(exports) {
     type: "array",
     schemaType: ["object", "boolean"],
     before: "uniqueItems",
-    error,
+    error: error2,
     code(cxt) {
       const { schema, parentSchema, it } = cxt;
       const { prefixItems } = parentSchema;
@@ -5155,11 +5148,11 @@ var require_items2020 = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/contains.js
-var require_contains = __commonJS(function(exports) {
+var require_contains = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
   var util_1 = require_util();
-  var error = {
+  var error2 = {
     message: ({ params: { min, max } }) => max === undefined ? (0, codegen_1.str)`must contain at least ${min} valid item(s)` : (0, codegen_1.str)`must contain at least ${min} and no more than ${max} valid item(s)`,
     params: ({ params: { min, max } }) => max === undefined ? (0, codegen_1._)`{minContains: ${min}}` : (0, codegen_1._)`{minContains: ${min}, maxContains: ${max}}`
   };
@@ -5169,7 +5162,7 @@ var require_contains = __commonJS(function(exports) {
     schemaType: ["object", "boolean"],
     before: "uniqueItems",
     trackErrors: true,
-    error,
+    error: error2,
     code(cxt) {
       const { gen, schema, parentSchema, data, it } = cxt;
       let min;
@@ -5246,7 +5239,7 @@ var require_contains = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/dependencies.js
-var require_dependencies = __commonJS(function(exports) {
+var require_dependencies = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.validateSchemaDeps = exports.validatePropertyDeps = exports.error = undefined;
   var codegen_1 = require_codegen();
@@ -5331,11 +5324,11 @@ var require_dependencies = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
-var require_propertyNames = __commonJS(function(exports) {
+var require_propertyNames = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
   var util_1 = require_util();
-  var error = {
+  var error2 = {
     message: "property name must be valid",
     params: ({ params }) => (0, codegen_1._)`{propertyName: ${params.propertyName}}`
   };
@@ -5343,7 +5336,7 @@ var require_propertyNames = __commonJS(function(exports) {
     keyword: "propertyNames",
     type: "object",
     schemaType: ["object", "boolean"],
-    error,
+    error: error2,
     code(cxt) {
       const { gen, schema, data, it } = cxt;
       if ((0, util_1.alwaysValidSchema)(it, schema))
@@ -5371,13 +5364,13 @@ var require_propertyNames = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
-var require_additionalProperties = __commonJS(function(exports) {
+var require_additionalProperties = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var code_1 = require_code2();
   var codegen_1 = require_codegen();
   var names_1 = require_names();
   var util_1 = require_util();
-  var error = {
+  var error2 = {
     message: "must NOT have additional properties",
     params: ({ params }) => (0, codegen_1._)`{additionalProperty: ${params.additionalProperty}}`
   };
@@ -5387,7 +5380,7 @@ var require_additionalProperties = __commonJS(function(exports) {
     schemaType: ["boolean", "object"],
     allowUndefined: true,
     trackErrors: true,
-    error,
+    error: error2,
     code(cxt) {
       const { gen, schema, parentSchema, data, errsCount, it } = cxt;
       if (!errsCount)
@@ -5453,13 +5446,13 @@ var require_additionalProperties = __commonJS(function(exports) {
           }
         }
       }
-      function applyAdditionalSchema(key, valid, errors) {
+      function applyAdditionalSchema(key, valid, errors4) {
         const subschema = {
           keyword: "additionalProperties",
           dataProp: key,
           dataPropType: util_1.Type.Str
         };
-        if (errors === false) {
+        if (errors4 === false) {
           Object.assign(subschema, {
             compositeRule: true,
             createErrors: false,
@@ -5474,7 +5467,7 @@ var require_additionalProperties = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/properties.js
-var require_properties = __commonJS(function(exports) {
+var require_properties = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var validate_1 = require_validate();
   var code_1 = require_code2();
@@ -5529,7 +5522,7 @@ var require_properties = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
-var require_patternProperties = __commonJS(function(exports) {
+var require_patternProperties = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var code_1 = require_code2();
   var codegen_1 = require_codegen();
@@ -5600,7 +5593,7 @@ var require_patternProperties = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/not.js
-var require_not = __commonJS(function(exports) {
+var require_not = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var util_1 = require_util();
   var def = {
@@ -5628,7 +5621,7 @@ var require_not = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/anyOf.js
-var require_anyOf = __commonJS(function(exports) {
+var require_anyOf = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var code_1 = require_code2();
   var def = {
@@ -5642,11 +5635,11 @@ var require_anyOf = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/oneOf.js
-var require_oneOf = __commonJS(function(exports) {
+var require_oneOf = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
   var util_1 = require_util();
-  var error = {
+  var error2 = {
     message: "must match exactly one schema in oneOf",
     params: ({ params }) => (0, codegen_1._)`{passingSchemas: ${params.passing}}`
   };
@@ -5654,7 +5647,7 @@ var require_oneOf = __commonJS(function(exports) {
     keyword: "oneOf",
     schemaType: "array",
     trackErrors: true,
-    error,
+    error: error2,
     code(cxt) {
       const { gen, schema, parentSchema, it } = cxt;
       if (!Array.isArray(schema))
@@ -5697,7 +5690,7 @@ var require_oneOf = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/allOf.js
-var require_allOf = __commonJS(function(exports) {
+var require_allOf = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var util_1 = require_util();
   var def = {
@@ -5721,11 +5714,11 @@ var require_allOf = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/if.js
-var require_if = __commonJS(function(exports) {
+var require_if = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
   var util_1 = require_util();
-  var error = {
+  var error2 = {
     message: ({ params }) => (0, codegen_1.str)`must match "${params.ifClause}" schema`,
     params: ({ params }) => (0, codegen_1._)`{failingKeyword: ${params.ifClause}}`
   };
@@ -5733,7 +5726,7 @@ var require_if = __commonJS(function(exports) {
     keyword: "if",
     schemaType: ["object", "boolean"],
     trackErrors: true,
-    error,
+    error: error2,
     code(cxt) {
       const { gen, parentSchema, it } = cxt;
       if (parentSchema.then === undefined && parentSchema.else === undefined) {
@@ -5787,7 +5780,7 @@ var require_if = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/thenElse.js
-var require_thenElse = __commonJS(function(exports) {
+var require_thenElse = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var util_1 = require_util();
   var def = {
@@ -5802,7 +5795,7 @@ var require_thenElse = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/applicator/index.js
-var require_applicator = __commonJS(function(exports) {
+var require_applicator = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var additionalItems_1 = require_additionalItems();
   var prefixItems_1 = require_prefixItems();
@@ -5845,10 +5838,10 @@ var require_applicator = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/format/format.js
-var require_format = __commonJS(function(exports) {
+var require_format = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
-  var error = {
+  var error2 = {
     message: ({ schemaCode }) => (0, codegen_1.str)`must match format "${schemaCode}"`,
     params: ({ schemaCode }) => (0, codegen_1._)`{format: ${schemaCode}}`
   };
@@ -5857,7 +5850,7 @@ var require_format = __commonJS(function(exports) {
     type: ["number", "string"],
     schemaType: "string",
     $data: true,
-    error,
+    error: error2,
     code(cxt, ruleType) {
       const { gen, data, $data, schema, schemaCode, it } = cxt;
       const { opts, errSchemaPath, schemaEnv, self } = it;
@@ -5932,7 +5925,7 @@ var require_format = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/format/index.js
-var require_format2 = __commonJS(function(exports) {
+var require_format2 = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var format_1 = require_format();
   var format = [format_1.default];
@@ -5940,7 +5933,7 @@ var require_format2 = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/metadata.js
-var require_metadata = __commonJS(function(exports) {
+var require_metadata = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.contentVocabulary = exports.metadataVocabulary = undefined;
   exports.metadataVocabulary = [
@@ -5960,7 +5953,7 @@ var require_metadata = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/draft7.js
-var require_draft7 = __commonJS(function(exports) {
+var require_draft7 = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var core_1 = require_core2();
   var validation_1 = require_validation();
@@ -5979,25 +5972,25 @@ var require_draft7 = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/vocabularies/discriminator/types.js
-var require_types = __commonJS(function(exports) {
+var require_types = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.DiscrError = undefined;
   var DiscrError;
-  (function(DiscrError) {
-    DiscrError["Tag"] = "tag";
-    DiscrError["Mapping"] = "mapping";
+  (function(DiscrError2) {
+    DiscrError2["Tag"] = "tag";
+    DiscrError2["Mapping"] = "mapping";
   })(DiscrError || (exports.DiscrError = DiscrError = {}));
 });
 
 // node_modules/ajv/dist/vocabularies/discriminator/index.js
-var require_discriminator = __commonJS(function(exports) {
+var require_discriminator = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var codegen_1 = require_codegen();
   var types_1 = require_types();
   var compile_1 = require_compile();
   var ref_error_1 = require_ref_error();
   var util_1 = require_util();
-  var error = {
+  var error2 = {
     message: ({ params: { discrError, tagName } }) => discrError === types_1.DiscrError.Tag ? `tag "${tagName}" must be string` : `value of tag "${tagName}" must be in oneOf`,
     params: ({ params: { discrError, tag, tagName } }) => (0, codegen_1._)`{error: ${discrError}, tag: ${tagName}, tagValue: ${tag}}`
   };
@@ -6005,7 +5998,7 @@ var require_discriminator = __commonJS(function(exports) {
     keyword: "discriminator",
     type: "object",
     schemaType: "object",
-    error,
+    error: error2,
     code(cxt) {
       const { gen, data, schema, parentSchema, it } = cxt;
       const { oneOf } = parentSchema;
@@ -6065,8 +6058,8 @@ var require_discriminator = __commonJS(function(exports) {
         if (!tagRequired)
           throw new Error(`discriminator: "${tagName}" must be required`);
         return oneOfMapping;
-        function hasRequired({ required }) {
-          return Array.isArray(required) && required.includes(tagName);
+        function hasRequired({ required: required2 }) {
+          return Array.isArray(required2) && required2.includes(tagName);
         }
         function addMappings(sch, i) {
           if (sch.const) {
@@ -6092,7 +6085,7 @@ var require_discriminator = __commonJS(function(exports) {
 });
 
 // node_modules/ajv/dist/refs/json-schema-draft-07.json
-var require_json_schema_draft_07 = __commonJS(function(exports, module) {
+var require_json_schema_draft_07 = __commonJS((exports, module) => {
   module.exports = {
     $schema: "http://json-schema.org/draft-07/schema#",
     $id: "http://json-schema.org/draft-07/schema#",
@@ -6247,7 +6240,7 @@ var require_json_schema_draft_07 = __commonJS(function(exports, module) {
 });
 
 // node_modules/ajv/dist/ajv.js
-var require_ajv = __commonJS(function(exports, module) {
+var require_ajv = __commonJS((exports, module) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.MissingRefError = exports.ValidationError = exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = exports.Ajv = undefined;
   var core_1 = require_core();
@@ -6315,14 +6308,14 @@ var require_ajv = __commonJS(function(exports, module) {
 });
 
 // node_modules/ajv-formats/dist/formats.js
-var require_formats = __commonJS(function(exports) {
+var require_formats = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.formatNames = exports.fastFormats = exports.fullFormats = undefined;
   function fmtDef(validate, compare) {
     return { validate, compare };
   }
   exports.fullFormats = {
-    date: fmtDef(date, compareDate),
+    date: fmtDef(date4, compareDate),
     time: fmtDef(getTime(true), compareTime),
     "date-time": fmtDef(getDateTime(true), compareDateTime),
     "iso-time": fmtDef(getTime(), compareIsoTime),
@@ -6366,7 +6359,7 @@ var require_formats = __commonJS(function(exports) {
   }
   var DATE = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
   var DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  function date(str) {
+  function date4(str) {
     const matches = DATE.exec(str);
     if (!matches)
       return false;
@@ -6432,10 +6425,10 @@ var require_formats = __commonJS(function(exports) {
   }
   var DATE_TIME_SEPARATOR = /t|\s/i;
   function getDateTime(strictTimeZone) {
-    const time = getTime(strictTimeZone);
+    const time3 = getTime(strictTimeZone);
     return function date_time(str) {
       const dateTime = str.split(DATE_TIME_SEPARATOR);
-      return dateTime.length === 2 && date(dateTime[0]) && time(dateTime[1]);
+      return dateTime.length === 2 && date4(dateTime[0]) && time3(dateTime[1]);
     };
   }
   function compareDateTime(dt1, dt2) {
@@ -6492,7 +6485,7 @@ var require_formats = __commonJS(function(exports) {
 });
 
 // node_modules/ajv-formats/dist/limit.js
-var require_limit = __commonJS(function(exports) {
+var require_limit = __commonJS((exports) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   exports.formatLimitDefinition = undefined;
   var ajv_1 = require_ajv();
@@ -6504,7 +6497,7 @@ var require_limit = __commonJS(function(exports) {
     formatExclusiveMaximum: { okStr: "<", ok: ops.LT, fail: ops.GTE },
     formatExclusiveMinimum: { okStr: ">", ok: ops.GT, fail: ops.LTE }
   };
-  var error = {
+  var error2 = {
     message: ({ keyword, schemaCode }) => (0, codegen_1.str)`should be ${KWDs[keyword].okStr} ${schemaCode}`,
     params: ({ keyword, schemaCode }) => (0, codegen_1._)`{comparison: ${KWDs[keyword].okStr}, limit: ${schemaCode}}`
   };
@@ -6513,7 +6506,7 @@ var require_limit = __commonJS(function(exports) {
     type: "string",
     schemaType: "string",
     $data: true,
-    error,
+    error: error2,
     code(cxt) {
       const { gen, data, schemaCode, keyword, it } = cxt;
       const { opts, self } = it;
@@ -6561,7 +6554,7 @@ var require_limit = __commonJS(function(exports) {
 });
 
 // node_modules/ajv-formats/dist/index.js
-var require_dist = __commonJS(function(exports, module) {
+var require_dist = __commonJS((exports, module) => {
   Object.defineProperty(exports, "__esModule", { value: true });
   var formats_1 = require_formats();
   var limit_1 = require_limit();
@@ -6600,7 +6593,7 @@ var require_dist = __commonJS(function(exports, module) {
 });
 
 // node_modules/yaml/dist/nodes/identity.js
-var require_identity = __commonJS(function(exports) {
+var require_identity = __commonJS((exports) => {
   var ALIAS = Symbol.for("yaml.alias");
   var DOC = Symbol.for("yaml.document");
   var MAP = Symbol.for("yaml.map");
@@ -6654,7 +6647,7 @@ var require_identity = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/visit.js
-var require_visit = __commonJS(function(exports) {
+var require_visit = __commonJS((exports) => {
   var identity = require_identity();
   var BREAK = Symbol("break visit");
   var SKIP = Symbol("skip children");
@@ -6809,7 +6802,7 @@ var require_visit = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/doc/directives.js
-var require_directives = __commonJS(function(exports) {
+var require_directives = __commonJS((exports) => {
   var identity = require_identity();
   var visit = require_visit();
   var escapeChars = {
@@ -6876,13 +6869,13 @@ var require_directives = __commonJS(function(exports) {
             onError(0, "%YAML directive should contain exactly one part");
             return false;
           }
-          const [version] = parts;
-          if (version === "1.1" || version === "1.2") {
-            this.yaml.version = version;
+          const [version2] = parts;
+          if (version2 === "1.1" || version2 === "1.2") {
+            this.yaml.version = version2;
             return true;
           } else {
-            const isValid = /^\d+\.\d+$/.test(version);
-            onError(6, `Unsupported YAML version ${version}`, isValid);
+            const isValid2 = /^\d+\.\d+$/.test(version2);
+            onError(6, `Unsupported YAML version ${version2}`, isValid2);
             return false;
           }
         }
@@ -6915,8 +6908,8 @@ var require_directives = __commonJS(function(exports) {
       if (prefix) {
         try {
           return prefix + decodeURIComponent(suffix);
-        } catch (error) {
-          onError(String(error));
+        } catch (error2) {
+          onError(String(error2));
           return null;
         }
       }
@@ -6932,13 +6925,13 @@ var require_directives = __commonJS(function(exports) {
       }
       return tag[0] === "!" ? tag : `!<${tag}>`;
     }
-    toString(doc) {
+    toString(doc2) {
       const lines = this.yaml.explicit ? [`%YAML ${this.yaml.version || "1.2"}`] : [];
       const tagEntries = Object.entries(this.tags);
       let tagNames;
-      if (doc && tagEntries.length > 0 && identity.isNode(doc.contents)) {
+      if (doc2 && tagEntries.length > 0 && identity.isNode(doc2.contents)) {
         const tags = {};
-        visit.visit(doc.contents, (_key, node) => {
+        visit.visit(doc2.contents, (_key, node) => {
           if (identity.isNode(node) && node.tag)
             tags[node.tag] = true;
         });
@@ -6948,7 +6941,7 @@ var require_directives = __commonJS(function(exports) {
       for (const [handle, prefix] of tagEntries) {
         if (handle === "!!" && prefix === "tag:yaml.org,2002:")
           continue;
-        if (!doc || tagNames.some((tn) => tn.startsWith(prefix)))
+        if (!doc2 || tagNames.some((tn) => tn.startsWith(prefix)))
           lines.push(`%TAG ${handle} ${prefix}`);
       }
       return lines.join(`
@@ -6961,7 +6954,7 @@ var require_directives = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/doc/anchors.js
-var require_anchors = __commonJS(function(exports) {
+var require_anchors = __commonJS((exports) => {
   var identity = require_identity();
   var visit = require_visit();
   function anchorIsValid(anchor) {
@@ -6989,14 +6982,14 @@ var require_anchors = __commonJS(function(exports) {
         return name;
     }
   }
-  function createNodeAnchors(doc, prefix) {
+  function createNodeAnchors(doc2, prefix) {
     const aliasObjects = [];
     const sourceObjects = new Map;
     let prevAnchors = null;
     return {
       onAnchor: (source) => {
         aliasObjects.push(source);
-        prevAnchors ?? (prevAnchors = anchorNames(doc));
+        prevAnchors ?? (prevAnchors = anchorNames(doc2));
         const anchor = findNewAnchor(prefix, prevAnchors);
         prevAnchors.add(anchor);
         return anchor;
@@ -7007,9 +7000,9 @@ var require_anchors = __commonJS(function(exports) {
           if (typeof ref === "object" && ref.anchor && (identity.isScalar(ref.node) || identity.isCollection(ref.node))) {
             ref.node.anchor = ref.anchor;
           } else {
-            const error = new Error("Failed to resolve repeated object (this should not happen)");
-            error.source = source;
-            throw error;
+            const error2 = new Error("Failed to resolve repeated object (this should not happen)");
+            error2.source = source;
+            throw error2;
           }
         }
       },
@@ -7023,7 +7016,7 @@ var require_anchors = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/doc/applyReviver.js
-var require_applyReviver = __commonJS(function(exports) {
+var require_applyReviver = __commonJS((exports) => {
   function applyReviver(reviver, obj, key, val) {
     if (val && typeof val === "object") {
       if (Array.isArray(val)) {
@@ -7070,7 +7063,7 @@ var require_applyReviver = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/nodes/toJS.js
-var require_toJS = __commonJS(function(exports) {
+var require_toJS = __commonJS((exports) => {
   var identity = require_identity();
   function toJS(value, arg, ctx) {
     if (Array.isArray(value))
@@ -7080,8 +7073,8 @@ var require_toJS = __commonJS(function(exports) {
         return value.toJSON(arg, ctx);
       const data = { aliasCount: 0, count: 1, res: undefined };
       ctx.anchors.set(value, data);
-      ctx.onCreate = (res) => {
-        data.res = res;
+      ctx.onCreate = (res2) => {
+        data.res = res2;
         delete ctx.onCreate;
       };
       const res = value.toJSON(arg, ctx);
@@ -7097,7 +7090,7 @@ var require_toJS = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/nodes/Node.js
-var require_Node = __commonJS(function(exports) {
+var require_Node = __commonJS((exports) => {
   var applyReviver = require_applyReviver();
   var identity = require_identity();
   var toJS = require_toJS();
@@ -7112,12 +7105,12 @@ var require_Node = __commonJS(function(exports) {
         copy.range = this.range.slice();
       return copy;
     }
-    toJS(doc, { mapAsMap, maxAliasCount, onAnchor, reviver } = {}) {
-      if (!identity.isDocument(doc))
+    toJS(doc2, { mapAsMap, maxAliasCount, onAnchor, reviver } = {}) {
+      if (!identity.isDocument(doc2))
         throw new TypeError("A document argument is required");
       const ctx = {
         anchors: new Map,
-        doc,
+        doc: doc2,
         keep: true,
         mapAsMap: mapAsMap === true,
         mapKeyWarned: false,
@@ -7125,8 +7118,8 @@ var require_Node = __commonJS(function(exports) {
       };
       const res = toJS.toJS(this, "", ctx);
       if (typeof onAnchor === "function")
-        for (const { count, res } of ctx.anchors.values())
-          onAnchor(res, count);
+        for (const { count, res: res2 } of ctx.anchors.values())
+          onAnchor(res2, count);
       return typeof reviver === "function" ? applyReviver.applyReviver(reviver, { "": res }, "", res) : res;
     }
   }
@@ -7134,7 +7127,7 @@ var require_Node = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/nodes/Alias.js
-var require_Alias = __commonJS(function(exports) {
+var require_Alias = __commonJS((exports) => {
   var anchors = require_anchors();
   var visit = require_visit();
   var identity = require_identity();
@@ -7151,7 +7144,7 @@ var require_Alias = __commonJS(function(exports) {
         }
       });
     }
-    resolve(doc, ctx) {
+    resolve(doc2, ctx) {
       if (ctx?.maxAliasCount === 0)
         throw new ReferenceError("Alias resolution is disabled");
       let nodes;
@@ -7159,7 +7152,7 @@ var require_Alias = __commonJS(function(exports) {
         nodes = ctx.aliasResolveCache;
       } else {
         nodes = [];
-        visit.visit(doc, {
+        visit.visit(doc2, {
           Node: (_key, node) => {
             if (identity.isAlias(node) || identity.hasAnchor(node))
               nodes.push(node);
@@ -7180,16 +7173,16 @@ var require_Alias = __commonJS(function(exports) {
     toJSON(_arg, ctx) {
       if (!ctx)
         return { source: this.source };
-      const { anchors, doc, maxAliasCount } = ctx;
-      const source = this.resolve(doc, ctx);
+      const { anchors: anchors2, doc: doc2, maxAliasCount } = ctx;
+      const source = this.resolve(doc2, ctx);
       if (!source) {
         const msg = `Unresolved alias (the anchor must be set before the alias): ${this.source}`;
         throw new ReferenceError(msg);
       }
-      let data = anchors.get(source);
+      let data = anchors2.get(source);
       if (!data) {
         toJS.toJS(source, null, ctx);
-        data = anchors.get(source);
+        data = anchors2.get(source);
       }
       if (data?.res === undefined) {
         const msg = "This should not happen: Alias anchor was not resolved?";
@@ -7198,7 +7191,7 @@ var require_Alias = __commonJS(function(exports) {
       if (maxAliasCount >= 0) {
         data.count += 1;
         if (data.aliasCount === 0)
-          data.aliasCount = getAliasCount(doc, source, anchors);
+          data.aliasCount = getAliasCount(doc2, source, anchors2);
         if (data.count * data.aliasCount > maxAliasCount) {
           const msg = "Excessive alias count indicates a resource exhaustion attack";
           throw new ReferenceError(msg);
@@ -7220,22 +7213,22 @@ var require_Alias = __commonJS(function(exports) {
       return src;
     }
   }
-  function getAliasCount(doc, node, anchors) {
+  function getAliasCount(doc2, node, anchors2) {
     if (identity.isAlias(node)) {
-      const source = node.resolve(doc);
-      const anchor = anchors && source && anchors.get(source);
+      const source = node.resolve(doc2);
+      const anchor = anchors2 && source && anchors2.get(source);
       return anchor ? anchor.count * anchor.aliasCount : 0;
     } else if (identity.isCollection(node)) {
       let count = 0;
       for (const item of node.items) {
-        const c = getAliasCount(doc, item, anchors);
+        const c = getAliasCount(doc2, item, anchors2);
         if (c > count)
           count = c;
       }
       return count;
     } else if (identity.isPair(node)) {
-      const kc = getAliasCount(doc, node.key, anchors);
-      const vc = getAliasCount(doc, node.value, anchors);
+      const kc = getAliasCount(doc2, node.key, anchors2);
+      const vc = getAliasCount(doc2, node.value, anchors2);
       return Math.max(kc, vc);
     }
     return 1;
@@ -7244,7 +7237,7 @@ var require_Alias = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/nodes/Scalar.js
-var require_Scalar = __commonJS(function(exports) {
+var require_Scalar = __commonJS((exports) => {
   var identity = require_identity();
   var Node = require_Node();
   var toJS = require_toJS();
@@ -7272,7 +7265,7 @@ var require_Scalar = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/doc/createNode.js
-var require_createNode = __commonJS(function(exports) {
+var require_createNode = __commonJS((exports) => {
   var Alias = require_Alias();
   var identity = require_identity();
   var Scalar = require_Scalar();
@@ -7293,9 +7286,9 @@ var require_createNode = __commonJS(function(exports) {
     if (identity.isNode(value))
       return value;
     if (identity.isPair(value)) {
-      const map = ctx.schema[identity.MAP].createNode?.(ctx.schema, null, ctx);
-      map.items.push(value);
-      return map;
+      const map2 = ctx.schema[identity.MAP].createNode?.(ctx.schema, null, ctx);
+      map2.items.push(value);
+      return map2;
     }
     if (value instanceof String || value instanceof Number || value instanceof Boolean || typeof BigInt !== "undefined" && value instanceof BigInt) {
       value = value.valueOf();
@@ -7320,10 +7313,10 @@ var require_createNode = __commonJS(function(exports) {
         value = value.toJSON();
       }
       if (!value || typeof value !== "object") {
-        const node = new Scalar.Scalar(value);
+        const node2 = new Scalar.Scalar(value);
         if (ref)
-          ref.node = node;
-        return node;
+          ref.node = node2;
+        return node2;
       }
       tagObj = value instanceof Map ? schema[identity.MAP] : (Symbol.iterator in Object(value)) ? schema[identity.SEQ] : schema[identity.MAP];
     }
@@ -7344,7 +7337,7 @@ var require_createNode = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/nodes/Collection.js
-var require_Collection = __commonJS(function(exports) {
+var require_Collection = __commonJS((exports) => {
   var createNode = require_createNode();
   var identity = require_identity();
   var Node = require_Node();
@@ -7459,7 +7452,7 @@ var require_Collection = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/stringify/stringifyComment.js
-var require_stringifyComment = __commonJS(function(exports) {
+var require_stringifyComment = __commonJS((exports) => {
   var stringifyComment = (str) => str.replace(/^(?!$)(?: $)?/gm, "#");
   function indentComment(comment, indent) {
     if (/^\n+$/.test(comment))
@@ -7476,7 +7469,7 @@ var require_stringifyComment = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/stringify/foldFlowLines.js
-var require_foldFlowLines = __commonJS(function(exports) {
+var require_foldFlowLines = __commonJS((exports) => {
   var FOLD_FLOW = "flow";
   var FOLD_BLOCK = "block";
   var FOLD_QUOTED = "quoted";
@@ -7572,17 +7565,17 @@ var require_foldFlowLines = __commonJS(function(exports) {
     if (onFold)
       onFold();
     let res = text.slice(0, folds[0]);
-    for (let i = 0;i < folds.length; ++i) {
-      const fold = folds[i];
-      const end = folds[i + 1] || text.length;
+    for (let i2 = 0;i2 < folds.length; ++i2) {
+      const fold = folds[i2];
+      const end2 = folds[i2 + 1] || text.length;
       if (fold === 0)
         res = `
-${indent}${text.slice(0, end)}`;
+${indent}${text.slice(0, end2)}`;
       else {
         if (mode === FOLD_QUOTED && escapedFolds[fold])
           res += `${text[fold]}\\`;
         res += `
-${indent}${text.slice(fold + 1, end)}`;
+${indent}${text.slice(fold + 1, end2)}`;
       }
     }
     return res;
@@ -7613,7 +7606,7 @@ ${indent}${text.slice(fold + 1, end)}`;
 });
 
 // node_modules/yaml/dist/stringify/stringifyString.js
-var require_stringifyString = __commonJS(function(exports) {
+var require_stringifyString = __commonJS((exports) => {
   var Scalar = require_Scalar();
   var foldFlowLines = require_foldFlowLines();
   var getFoldOptions = (ctx, isBlock) => ({
@@ -7765,9 +7758,9 @@ ${indent}`) + "'";
       return quotedString(value, ctx);
     }
     const indent = ctx.indent || (ctx.forceBlockIndent || containsDocumentMarker(value) ? "  " : "");
-    const literal = blockQuote === "literal" ? true : blockQuote === "folded" || type === Scalar.Scalar.BLOCK_FOLDED ? false : type === Scalar.Scalar.BLOCK_LITERAL ? true : !lineLengthOverLimit(value, lineWidth, indent.length);
+    const literal3 = blockQuote === "literal" ? true : blockQuote === "folded" || type === Scalar.Scalar.BLOCK_FOLDED ? false : type === Scalar.Scalar.BLOCK_LITERAL ? true : !lineLengthOverLimit(value, lineWidth, indent.length);
     if (!value)
-      return literal ? `|
+      return literal3 ? `|
 ` : `>
 `;
     let chomp;
@@ -7822,7 +7815,7 @@ ${indent}`) + "'";
       if (onComment)
         onComment();
     }
-    if (!literal) {
+    if (!literal3) {
       const foldedValue = value.replace(/\n+/g, `
 $&`).replace(/(?:^|\n)([\t ].*)(?:([\n\t ]*)\n(?![\n\t ]))?/g, "$1$2").replace(/\n+/g, `$&${indent}`);
       let literalFallback = false;
@@ -7868,8 +7861,8 @@ ${indent}${start}${value}${end}`;
 ${indent}`);
     if (actualString) {
       const test = (tag) => tag.default && tag.tag !== "tag:yaml.org,2002:str" && tag.test?.test(str);
-      const { compat, tags } = ctx.doc.schema;
-      if (tags.some(test) || compat?.some(test))
+      const { compat: compat2, tags } = ctx.doc.schema;
+      if (tags.some(test) || compat2?.some(test))
         return quotedString(value, ctx);
     }
     return implicitKey ? str : foldFlowLines.foldFlowLines(str, indent, foldFlowLines.FOLD_FLOW, getFoldOptions(ctx, false));
@@ -7911,12 +7904,12 @@ ${indent}`);
 });
 
 // node_modules/yaml/dist/stringify/stringify.js
-var require_stringify = __commonJS(function(exports) {
+var require_stringify = __commonJS((exports) => {
   var anchors = require_anchors();
   var identity = require_identity();
   var stringifyComment = require_stringifyComment();
   var stringifyString = require_stringifyString();
-  function createStringifyContext(doc, options) {
+  function createStringifyContext(doc2, options) {
     const opt = Object.assign({
       blockQuote: true,
       commentString: stringifyComment.stringifyComment,
@@ -7936,7 +7929,7 @@ var require_stringify = __commonJS(function(exports) {
       trailingComma: false,
       trueStr: "true",
       verifyAliasOrder: true
-    }, doc.schema.toStringOptions, options);
+    }, doc2.schema.toStringOptions, options);
     let inFlow;
     switch (opt.collectionStyle) {
       case "block":
@@ -7950,7 +7943,7 @@ var require_stringify = __commonJS(function(exports) {
     }
     return {
       anchors: new Set,
-      doc,
+      doc: doc2,
       flowCollectionPadding: opt.flowCollectionPadding ? " " : "",
       indent: "",
       indentStep: typeof opt.indent === "number" ? " ".repeat(opt.indent) : "  ",
@@ -7985,8 +7978,8 @@ var require_stringify = __commonJS(function(exports) {
     }
     return tagObj;
   }
-  function stringifyProps(node, tagObj, { anchors: anchors$1, doc }) {
-    if (!doc.directives)
+  function stringifyProps(node, tagObj, { anchors: anchors$1, doc: doc2 }) {
+    if (!doc2.directives)
       return "";
     const props = [];
     const anchor = (identity.isScalar(node) || identity.isCollection(node)) && node.anchor;
@@ -7996,7 +7989,7 @@ var require_stringify = __commonJS(function(exports) {
     }
     const tag = node.tag ?? (tagObj.default ? null : tagObj.tag);
     if (tag)
-      props.push(doc.directives.tagString(tag));
+      props.push(doc2.directives.tagString(tag));
     return props.join(" ");
   }
   function stringify(item, ctx, onComment, onChompKeep) {
@@ -8032,13 +8025,13 @@ ${ctx.indent}${str}`;
 });
 
 // node_modules/yaml/dist/stringify/stringifyPair.js
-var require_stringifyPair = __commonJS(function(exports) {
+var require_stringifyPair = __commonJS((exports) => {
   var identity = require_identity();
   var Scalar = require_Scalar();
   var stringify = require_stringify();
   var stringifyComment = require_stringifyComment();
   function stringifyPair({ key, value }, ctx, onComment, onChompKeep) {
-    const { allNullValues, doc, indent, indentStep, options: { commentString, indentSeq, simpleKeys } } = ctx;
+    const { allNullValues, doc: doc2, indent, indentStep, options: { commentString, indentSeq, simpleKeys } } = ctx;
     let keyComment = identity.isNode(key) && key.comment || null;
     if (simpleKeys) {
       if (keyComment) {
@@ -8099,7 +8092,7 @@ ${indent}:`;
       vcb = null;
       valueComment = null;
       if (value && typeof value === "object")
-        value = doc.createNode(value);
+        value = doc2.createNode(value);
     }
     ctx.implicitKey = false;
     if (!explicitKey && !keyComment && identity.isScalar(value))
@@ -8168,7 +8161,7 @@ ${ctx.indent}`;
 });
 
 // node_modules/yaml/dist/log.js
-var require_log = __commonJS(function(exports) {
+var require_log = __commonJS((exports) => {
   var node_process = __require("process");
   function debug(logLevel, ...messages) {
     if (logLevel === "debug")
@@ -8187,11 +8180,11 @@ var require_log = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/yaml-1.1/merge.js
-var require_merge = __commonJS(function(exports) {
+var require_merge = __commonJS((exports) => {
   var identity = require_identity();
   var Scalar = require_Scalar();
   var MERGE_KEY = "<<";
-  var merge = {
+  var merge2 = {
     identify: (value) => value === MERGE_KEY || typeof value === "symbol" && value.description === MERGE_KEY,
     default: "key",
     tag: "tag:yaml.org,2002:merge",
@@ -8201,81 +8194,81 @@ var require_merge = __commonJS(function(exports) {
     }),
     stringify: () => MERGE_KEY
   };
-  var isMergeKey = (ctx, key) => (merge.identify(key) || identity.isScalar(key) && (!key.type || key.type === Scalar.Scalar.PLAIN) && merge.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge.tag && tag.default);
-  function addMergeToJSMap(ctx, map, value) {
+  var isMergeKey = (ctx, key) => (merge2.identify(key) || identity.isScalar(key) && (!key.type || key.type === Scalar.Scalar.PLAIN) && merge2.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge2.tag && tag.default);
+  function addMergeToJSMap(ctx, map2, value) {
     const source = resolveAliasValue(ctx, value);
     if (identity.isSeq(source))
       for (const it of source.items)
-        mergeValue(ctx, map, it);
+        mergeValue(ctx, map2, it);
     else if (Array.isArray(source))
       for (const it of source)
-        mergeValue(ctx, map, it);
+        mergeValue(ctx, map2, it);
     else
-      mergeValue(ctx, map, source);
+      mergeValue(ctx, map2, source);
   }
-  function mergeValue(ctx, map, value) {
+  function mergeValue(ctx, map2, value) {
     const source = resolveAliasValue(ctx, value);
     if (!identity.isMap(source))
       throw new Error("Merge sources must be maps or map aliases");
     const srcMap = source.toJSON(null, ctx, Map);
-    for (const [key, value] of srcMap) {
-      if (map instanceof Map) {
-        if (!map.has(key))
-          map.set(key, value);
-      } else if (map instanceof Set) {
-        map.add(key);
-      } else if (!Object.prototype.hasOwnProperty.call(map, key)) {
-        Object.defineProperty(map, key, {
-          value,
+    for (const [key, value2] of srcMap) {
+      if (map2 instanceof Map) {
+        if (!map2.has(key))
+          map2.set(key, value2);
+      } else if (map2 instanceof Set) {
+        map2.add(key);
+      } else if (!Object.prototype.hasOwnProperty.call(map2, key)) {
+        Object.defineProperty(map2, key, {
+          value: value2,
           writable: true,
           enumerable: true,
           configurable: true
         });
       }
     }
-    return map;
+    return map2;
   }
   function resolveAliasValue(ctx, value) {
     return ctx && identity.isAlias(value) ? value.resolve(ctx.doc, ctx) : value;
   }
   exports.addMergeToJSMap = addMergeToJSMap;
   exports.isMergeKey = isMergeKey;
-  exports.merge = merge;
+  exports.merge = merge2;
 });
 
 // node_modules/yaml/dist/nodes/addPairToJSMap.js
-var require_addPairToJSMap = __commonJS(function(exports) {
+var require_addPairToJSMap = __commonJS((exports) => {
   var log = require_log();
-  var merge = require_merge();
+  var merge2 = require_merge();
   var stringify = require_stringify();
   var identity = require_identity();
   var toJS = require_toJS();
-  function addPairToJSMap(ctx, map, { key, value }) {
+  function addPairToJSMap(ctx, map2, { key, value }) {
     if (identity.isNode(key) && key.addToJSMap)
-      key.addToJSMap(ctx, map, value);
-    else if (merge.isMergeKey(ctx, key))
-      merge.addMergeToJSMap(ctx, map, value);
+      key.addToJSMap(ctx, map2, value);
+    else if (merge2.isMergeKey(ctx, key))
+      merge2.addMergeToJSMap(ctx, map2, value);
     else {
       const jsKey = toJS.toJS(key, "", ctx);
-      if (map instanceof Map) {
-        map.set(jsKey, toJS.toJS(value, jsKey, ctx));
-      } else if (map instanceof Set) {
-        map.add(jsKey);
+      if (map2 instanceof Map) {
+        map2.set(jsKey, toJS.toJS(value, jsKey, ctx));
+      } else if (map2 instanceof Set) {
+        map2.add(jsKey);
       } else {
         const stringKey = stringifyKey(key, jsKey, ctx);
         const jsValue = toJS.toJS(value, stringKey, ctx);
-        if (stringKey in map)
-          Object.defineProperty(map, stringKey, {
+        if (stringKey in map2)
+          Object.defineProperty(map2, stringKey, {
             value: jsValue,
             writable: true,
             enumerable: true,
             configurable: true
           });
         else
-          map[stringKey] = jsValue;
+          map2[stringKey] = jsValue;
       }
     }
-    return map;
+    return map2;
   }
   function stringifyKey(key, jsKey, ctx) {
     if (jsKey === null)
@@ -8305,7 +8298,7 @@ var require_addPairToJSMap = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/nodes/Pair.js
-var require_Pair = __commonJS(function(exports) {
+var require_Pair = __commonJS((exports) => {
   var createNode = require_createNode();
   var stringifyPair = require_stringifyPair();
   var addPairToJSMap = require_addPairToJSMap();
@@ -8343,14 +8336,14 @@ var require_Pair = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/stringify/stringifyCollection.js
-var require_stringifyCollection = __commonJS(function(exports) {
+var require_stringifyCollection = __commonJS((exports) => {
   var identity = require_identity();
   var stringify = require_stringify();
   var stringifyComment = require_stringifyComment();
   function stringifyCollection(collection, ctx, options) {
     const flow = ctx.inFlow ?? collection.flow;
-    const stringify = flow ? stringifyFlowCollection : stringifyBlockCollection;
-    return stringify(collection, ctx, options);
+    const stringify2 = flow ? stringifyFlowCollection : stringifyBlockCollection;
+    return stringify2(collection, ctx, options);
   }
   function stringifyBlockCollection({ comment, items }, ctx, { blockItemPrefix, flowChars, itemIndent, onChompKeep, onComment }) {
     const { indent, options: { commentString } } = ctx;
@@ -8359,13 +8352,13 @@ var require_stringifyCollection = __commonJS(function(exports) {
     const lines = [];
     for (let i = 0;i < items.length; ++i) {
       const item = items[i];
-      let comment = null;
+      let comment2 = null;
       if (identity.isNode(item)) {
         if (!chompKeep && item.spaceBefore)
           lines.push("");
         addCommentBefore(ctx, lines, item.commentBefore, chompKeep);
         if (item.comment)
-          comment = item.comment;
+          comment2 = item.comment;
       } else if (identity.isPair(item)) {
         const ik = identity.isNode(item.key) ? item.key : null;
         if (ik) {
@@ -8375,12 +8368,12 @@ var require_stringifyCollection = __commonJS(function(exports) {
         }
       }
       chompKeep = false;
-      let str = stringify.stringify(item, itemCtx, () => comment = null, () => chompKeep = true);
-      if (comment)
-        str += stringifyComment.lineComment(str, itemIndent, commentString(comment));
-      if (chompKeep && comment)
+      let str2 = stringify.stringify(item, itemCtx, () => comment2 = null, () => chompKeep = true);
+      if (comment2)
+        str2 += stringifyComment.lineComment(str2, itemIndent, commentString(comment2));
+      if (chompKeep && comment2)
         chompKeep = false;
-      lines.push(blockItemPrefix + str);
+      lines.push(blockItemPrefix + str2);
     }
     let str;
     if (lines.length === 0) {
@@ -8495,7 +8488,7 @@ ${indent}${end}`;
 });
 
 // node_modules/yaml/dist/nodes/YAMLMap.js
-var require_YAMLMap = __commonJS(function(exports) {
+var require_YAMLMap = __commonJS((exports) => {
   var stringifyCollection = require_stringifyCollection();
   var addPairToJSMap = require_addPairToJSMap();
   var Collection = require_Collection();
@@ -8525,14 +8518,14 @@ var require_YAMLMap = __commonJS(function(exports) {
     }
     static from(schema, obj, ctx) {
       const { keepUndefined, replacer } = ctx;
-      const map = new this(schema);
+      const map2 = new this(schema);
       const add = (key, value) => {
         if (typeof replacer === "function")
           value = replacer.call(obj, key, value);
         else if (Array.isArray(replacer) && !replacer.includes(key))
           return;
         if (value !== undefined || keepUndefined)
-          map.items.push(Pair.createPair(key, value, ctx));
+          map2.items.push(Pair.createPair(key, value, ctx));
       };
       if (obj instanceof Map) {
         for (const [key, value] of obj)
@@ -8542,9 +8535,9 @@ var require_YAMLMap = __commonJS(function(exports) {
           add(key, obj[key]);
       }
       if (typeof schema.sortMapEntries === "function") {
-        map.items.sort(schema.sortMapEntries);
+        map2.items.sort(schema.sortMapEntries);
       }
-      return map;
+      return map2;
     }
     add(pair, overwrite) {
       let _pair;
@@ -8592,12 +8585,12 @@ var require_YAMLMap = __commonJS(function(exports) {
       this.add(new Pair.Pair(key, value), true);
     }
     toJSON(_, ctx, Type) {
-      const map = Type ? new Type : ctx?.mapAsMap ? new Map : {};
+      const map2 = Type ? new Type : ctx?.mapAsMap ? new Map : {};
       if (ctx?.onCreate)
-        ctx.onCreate(map);
+        ctx.onCreate(map2);
       for (const item of this.items)
-        addPairToJSMap.addPairToJSMap(ctx, map, item);
-      return map;
+        addPairToJSMap.addPairToJSMap(ctx, map2, item);
+      return map2;
     }
     toString(ctx, onComment, onChompKeep) {
       if (!ctx)
@@ -8622,26 +8615,26 @@ var require_YAMLMap = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/common/map.js
-var require_map = __commonJS(function(exports) {
+var require_map = __commonJS((exports) => {
   var identity = require_identity();
   var YAMLMap = require_YAMLMap();
-  var map = {
+  var map2 = {
     collection: "map",
     default: true,
     nodeClass: YAMLMap.YAMLMap,
     tag: "tag:yaml.org,2002:map",
-    resolve(map, onError) {
-      if (!identity.isMap(map))
+    resolve(map3, onError) {
+      if (!identity.isMap(map3))
         onError("Expected a mapping for this tag");
-      return map;
+      return map3;
     },
     createNode: (schema, obj, ctx) => YAMLMap.YAMLMap.from(schema, obj, ctx)
   };
-  exports.map = map;
+  exports.map = map2;
 });
 
 // node_modules/yaml/dist/nodes/YAMLSeq.js
-var require_YAMLSeq = __commonJS(function(exports) {
+var require_YAMLSeq = __commonJS((exports) => {
   var createNode = require_createNode();
   var stringifyCollection = require_stringifyCollection();
   var Collection = require_Collection();
@@ -8734,7 +8727,7 @@ var require_YAMLSeq = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/common/seq.js
-var require_seq = __commonJS(function(exports) {
+var require_seq = __commonJS((exports) => {
   var identity = require_identity();
   var YAMLSeq = require_YAMLSeq();
   var seq = {
@@ -8742,10 +8735,10 @@ var require_seq = __commonJS(function(exports) {
     default: true,
     nodeClass: YAMLSeq.YAMLSeq,
     tag: "tag:yaml.org,2002:seq",
-    resolve(seq, onError) {
-      if (!identity.isSeq(seq))
+    resolve(seq2, onError) {
+      if (!identity.isSeq(seq2))
         onError("Expected a sequence for this tag");
-      return seq;
+      return seq2;
     },
     createNode: (schema, obj, ctx) => YAMLSeq.YAMLSeq.from(schema, obj, ctx)
   };
@@ -8753,9 +8746,9 @@ var require_seq = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/common/string.js
-var require_string = __commonJS(function(exports) {
+var require_string = __commonJS((exports) => {
   var stringifyString = require_stringifyString();
-  var string = {
+  var string4 = {
     identify: (value) => typeof value === "string",
     default: true,
     tag: "tag:yaml.org,2002:str",
@@ -8765,11 +8758,11 @@ var require_string = __commonJS(function(exports) {
       return stringifyString.stringifyString(item, ctx, onComment, onChompKeep);
     }
   };
-  exports.string = string;
+  exports.string = string4;
 });
 
 // node_modules/yaml/dist/schema/common/null.js
-var require_null = __commonJS(function(exports) {
+var require_null = __commonJS((exports) => {
   var Scalar = require_Scalar();
   var nullTag = {
     identify: (value) => value == null,
@@ -8784,7 +8777,7 @@ var require_null = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/core/bool.js
-var require_bool = __commonJS(function(exports) {
+var require_bool = __commonJS((exports) => {
   var Scalar = require_Scalar();
   var boolTag = {
     identify: (value) => typeof value === "boolean",
@@ -8805,7 +8798,7 @@ var require_bool = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/stringify/stringifyNumber.js
-var require_stringifyNumber = __commonJS(function(exports) {
+var require_stringifyNumber = __commonJS((exports) => {
   function stringifyNumber({ format, minFractionDigits, tag, value }) {
     if (typeof value === "bigint")
       return String(value);
@@ -8829,7 +8822,7 @@ var require_stringifyNumber = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/core/float.js
-var require_float = __commonJS(function(exports) {
+var require_float = __commonJS((exports) => {
   var Scalar = require_Scalar();
   var stringifyNumber = require_stringifyNumber();
   var floatNaN = {
@@ -8872,7 +8865,7 @@ var require_float = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/core/int.js
-var require_int = __commonJS(function(exports) {
+var require_int = __commonJS((exports) => {
   var stringifyNumber = require_stringifyNumber();
   var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
   var intResolve = (str, offset, radix, { intAsBigInt }) => intAsBigInt ? BigInt(str) : parseInt(str.substring(offset), radix);
@@ -8891,7 +8884,7 @@ var require_int = __commonJS(function(exports) {
     resolve: (str, _onError, opt) => intResolve(str, 2, 8, opt),
     stringify: (node) => intStringify(node, 8, "0o")
   };
-  var int = {
+  var int2 = {
     identify: intIdentify,
     default: true,
     tag: "tag:yaml.org,2002:int",
@@ -8908,29 +8901,29 @@ var require_int = __commonJS(function(exports) {
     resolve: (str, _onError, opt) => intResolve(str, 2, 16, opt),
     stringify: (node) => intStringify(node, 16, "0x")
   };
-  exports.int = int;
+  exports.int = int2;
   exports.intHex = intHex;
   exports.intOct = intOct;
 });
 
 // node_modules/yaml/dist/schema/core/schema.js
-var require_schema = __commonJS(function(exports) {
-  var map = require_map();
-  var _null = require_null();
+var require_schema = __commonJS((exports) => {
+  var map2 = require_map();
+  var _null4 = require_null();
   var seq = require_seq();
-  var string = require_string();
+  var string4 = require_string();
   var bool = require_bool();
   var float = require_float();
-  var int = require_int();
+  var int2 = require_int();
   var schema = [
-    map.map,
+    map2.map,
     seq.seq,
-    string.string,
-    _null.nullTag,
+    string4.string,
+    _null4.nullTag,
     bool.boolTag,
-    int.intOct,
-    int.int,
-    int.intHex,
+    int2.intOct,
+    int2.int,
+    int2.intHex,
     float.floatNaN,
     float.floatExp,
     float.float
@@ -8939,9 +8932,9 @@ var require_schema = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/json/schema.js
-var require_schema2 = __commonJS(function(exports) {
+var require_schema2 = __commonJS((exports) => {
   var Scalar = require_Scalar();
-  var map = require_map();
+  var map2 = require_map();
   var seq = require_seq();
   function intIdentify(value) {
     return typeof value === "bigint" || Number.isInteger(value);
@@ -8998,12 +8991,12 @@ var require_schema2 = __commonJS(function(exports) {
       return str;
     }
   };
-  var schema = [map.map, seq.seq].concat(jsonScalars, jsonError);
+  var schema = [map2.map, seq.seq].concat(jsonScalars, jsonError);
   exports.schema = schema;
 });
 
 // node_modules/yaml/dist/schema/yaml-1.1/binary.js
-var require_binary = __commonJS(function(exports) {
+var require_binary = __commonJS((exports) => {
   var node_buffer = __require("buffer");
   var Scalar = require_Scalar();
   var stringifyString = require_stringifyString();
@@ -9058,7 +9051,7 @@ var require_binary = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/yaml-1.1/pairs.js
-var require_pairs = __commonJS(function(exports) {
+var require_pairs = __commonJS((exports) => {
   var identity = require_identity();
   var Pair = require_Pair();
   var Scalar = require_Scalar();
@@ -9091,8 +9084,8 @@ ${cn.comment}` : item.comment;
   }
   function createPairs(schema, iterable, ctx) {
     const { replacer } = ctx;
-    const pairs = new YAMLSeq.YAMLSeq(schema);
-    pairs.tag = "tag:yaml.org,2002:pairs";
+    const pairs2 = new YAMLSeq.YAMLSeq(schema);
+    pairs2.tag = "tag:yaml.org,2002:pairs";
     let i = 0;
     if (iterable && Symbol.iterator in Object(iterable))
       for (let it of iterable) {
@@ -9116,9 +9109,9 @@ ${cn.comment}` : item.comment;
         } else {
           key = it;
         }
-        pairs.items.push(Pair.createPair(key, value, ctx));
+        pairs2.items.push(Pair.createPair(key, value, ctx));
       }
-    return pairs;
+    return pairs2;
   }
   var pairs = {
     collection: "seq",
@@ -9133,7 +9126,7 @@ ${cn.comment}` : item.comment;
 });
 
 // node_modules/yaml/dist/schema/yaml-1.1/omap.js
-var require_omap = __commonJS(function(exports) {
+var require_omap = __commonJS((exports) => {
   var identity = require_identity();
   var toJS = require_toJS();
   var YAMLMap = require_YAMLMap();
@@ -9153,9 +9146,9 @@ var require_omap = __commonJS(function(exports) {
     toJSON(_, ctx) {
       if (!ctx)
         return super.toJSON(_);
-      const map = new Map;
+      const map2 = new Map;
       if (ctx?.onCreate)
-        ctx.onCreate(map);
+        ctx.onCreate(map2);
       for (const pair of this.items) {
         let key, value;
         if (identity.isPair(pair)) {
@@ -9164,17 +9157,17 @@ var require_omap = __commonJS(function(exports) {
         } else {
           key = toJS.toJS(pair, "", ctx);
         }
-        if (map.has(key))
+        if (map2.has(key))
           throw new Error("Ordered maps must not include duplicate keys");
-        map.set(key, value);
+        map2.set(key, value);
       }
-      return map;
+      return map2;
     }
     static from(schema, iterable, ctx) {
       const pairs$1 = pairs.createPairs(schema, iterable, ctx);
-      const omap = new this;
-      omap.items = pairs$1.items;
-      return omap;
+      const omap2 = new this;
+      omap2.items = pairs$1.items;
+      return omap2;
     }
   }
   YAMLOMap.tag = "tag:yaml.org,2002:omap";
@@ -9205,7 +9198,7 @@ var require_omap = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/yaml-1.1/bool.js
-var require_bool2 = __commonJS(function(exports) {
+var require_bool2 = __commonJS((exports) => {
   var Scalar = require_Scalar();
   function boolStringify({ value, source }, ctx) {
     const boolObj = value ? trueTag : falseTag;
@@ -9234,7 +9227,7 @@ var require_bool2 = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/yaml-1.1/float.js
-var require_float2 = __commonJS(function(exports) {
+var require_float2 = __commonJS((exports) => {
   var Scalar = require_Scalar();
   var stringifyNumber = require_stringifyNumber();
   var floatNaN = {
@@ -9280,7 +9273,7 @@ var require_float2 = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/yaml-1.1/int.js
-var require_int2 = __commonJS(function(exports) {
+var require_int2 = __commonJS((exports) => {
   var stringifyNumber = require_stringifyNumber();
   var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
   function intResolve(str, offset, radix, { intAsBigInt }) {
@@ -9300,8 +9293,8 @@ var require_int2 = __commonJS(function(exports) {
           str = `0x${str}`;
           break;
       }
-      const n = BigInt(str);
-      return sign === "-" ? BigInt(-1) * n : n;
+      const n2 = BigInt(str);
+      return sign === "-" ? BigInt(-1) * n2 : n2;
     }
     const n = parseInt(str, radix);
     return sign === "-" ? -1 * n : n;
@@ -9332,7 +9325,7 @@ var require_int2 = __commonJS(function(exports) {
     resolve: (str, _onError, opt) => intResolve(str, 1, 8, opt),
     stringify: (node) => intStringify(node, 8, "0")
   };
-  var int = {
+  var int2 = {
     identify: intIdentify,
     default: true,
     tag: "tag:yaml.org,2002:int",
@@ -9349,14 +9342,14 @@ var require_int2 = __commonJS(function(exports) {
     resolve: (str, _onError, opt) => intResolve(str, 2, 16, opt),
     stringify: (node) => intStringify(node, 16, "0x")
   };
-  exports.int = int;
+  exports.int = int2;
   exports.intBin = intBin;
   exports.intHex = intHex;
   exports.intOct = intOct;
 });
 
 // node_modules/yaml/dist/schema/yaml-1.1/set.js
-var require_set = __commonJS(function(exports) {
+var require_set = __commonJS((exports) => {
   var identity = require_identity();
   var Pair = require_Pair();
   var YAMLMap = require_YAMLMap();
@@ -9405,47 +9398,47 @@ var require_set = __commonJS(function(exports) {
     }
     static from(schema, iterable, ctx) {
       const { replacer } = ctx;
-      const set = new this(schema);
+      const set3 = new this(schema);
       if (iterable && Symbol.iterator in Object(iterable))
         for (let value of iterable) {
           if (typeof replacer === "function")
             value = replacer.call(iterable, value, value);
-          set.items.push(Pair.createPair(value, null, ctx));
+          set3.items.push(Pair.createPair(value, null, ctx));
         }
-      return set;
+      return set3;
     }
   }
   YAMLSet.tag = "tag:yaml.org,2002:set";
-  var set = {
+  var set2 = {
     collection: "map",
     identify: (value) => value instanceof Set,
     nodeClass: YAMLSet,
     default: false,
     tag: "tag:yaml.org,2002:set",
     createNode: (schema, iterable, ctx) => YAMLSet.from(schema, iterable, ctx),
-    resolve(map, onError) {
-      if (identity.isMap(map)) {
-        if (map.hasAllNullValues(true))
-          return Object.assign(new YAMLSet, map);
+    resolve(map2, onError) {
+      if (identity.isMap(map2)) {
+        if (map2.hasAllNullValues(true))
+          return Object.assign(new YAMLSet, map2);
         else
           onError("Set items must all have null values");
       } else
         onError("Expected a mapping for this tag");
-      return map;
+      return map2;
     }
   };
   exports.YAMLSet = YAMLSet;
-  exports.set = set;
+  exports.set = set2;
 });
 
 // node_modules/yaml/dist/schema/yaml-1.1/timestamp.js
-var require_timestamp = __commonJS(function(exports) {
+var require_timestamp = __commonJS((exports) => {
   var stringifyNumber = require_stringifyNumber();
   function parseSexagesimal(str, asBigInt) {
     const sign = str[0];
     const parts = sign === "-" || sign === "+" ? str.substring(1) : str;
     const num = (n) => asBigInt ? BigInt(n) : Number(n);
-    const res = parts.replace(/_/g, "").split(":").reduce((res, p) => res * num(60) + num(p), num(0));
+    const res = parts.replace(/_/g, "").split(":").reduce((res2, p) => res2 * num(60) + num(p), num(0));
     return sign === "-" ? num(-1) * res : res;
   }
   function stringifySexagesimal(node) {
@@ -9503,15 +9496,15 @@ var require_timestamp = __commonJS(function(exports) {
         throw new Error("!!timestamp expects a date, starting with yyyy-mm-dd");
       const [, year, month, day, hour, minute, second] = match.map(Number);
       const millisec = match[7] ? Number((match[7] + "00").substr(1, 3)) : 0;
-      let date = Date.UTC(year, month - 1, day, hour || 0, minute || 0, second || 0, millisec);
+      let date4 = Date.UTC(year, month - 1, day, hour || 0, minute || 0, second || 0, millisec);
       const tz = match[8];
       if (tz && tz !== "Z") {
         let d = parseSexagesimal(tz, false);
         if (Math.abs(d) < 30)
           d *= 60;
-        date -= 60000 * d;
+        date4 -= 60000 * d;
       }
-      return new Date(date);
+      return new Date(date4);
     },
     stringify: ({ value }) => value?.toISOString().replace(/(T00:00:00)?\.000Z$/, "") ?? ""
   };
@@ -9521,39 +9514,39 @@ var require_timestamp = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/yaml-1.1/schema.js
-var require_schema3 = __commonJS(function(exports) {
-  var map = require_map();
-  var _null = require_null();
+var require_schema3 = __commonJS((exports) => {
+  var map2 = require_map();
+  var _null4 = require_null();
   var seq = require_seq();
-  var string = require_string();
+  var string4 = require_string();
   var binary = require_binary();
   var bool = require_bool2();
   var float = require_float2();
-  var int = require_int2();
-  var merge = require_merge();
+  var int2 = require_int2();
+  var merge2 = require_merge();
   var omap = require_omap();
   var pairs = require_pairs();
-  var set = require_set();
+  var set2 = require_set();
   var timestamp = require_timestamp();
   var schema = [
-    map.map,
+    map2.map,
     seq.seq,
-    string.string,
-    _null.nullTag,
+    string4.string,
+    _null4.nullTag,
     bool.trueTag,
     bool.falseTag,
-    int.intBin,
-    int.intOct,
-    int.int,
-    int.intHex,
+    int2.intBin,
+    int2.intOct,
+    int2.int,
+    int2.intHex,
     float.floatNaN,
     float.floatExp,
     float.float,
     binary.binary,
-    merge.merge,
+    merge2.merge,
     omap.omap,
     pairs.pairs,
-    set.set,
+    set2.set,
     timestamp.intTime,
     timestamp.floatTime,
     timestamp.timestamp
@@ -9562,26 +9555,26 @@ var require_schema3 = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/tags.js
-var require_tags = __commonJS(function(exports) {
-  var map = require_map();
-  var _null = require_null();
+var require_tags = __commonJS((exports) => {
+  var map2 = require_map();
+  var _null4 = require_null();
   var seq = require_seq();
-  var string = require_string();
+  var string4 = require_string();
   var bool = require_bool();
   var float = require_float();
-  var int = require_int();
+  var int2 = require_int();
   var schema = require_schema();
   var schema$1 = require_schema2();
   var binary = require_binary();
-  var merge = require_merge();
+  var merge2 = require_merge();
   var omap = require_omap();
   var pairs = require_pairs();
   var schema$2 = require_schema3();
-  var set = require_set();
+  var set2 = require_set();
   var timestamp = require_timestamp();
-  var schemas = new Map([
+  var schemas4 = new Map([
     ["core", schema.schema],
-    ["failsafe", [map.map, seq.seq, string.string]],
+    ["failsafe", [map2.map, seq.seq, string4.string]],
     ["json", schema$1.schema],
     ["yaml11", schema$2.schema],
     ["yaml-1.1", schema$2.schema]
@@ -9593,38 +9586,38 @@ var require_tags = __commonJS(function(exports) {
     floatExp: float.floatExp,
     floatNaN: float.floatNaN,
     floatTime: timestamp.floatTime,
-    int: int.int,
-    intHex: int.intHex,
-    intOct: int.intOct,
+    int: int2.int,
+    intHex: int2.intHex,
+    intOct: int2.intOct,
     intTime: timestamp.intTime,
-    map: map.map,
-    merge: merge.merge,
-    null: _null.nullTag,
+    map: map2.map,
+    merge: merge2.merge,
+    null: _null4.nullTag,
     omap: omap.omap,
     pairs: pairs.pairs,
     seq: seq.seq,
-    set: set.set,
+    set: set2.set,
     timestamp: timestamp.timestamp
   };
   var coreKnownTags = {
     "tag:yaml.org,2002:binary": binary.binary,
-    "tag:yaml.org,2002:merge": merge.merge,
+    "tag:yaml.org,2002:merge": merge2.merge,
     "tag:yaml.org,2002:omap": omap.omap,
     "tag:yaml.org,2002:pairs": pairs.pairs,
-    "tag:yaml.org,2002:set": set.set,
+    "tag:yaml.org,2002:set": set2.set,
     "tag:yaml.org,2002:timestamp": timestamp.timestamp
   };
   function getTags(customTags, schemaName, addMergeTag) {
-    const schemaTags = schemas.get(schemaName);
+    const schemaTags = schemas4.get(schemaName);
     if (schemaTags && !customTags) {
-      return addMergeTag && !schemaTags.includes(merge.merge) ? schemaTags.concat(merge.merge) : schemaTags.slice();
+      return addMergeTag && !schemaTags.includes(merge2.merge) ? schemaTags.concat(merge2.merge) : schemaTags.slice();
     }
     let tags = schemaTags;
     if (!tags) {
       if (Array.isArray(customTags))
         tags = [];
       else {
-        const keys = Array.from(schemas.keys()).filter((key) => key !== "yaml11").map((key) => JSON.stringify(key)).join(", ");
+        const keys = Array.from(schemas4.keys()).filter((key) => key !== "yaml11").map((key) => JSON.stringify(key)).join(", ");
         throw new Error(`Unknown schema "${schemaName}"; use one of ${keys} or define customTags array`);
       }
     }
@@ -9635,17 +9628,17 @@ var require_tags = __commonJS(function(exports) {
       tags = customTags(tags.slice());
     }
     if (addMergeTag)
-      tags = tags.concat(merge.merge);
-    return tags.reduce((tags, tag) => {
+      tags = tags.concat(merge2.merge);
+    return tags.reduce((tags2, tag) => {
       const tagObj = typeof tag === "string" ? tagsByName[tag] : tag;
       if (!tagObj) {
         const tagName = JSON.stringify(tag);
         const keys = Object.keys(tagsByName).map((key) => JSON.stringify(key)).join(", ");
         throw new Error(`Unknown custom tag ${tagName}; use one of ${keys}`);
       }
-      if (!tags.includes(tagObj))
-        tags.push(tagObj);
-      return tags;
+      if (!tags2.includes(tagObj))
+        tags2.push(tagObj);
+      return tags2;
     }, []);
   }
   exports.coreKnownTags = coreKnownTags;
@@ -9653,23 +9646,23 @@ var require_tags = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/schema/Schema.js
-var require_Schema = __commonJS(function(exports) {
+var require_Schema = __commonJS((exports) => {
   var identity = require_identity();
-  var map = require_map();
+  var map2 = require_map();
   var seq = require_seq();
-  var string = require_string();
+  var string4 = require_string();
   var tags = require_tags();
   var sortMapEntriesByKey = (a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
 
   class Schema {
-    constructor({ compat, customTags, merge, resolveKnownTags, schema, sortMapEntries, toStringDefaults }) {
-      this.compat = Array.isArray(compat) ? tags.getTags(compat, "compat") : compat ? tags.getTags(null, compat) : null;
+    constructor({ compat: compat2, customTags, merge: merge2, resolveKnownTags, schema, sortMapEntries, toStringDefaults }) {
+      this.compat = Array.isArray(compat2) ? tags.getTags(compat2, "compat") : compat2 ? tags.getTags(null, compat2) : null;
       this.name = typeof schema === "string" && schema || "core";
       this.knownTags = resolveKnownTags ? tags.coreKnownTags : {};
-      this.tags = tags.getTags(customTags, this.name, merge);
+      this.tags = tags.getTags(customTags, this.name, merge2);
       this.toStringOptions = toStringDefaults ?? null;
-      Object.defineProperty(this, identity.MAP, { value: map.map });
-      Object.defineProperty(this, identity.SCALAR, { value: string.string });
+      Object.defineProperty(this, identity.MAP, { value: map2.map });
+      Object.defineProperty(this, identity.SCALAR, { value: string4.string });
       Object.defineProperty(this, identity.SEQ, { value: seq.seq });
       this.sortMapEntries = typeof sortMapEntries === "function" ? sortMapEntries : sortMapEntries === true ? sortMapEntriesByKey : null;
     }
@@ -9683,46 +9676,46 @@ var require_Schema = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/stringify/stringifyDocument.js
-var require_stringifyDocument = __commonJS(function(exports) {
+var require_stringifyDocument = __commonJS((exports) => {
   var identity = require_identity();
   var stringify = require_stringify();
   var stringifyComment = require_stringifyComment();
-  function stringifyDocument(doc, options) {
+  function stringifyDocument(doc2, options) {
     const lines = [];
     let hasDirectives = options.directives === true;
-    if (options.directives !== false && doc.directives) {
-      const dir = doc.directives.toString(doc);
+    if (options.directives !== false && doc2.directives) {
+      const dir = doc2.directives.toString(doc2);
       if (dir) {
         lines.push(dir);
         hasDirectives = true;
-      } else if (doc.directives.docStart)
+      } else if (doc2.directives.docStart)
         hasDirectives = true;
     }
     if (hasDirectives)
       lines.push("---");
-    const ctx = stringify.createStringifyContext(doc, options);
+    const ctx = stringify.createStringifyContext(doc2, options);
     const { commentString } = ctx.options;
-    if (doc.commentBefore) {
+    if (doc2.commentBefore) {
       if (lines.length !== 1)
         lines.unshift("");
-      const cs = commentString(doc.commentBefore);
+      const cs = commentString(doc2.commentBefore);
       lines.unshift(stringifyComment.indentComment(cs, ""));
     }
     let chompKeep = false;
     let contentComment = null;
-    if (doc.contents) {
-      if (identity.isNode(doc.contents)) {
-        if (doc.contents.spaceBefore && hasDirectives)
+    if (doc2.contents) {
+      if (identity.isNode(doc2.contents)) {
+        if (doc2.contents.spaceBefore && hasDirectives)
           lines.push("");
-        if (doc.contents.commentBefore) {
-          const cs = commentString(doc.contents.commentBefore);
+        if (doc2.contents.commentBefore) {
+          const cs = commentString(doc2.contents.commentBefore);
           lines.push(stringifyComment.indentComment(cs, ""));
         }
-        ctx.forceBlockIndent = !!doc.comment;
-        contentComment = doc.contents.comment;
+        ctx.forceBlockIndent = !!doc2.comment;
+        contentComment = doc2.contents.comment;
       }
       const onChompKeep = contentComment ? undefined : () => chompKeep = true;
-      let body = stringify.stringify(doc.contents, ctx, () => contentComment = null, onChompKeep);
+      let body = stringify.stringify(doc2.contents, ctx, () => contentComment = null, onChompKeep);
       if (contentComment)
         body += stringifyComment.lineComment(body, "", commentString(contentComment));
       if ((body[0] === "|" || body[0] === ">") && lines[lines.length - 1] === "---") {
@@ -9730,11 +9723,11 @@ var require_stringifyDocument = __commonJS(function(exports) {
       } else
         lines.push(body);
     } else {
-      lines.push(stringify.stringify(doc.contents, ctx));
+      lines.push(stringify.stringify(doc2.contents, ctx));
     }
-    if (doc.directives?.docEnd) {
-      if (doc.comment) {
-        const cs = commentString(doc.comment);
+    if (doc2.directives?.docEnd) {
+      if (doc2.comment) {
+        const cs = commentString(doc2.comment);
         if (cs.includes(`
 `)) {
           lines.push("...");
@@ -9746,7 +9739,7 @@ var require_stringifyDocument = __commonJS(function(exports) {
         lines.push("...");
       }
     } else {
-      let dc = doc.comment;
+      let dc = doc2.comment;
       if (dc && chompKeep)
         dc = dc.replace(/^\n+/, "");
       if (dc) {
@@ -9763,7 +9756,7 @@ var require_stringifyDocument = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/doc/Document.js
-var require_Document = __commonJS(function(exports) {
+var require_Document = __commonJS((exports) => {
   var Alias = require_Alias();
   var Collection = require_Collection();
   var identity = require_identity();
@@ -9801,14 +9794,14 @@ var require_Document = __commonJS(function(exports) {
         version: "1.2"
       }, options);
       this.options = opt;
-      let { version } = opt;
+      let { version: version2 } = opt;
       if (options?._directives) {
         this.directives = options._directives.atDocument();
         if (this.directives.yaml.explicit)
-          version = this.directives.yaml.version;
+          version2 = this.directives.yaml.version;
       } else
-        this.directives = new directives.Directives({ version });
-      this.setSchema(version, options);
+        this.directives = new directives.Directives({ version: version2 });
+      this.setSchema(version2, options);
       this.contents = value === undefined ? null : this.createNode(value, _replacer, options);
     }
     clone() {
@@ -9924,11 +9917,11 @@ var require_Document = __commonJS(function(exports) {
         this.contents.setIn(path, value);
       }
     }
-    setSchema(version, options = {}) {
-      if (typeof version === "number")
-        version = String(version);
+    setSchema(version2, options = {}) {
+      if (typeof version2 === "number")
+        version2 = String(version2);
       let opt;
-      switch (version) {
+      switch (version2) {
         case "1.1":
           if (this.directives)
             this.directives.yaml.version = "1.1";
@@ -9939,9 +9932,9 @@ var require_Document = __commonJS(function(exports) {
         case "1.2":
         case "next":
           if (this.directives)
-            this.directives.yaml.version = version;
+            this.directives.yaml.version = version2;
           else
-            this.directives = new directives.Directives({ version });
+            this.directives = new directives.Directives({ version: version2 });
           opt = { resolveKnownTags: true, schema: "core" };
           break;
         case null:
@@ -9950,7 +9943,7 @@ var require_Document = __commonJS(function(exports) {
           opt = null;
           break;
         default: {
-          const sv = JSON.stringify(version);
+          const sv = JSON.stringify(version2);
           throw new Error(`Expected '1.1', '1.2' or null as first argument, but found: ${sv}`);
         }
       }
@@ -9972,8 +9965,8 @@ var require_Document = __commonJS(function(exports) {
       };
       const res = toJS.toJS(this.contents, jsonArg ?? "", ctx);
       if (typeof onAnchor === "function")
-        for (const { count, res } of ctx.anchors.values())
-          onAnchor(res, count);
+        for (const { count, res: res2 } of ctx.anchors.values())
+          onAnchor(res2, count);
       return typeof reviver === "function" ? applyReviver.applyReviver(reviver, { "": res }, "", res) : res;
     }
     toJSON(jsonArg, onAnchor) {
@@ -9998,7 +9991,7 @@ var require_Document = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/errors.js
-var require_errors2 = __commonJS(function(exports) {
+var require_errors2 = __commonJS((exports) => {
   class YAMLError extends Error {
     constructor(name, pos, code, message) {
       super();
@@ -10020,12 +10013,12 @@ var require_errors2 = __commonJS(function(exports) {
       super("YAMLWarning", pos, code, message);
     }
   }
-  var prettifyError = (src, lc) => (error) => {
-    if (error.pos[0] === -1)
+  var prettifyError2 = (src, lc) => (error2) => {
+    if (error2.pos[0] === -1)
       return;
-    error.linePos = error.pos.map((pos) => lc.linePos(pos));
-    const { line, col } = error.linePos[0];
-    error.message += ` at line ${line}, column ${col}`;
+    error2.linePos = error2.pos.map((pos) => lc.linePos(pos));
+    const { line, col } = error2.linePos[0];
+    error2.message += ` at line ${line}, column ${col}`;
     let ci = col - 1;
     let lineStr = src.substring(lc.lineStarts[line - 1], lc.lineStarts[line]).replace(/[\n\r]+$/, "");
     if (ci >= 60 && lineStr.length > 80) {
@@ -10044,12 +10037,12 @@ var require_errors2 = __commonJS(function(exports) {
     }
     if (/[^ ]/.test(lineStr)) {
       let count = 1;
-      const end = error.linePos[1];
+      const end = error2.linePos[1];
       if (end?.line === line && end.col > col) {
         count = Math.max(1, Math.min(end.col - col, 80 - ci));
       }
       const pointer = " ".repeat(ci) + "^".repeat(count);
-      error.message += `:
+      error2.message += `:
 
 ${lineStr}
 ${pointer}
@@ -10059,11 +10052,11 @@ ${pointer}
   exports.YAMLError = YAMLError;
   exports.YAMLParseError = YAMLParseError;
   exports.YAMLWarning = YAMLWarning;
-  exports.prettifyError = prettifyError;
+  exports.prettifyError = prettifyError2;
 });
 
 // node_modules/yaml/dist/compose/resolve-props.js
-var require_resolve_props = __commonJS(function(exports) {
+var require_resolve_props = __commonJS((exports) => {
   function resolveProps(tokens, { flow, indicator, next, offset, onError, parentIndent, startOnNewline }) {
     let spaceBefore = false;
     let atNewline = startOnNewline;
@@ -10193,7 +10186,7 @@ var require_resolve_props = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/compose/util-contains-newline.js
-var require_util_contains_newline = __commonJS(function(exports) {
+var require_util_contains_newline = __commonJS((exports) => {
   function containsNewline(key) {
     if (!key)
       return null;
@@ -10233,7 +10226,7 @@ var require_util_contains_newline = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/compose/util-flow-indent-check.js
-var require_util_flow_indent_check = __commonJS(function(exports) {
+var require_util_flow_indent_check = __commonJS((exports) => {
   var utilContainsNewline = require_util_contains_newline();
   function flowIndentCheck(indent, fc, onError) {
     if (fc?.type === "flow-collection") {
@@ -10248,7 +10241,7 @@ var require_util_flow_indent_check = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/compose/util-map-includes.js
-var require_util_map_includes = __commonJS(function(exports) {
+var require_util_map_includes = __commonJS((exports) => {
   var identity = require_identity();
   function mapIncludes(ctx, items, search) {
     const { uniqueKeys } = ctx.options;
@@ -10261,7 +10254,7 @@ var require_util_map_includes = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/compose/resolve-block-map.js
-var require_resolve_block_map = __commonJS(function(exports) {
+var require_resolve_block_map = __commonJS((exports) => {
   var Pair = require_Pair();
   var YAMLMap = require_YAMLMap();
   var resolveProps = require_resolve_props();
@@ -10271,7 +10264,7 @@ var require_resolve_block_map = __commonJS(function(exports) {
   var startColMsg = "All mapping items must start at the same column";
   function resolveBlockMap({ composeNode, composeEmptyNode }, ctx, bm, onError, tag) {
     const NodeClass = tag?.nodeClass ?? YAMLMap.YAMLMap;
-    const map = new NodeClass(ctx.schema);
+    const map2 = new NodeClass(ctx.schema);
     if (ctx.atRoot)
       ctx.atRoot = false;
     let offset = bm.offset;
@@ -10297,11 +10290,11 @@ var require_resolve_block_map = __commonJS(function(exports) {
         if (!keyProps.anchor && !keyProps.tag && !sep) {
           commentEnd = keyProps.end;
           if (keyProps.comment) {
-            if (map.comment)
-              map.comment += `
+            if (map2.comment)
+              map2.comment += `
 ` + keyProps.comment;
             else
-              map.comment = keyProps.comment;
+              map2.comment = keyProps.comment;
           }
           continue;
         }
@@ -10317,7 +10310,7 @@ var require_resolve_block_map = __commonJS(function(exports) {
       if (ctx.schema.compat)
         utilFlowIndentCheck.flowIndentCheck(bm.indent, key, onError);
       ctx.atKey = false;
-      if (utilMapIncludes.mapIncludes(ctx, map.items, keyNode))
+      if (utilMapIncludes.mapIncludes(ctx, map2.items, keyNode))
         onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
       const valueProps = resolveProps.resolveProps(sep ?? [], {
         indicator: "map-value-ind",
@@ -10342,7 +10335,7 @@ var require_resolve_block_map = __commonJS(function(exports) {
         const pair = new Pair.Pair(keyNode, valueNode);
         if (ctx.options.keepSourceTokens)
           pair.srcToken = collItem;
-        map.items.push(pair);
+        map2.items.push(pair);
       } else {
         if (implicitKey)
           onError(keyNode.range, "MISSING_CHAR", "Implicit map keys need to be followed by map values");
@@ -10356,19 +10349,19 @@ var require_resolve_block_map = __commonJS(function(exports) {
         const pair = new Pair.Pair(keyNode);
         if (ctx.options.keepSourceTokens)
           pair.srcToken = collItem;
-        map.items.push(pair);
+        map2.items.push(pair);
       }
     }
     if (commentEnd && commentEnd < offset)
       onError(commentEnd, "IMPOSSIBLE", "Map comment with trailing content");
-    map.range = [bm.offset, offset, commentEnd ?? offset];
-    return map;
+    map2.range = [bm.offset, offset, commentEnd ?? offset];
+    return map2;
   }
   exports.resolveBlockMap = resolveBlockMap;
 });
 
 // node_modules/yaml/dist/compose/resolve-block-seq.js
-var require_resolve_block_seq = __commonJS(function(exports) {
+var require_resolve_block_seq = __commonJS((exports) => {
   var YAMLSeq = require_YAMLSeq();
   var resolveProps = require_resolve_props();
   var utilFlowIndentCheck = require_util_flow_indent_check();
@@ -10416,7 +10409,7 @@ var require_resolve_block_seq = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/compose/resolve-end.js
-var require_resolve_end = __commonJS(function(exports) {
+var require_resolve_end = __commonJS((exports) => {
   function resolveEnd(end, offset, reqSpace, onError) {
     let comment = "";
     if (end) {
@@ -10456,7 +10449,7 @@ var require_resolve_end = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/compose/resolve-flow-collection.js
-var require_resolve_flow_collection = __commonJS(function(exports) {
+var require_resolve_flow_collection = __commonJS((exports) => {
   var identity = require_identity();
   var Pair = require_Pair();
   var YAMLMap = require_YAMLMap();
@@ -10601,17 +10594,17 @@ var require_resolve_flow_collection = __commonJS(function(exports) {
         if (ctx.options.keepSourceTokens)
           pair.srcToken = collItem;
         if (isMap) {
-          const map = coll;
-          if (utilMapIncludes.mapIncludes(ctx, map.items, keyNode))
+          const map2 = coll;
+          if (utilMapIncludes.mapIncludes(ctx, map2.items, keyNode))
             onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
-          map.items.push(pair);
+          map2.items.push(pair);
         } else {
-          const map = new YAMLMap.YAMLMap(ctx.schema);
-          map.flow = true;
-          map.items.push(pair);
+          const map2 = new YAMLMap.YAMLMap(ctx.schema);
+          map2.flow = true;
+          map2.items.push(pair);
           const endRange = (valueNode ?? keyNode).range;
-          map.range = [keyNode.range[0], endRange[1], endRange[2]];
-          coll.items.push(map);
+          map2.range = [keyNode.range[0], endRange[1], endRange[2]];
+          coll.items.push(map2);
         }
         offset = valueNode ? valueNode.range[2] : valueProps.end;
       }
@@ -10647,7 +10640,7 @@ var require_resolve_flow_collection = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/compose/compose-collection.js
-var require_compose_collection = __commonJS(function(exports) {
+var require_compose_collection = __commonJS((exports) => {
   var identity = require_identity();
   var Scalar = require_Scalar();
   var YAMLMap = require_YAMLMap();
@@ -10709,7 +10702,7 @@ var require_compose_collection = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/compose/resolve-block-scalar.js
-var require_resolve_block_scalar = __commonJS(function(exports) {
+var require_resolve_block_scalar = __commonJS((exports) => {
   var Scalar = require_Scalar();
   function resolveBlockScalar(ctx, scalar, onError) {
     const start = scalar.offset;
@@ -10727,12 +10720,12 @@ var require_resolve_block_scalar = __commonJS(function(exports) {
         break;
     }
     if (chompStart === 0) {
-      const value = header.chomp === "+" && lines.length > 0 ? `
+      const value2 = header.chomp === "+" && lines.length > 0 ? `
 `.repeat(Math.max(1, lines.length - 1)) : "";
-      let end = start + header.length;
+      let end2 = start + header.length;
       if (scalar.source)
-        end += scalar.source.length;
-      return { value, type, comment: header.comment, range: [start, end, end] };
+        end2 += scalar.source.length;
+      return { value: value2, type, comment: header.comment, range: [start, end2, end2] };
     }
     let trimIndent = scalar.indent + header.indent;
     let offset = scalar.offset + header.length;
@@ -10839,7 +10832,7 @@ var require_resolve_block_scalar = __commonJS(function(exports) {
     const mode = source[0];
     let indent = 0;
     let chomp = "";
-    let error = -1;
+    let error2 = -1;
     for (let i = 1;i < source.length; ++i) {
       const ch = source[i];
       if (!chomp && (ch === "-" || ch === "+"))
@@ -10848,12 +10841,12 @@ var require_resolve_block_scalar = __commonJS(function(exports) {
         const n = Number(ch);
         if (!indent && n)
           indent = n;
-        else if (error === -1)
-          error = offset + i;
+        else if (error2 === -1)
+          error2 = offset + i;
       }
     }
-    if (error !== -1)
-      onError(error, "UNEXPECTED_TOKEN", `Block scalar header includes extra characters: ${source}`);
+    if (error2 !== -1)
+      onError(error2, "UNEXPECTED_TOKEN", `Block scalar header includes extra characters: ${source}`);
     let hasSpace = false;
     let comment = "";
     let length = source.length;
@@ -10902,7 +10895,7 @@ var require_resolve_block_scalar = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/compose/resolve-flow-scalar.js
-var require_resolve_flow_scalar = __commonJS(function(exports) {
+var require_resolve_flow_scalar = __commonJS((exports) => {
   var Scalar = require_Scalar();
   var resolveEnd = require_resolve_end();
   function resolveFlowScalar(scalar, strict, onError) {
@@ -11119,7 +11112,7 @@ var require_resolve_flow_scalar = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/compose/compose-scalar.js
-var require_compose_scalar = __commonJS(function(exports) {
+var require_compose_scalar = __commonJS((exports) => {
   var identity = require_identity();
   var Scalar = require_Scalar();
   var resolveBlockScalar = require_resolve_block_scalar();
@@ -11140,8 +11133,8 @@ var require_compose_scalar = __commonJS(function(exports) {
     try {
       const res = tag.resolve(value, (msg) => onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg), ctx.options);
       scalar = identity.isScalar(res) ? res : new Scalar.Scalar(res);
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
+    } catch (error2) {
+      const msg = error2 instanceof Error ? error2.message : String(error2);
       onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg);
       scalar = new Scalar.Scalar(value);
     }
@@ -11181,12 +11174,12 @@ var require_compose_scalar = __commonJS(function(exports) {
     return schema[identity.SCALAR];
   }
   function findScalarTagByTest({ atKey, directives, schema }, value, token, onError) {
-    const tag = schema.tags.find((tag) => (tag.default === true || atKey && tag.default === "key") && tag.test?.test(value)) || schema[identity.SCALAR];
+    const tag = schema.tags.find((tag2) => (tag2.default === true || atKey && tag2.default === "key") && tag2.test?.test(value)) || schema[identity.SCALAR];
     if (schema.compat) {
-      const compat = schema.compat.find((tag) => tag.default && tag.test?.test(value)) ?? schema[identity.SCALAR];
-      if (tag.tag !== compat.tag) {
+      const compat2 = schema.compat.find((tag2) => tag2.default && tag2.test?.test(value)) ?? schema[identity.SCALAR];
+      if (tag.tag !== compat2.tag) {
         const ts = directives.tagString(tag.tag);
-        const cs = directives.tagString(compat.tag);
+        const cs = directives.tagString(compat2.tag);
         const msg = `Value may be parsed as either ${ts} or ${cs}`;
         onError(token, "TAG_RESOLVE_FAILED", msg, true);
       }
@@ -11197,7 +11190,7 @@ var require_compose_scalar = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/compose/util-empty-scalar-position.js
-var require_util_empty_scalar_position = __commonJS(function(exports) {
+var require_util_empty_scalar_position = __commonJS((exports) => {
   function emptyScalarPosition(offset, before, pos) {
     if (before) {
       pos ?? (pos = before.length);
@@ -11224,7 +11217,7 @@ var require_util_empty_scalar_position = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/compose/compose-node.js
-var require_compose_node = __commonJS(function(exports) {
+var require_compose_node = __commonJS((exports) => {
   var Alias = require_Alias();
   var identity = require_identity();
   var composeCollection = require_compose_collection();
@@ -11258,8 +11251,8 @@ var require_compose_node = __commonJS(function(exports) {
           node = composeCollection.composeCollection(CN, ctx, token, props, onError);
           if (anchor)
             node.anchor = anchor.source.substring(1);
-        } catch (error) {
-          const message = error instanceof Error ? error.message : String(error);
+        } catch (error2) {
+          const message = error2 instanceof Error ? error2.message : String(error2);
           onError(token, "RESOURCE_EXHAUSTION", message);
         }
         break;
@@ -11327,20 +11320,20 @@ var require_compose_node = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/compose/compose-doc.js
-var require_compose_doc = __commonJS(function(exports) {
+var require_compose_doc = __commonJS((exports) => {
   var Document = require_Document();
   var composeNode = require_compose_node();
   var resolveEnd = require_resolve_end();
   var resolveProps = require_resolve_props();
   function composeDoc(options, directives, { offset, start, value, end }, onError) {
     const opts = Object.assign({ _directives: directives }, options);
-    const doc = new Document.Document(undefined, opts);
+    const doc2 = new Document.Document(undefined, opts);
     const ctx = {
       atKey: false,
       atRoot: true,
-      directives: doc.directives,
-      options: doc.options,
-      schema: doc.schema
+      directives: doc2.directives,
+      options: doc2.options,
+      schema: doc2.schema
     };
     const props = resolveProps.resolveProps(start, {
       indicator: "doc-start",
@@ -11351,27 +11344,27 @@ var require_compose_doc = __commonJS(function(exports) {
       startOnNewline: true
     });
     if (props.found) {
-      doc.directives.docStart = true;
+      doc2.directives.docStart = true;
       if (value && (value.type === "block-map" || value.type === "block-seq") && !props.hasNewline)
         onError(props.end, "MISSING_CHAR", "Block collection cannot start on same line with directives-end marker");
     }
-    doc.contents = value ? composeNode.composeNode(ctx, value, props, onError) : composeNode.composeEmptyNode(ctx, props.end, start, null, props, onError);
-    const contentEnd = doc.contents.range[2];
+    doc2.contents = value ? composeNode.composeNode(ctx, value, props, onError) : composeNode.composeEmptyNode(ctx, props.end, start, null, props, onError);
+    const contentEnd = doc2.contents.range[2];
     const re = resolveEnd.resolveEnd(end, contentEnd, false, onError);
     if (re.comment)
-      doc.comment = re.comment;
-    doc.range = [offset, contentEnd, re.offset];
-    return doc;
+      doc2.comment = re.comment;
+    doc2.range = [offset, contentEnd, re.offset];
+    return doc2;
   }
   exports.composeDoc = composeDoc;
 });
 
 // node_modules/yaml/dist/compose/composer.js
-var require_composer = __commonJS(function(exports) {
+var require_composer = __commonJS((exports) => {
   var node_process = __require("process");
   var directives = require_directives();
   var Document = require_Document();
-  var errors = require_errors2();
+  var errors4 = require_errors2();
   var identity = require_identity();
   var composeDoc = require_compose_doc();
   var resolveEnd = require_resolve_end();
@@ -11422,22 +11415,22 @@ var require_composer = __commonJS(function(exports) {
       this.onError = (source, code, message, warning) => {
         const pos = getErrorPos(source);
         if (warning)
-          this.warnings.push(new errors.YAMLWarning(pos, code, message));
+          this.warnings.push(new errors4.YAMLWarning(pos, code, message));
         else
-          this.errors.push(new errors.YAMLParseError(pos, code, message));
+          this.errors.push(new errors4.YAMLParseError(pos, code, message));
       };
       this.directives = new directives.Directives({ version: options.version || "1.2" });
       this.options = options;
     }
-    decorate(doc, afterDoc) {
+    decorate(doc2, afterDoc) {
       const { comment, afterEmptyLine } = parsePrelude(this.prelude);
       if (comment) {
-        const dc = doc.contents;
+        const dc = doc2.contents;
         if (afterDoc) {
-          doc.comment = doc.comment ? `${doc.comment}
+          doc2.comment = doc2.comment ? `${doc2.comment}
 ${comment}` : comment;
-        } else if (afterEmptyLine || doc.directives.docStart || !dc) {
-          doc.commentBefore = comment;
+        } else if (afterEmptyLine || doc2.directives.docStart || !dc) {
+          doc2.commentBefore = comment;
         } else if (identity.isCollection(dc) && !dc.flow && dc.items.length > 0) {
           let it = dc.items[0];
           if (identity.isPair(it))
@@ -11453,12 +11446,12 @@ ${cb}` : comment;
       }
       if (afterDoc) {
         for (let i = 0;i < this.errors.length; ++i)
-          doc.errors.push(this.errors[i]);
+          doc2.errors.push(this.errors[i]);
         for (let i = 0;i < this.warnings.length; ++i)
-          doc.warnings.push(this.warnings[i]);
+          doc2.warnings.push(this.warnings[i]);
       } else {
-        doc.errors = this.errors;
-        doc.warnings = this.warnings;
+        doc2.errors = this.errors;
+        doc2.warnings = this.warnings;
       }
       this.prelude = [];
       this.errors = [];
@@ -11491,13 +11484,13 @@ ${cb}` : comment;
           this.atDirectives = true;
           break;
         case "document": {
-          const doc = composeDoc.composeDoc(this.options, this.directives, token, this.onError);
-          if (this.atDirectives && !doc.directives.docStart)
+          const doc2 = composeDoc.composeDoc(this.options, this.directives, token, this.onError);
+          if (this.atDirectives && !doc2.directives.docStart)
             this.onError(token, "MISSING_CHAR", "Missing directives-end/doc-start indicator line");
-          this.decorate(doc, false);
+          this.decorate(doc2, false);
           if (this.doc)
             yield this.doc;
-          this.doc = doc;
+          this.doc = doc2;
           this.atDirectives = false;
           break;
         }
@@ -11510,17 +11503,17 @@ ${cb}` : comment;
           break;
         case "error": {
           const msg = token.source ? `${token.message}: ${JSON.stringify(token.source)}` : token.message;
-          const error = new errors.YAMLParseError(getErrorPos(token), "UNEXPECTED_TOKEN", msg);
+          const error2 = new errors4.YAMLParseError(getErrorPos(token), "UNEXPECTED_TOKEN", msg);
           if (this.atDirectives || !this.doc)
-            this.errors.push(error);
+            this.errors.push(error2);
           else
-            this.doc.errors.push(error);
+            this.doc.errors.push(error2);
           break;
         }
         case "doc-end": {
           if (!this.doc) {
             const msg = "Unexpected doc-end without preceding document";
-            this.errors.push(new errors.YAMLParseError(getErrorPos(token), "UNEXPECTED_TOKEN", msg));
+            this.errors.push(new errors4.YAMLParseError(getErrorPos(token), "UNEXPECTED_TOKEN", msg));
             break;
           }
           this.doc.directives.docEnd = true;
@@ -11535,7 +11528,7 @@ ${end.comment}` : end.comment;
           break;
         }
         default:
-          this.errors.push(new errors.YAMLParseError(getErrorPos(token), "UNEXPECTED_TOKEN", `Unsupported token ${token.type}`));
+          this.errors.push(new errors4.YAMLParseError(getErrorPos(token), "UNEXPECTED_TOKEN", `Unsupported token ${token.type}`));
       }
     }
     *end(forceDoc = false, endOffset = -1) {
@@ -11545,12 +11538,12 @@ ${end.comment}` : end.comment;
         this.doc = null;
       } else if (forceDoc) {
         const opts = Object.assign({ _directives: this.directives }, this.options);
-        const doc = new Document.Document(undefined, opts);
+        const doc2 = new Document.Document(undefined, opts);
         if (this.atDirectives)
           this.onError(endOffset, "MISSING_CHAR", "Missing directives-end indicator line");
-        doc.range = [0, endOffset, endOffset];
-        this.decorate(doc, false);
-        yield doc;
+        doc2.range = [0, endOffset, endOffset];
+        this.decorate(doc2, false);
+        yield doc2;
       }
     }
   }
@@ -11558,10 +11551,10 @@ ${end.comment}` : end.comment;
 });
 
 // node_modules/yaml/dist/parse/cst-scalar.js
-var require_cst_scalar = __commonJS(function(exports) {
+var require_cst_scalar = __commonJS((exports) => {
   var resolveBlockScalar = require_resolve_block_scalar();
   var resolveFlowScalar = require_resolve_flow_scalar();
-  var errors = require_errors2();
+  var errors4 = require_errors2();
   var stringifyString = require_stringifyString();
   function resolveAsScalar(token, strict = true, onError) {
     if (token) {
@@ -11570,7 +11563,7 @@ var require_cst_scalar = __commonJS(function(exports) {
         if (onError)
           onError(offset, code, message);
         else
-          throw new errors.YAMLParseError([offset, offset + 1], code, message);
+          throw new errors4.YAMLParseError([offset, offset + 1], code, message);
       };
       switch (token.type) {
         case "scalar":
@@ -11748,7 +11741,7 @@ var require_cst_scalar = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/parse/cst-stringify.js
-var require_cst_stringify = __commonJS(function(exports) {
+var require_cst_stringify = __commonJS((exports) => {
   var stringify = (cst) => ("type" in cst) ? stringifyToken(cst) : stringifyItem(cst);
   function stringifyToken(token) {
     switch (token.type) {
@@ -11806,7 +11799,7 @@ var require_cst_stringify = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/parse/cst-visit.js
-var require_cst_visit = __commonJS(function(exports) {
+var require_cst_visit = __commonJS((exports) => {
   var BREAK = Symbol("break visit");
   var SKIP = Symbol("skip children");
   var REMOVE = Symbol("remove item");
@@ -11865,7 +11858,7 @@ var require_cst_visit = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/parse/cst.js
-var require_cst = __commonJS(function(exports) {
+var require_cst = __commonJS((exports) => {
   var cstScalar = require_cst_scalar();
   var cstStringify = require_cst_stringify();
   var cstVisit = require_cst_visit();
@@ -11966,7 +11959,7 @@ var require_cst = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/parse/lexer.js
-var require_lexer = __commonJS(function(exports) {
+var require_lexer = __commonJS((exports) => {
   var cst = require_cst();
   function isEmpty(ch) {
     switch (ch) {
@@ -12339,18 +12332,18 @@ var require_lexer = __commonJS(function(exports) {
       let indent = 0;
       let ch;
       loop:
-        for (let i = this.pos;ch = this.buffer[i]; ++i) {
+        for (let i2 = this.pos;ch = this.buffer[i2]; ++i2) {
           switch (ch) {
             case " ":
               indent += 1;
               break;
             case `
 `:
-              nl = i;
+              nl = i2;
               indent = 0;
               break;
             case "\r": {
-              const next = this.buffer[i + 1];
+              const next = this.buffer[i2 + 1];
               if (!next && !this.atEnd)
                 return this.setNext("block-scalar");
               if (next === `
@@ -12393,16 +12386,16 @@ var require_lexer = __commonJS(function(exports) {
         nl = i - 1;
       } else if (!this.blockScalarKeep) {
         do {
-          let i = nl - 1;
-          let ch = this.buffer[i];
-          if (ch === "\r")
-            ch = this.buffer[--i];
-          const lastChar = i;
-          while (ch === " ")
-            ch = this.buffer[--i];
-          if (ch === `
-` && i >= this.pos && i + 1 + indent > lastChar)
-            nl = i;
+          let i2 = nl - 1;
+          let ch2 = this.buffer[i2];
+          if (ch2 === "\r")
+            ch2 = this.buffer[--i2];
+          const lastChar = i2;
+          while (ch2 === " ")
+            ch2 = this.buffer[--i2];
+          if (ch2 === `
+` && i2 >= this.pos && i2 + 1 + indent > lastChar)
+            nl = i2;
           else
             break;
         } while (true);
@@ -12563,7 +12556,7 @@ var require_lexer = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/parse/line-counter.js
-var require_line_counter = __commonJS(function(exports) {
+var require_line_counter = __commonJS((exports) => {
   class LineCounter {
     constructor() {
       this.lineStarts = [];
@@ -12591,7 +12584,7 @@ var require_line_counter = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/parse/parser.js
-var require_parser = __commonJS(function(exports) {
+var require_parser = __commonJS((exports) => {
   var node_process = __require("process");
   var cst = require_cst();
   var lexer = require_lexer();
@@ -12805,8 +12798,8 @@ var require_parser = __commonJS(function(exports) {
     peek(n) {
       return this.stack[this.stack.length - n];
     }
-    *pop(error) {
-      const token = error ?? this.stack.pop();
+    *pop(error2) {
+      const token = error2 ?? this.stack.pop();
       if (!token) {
         const message = "Tried to pop an empty stack";
         yield { type: "error", offset: this.offset, source: "", message };
@@ -12890,14 +12883,14 @@ var require_parser = __commonJS(function(exports) {
           return;
         case "doc-mode":
         case "doc-start": {
-          const doc = {
+          const doc2 = {
             type: "document",
             offset: this.offset,
             start: []
           };
           if (this.type === "doc-start")
-            doc.start.push(this.sourceToken);
-          this.stack.push(doc);
+            doc2.start.push(this.sourceToken);
+          this.stack.push(doc2);
           return;
         }
       }
@@ -12908,16 +12901,16 @@ var require_parser = __commonJS(function(exports) {
         source: this.source
       };
     }
-    *document(doc) {
-      if (doc.value)
-        return yield* this.lineEnd(doc);
+    *document(doc2) {
+      if (doc2.value)
+        return yield* this.lineEnd(doc2);
       switch (this.type) {
         case "doc-start": {
-          if (findNonEmptyIndex(doc.start) !== -1) {
+          if (findNonEmptyIndex(doc2.start) !== -1) {
             yield* this.pop();
             yield* this.step();
           } else
-            doc.start.push(this.sourceToken);
+            doc2.start.push(this.sourceToken);
           return;
         }
         case "anchor":
@@ -12925,10 +12918,10 @@ var require_parser = __commonJS(function(exports) {
         case "space":
         case "comment":
         case "newline":
-          doc.start.push(this.sourceToken);
+          doc2.start.push(this.sourceToken);
           return;
       }
-      const bv = this.startBlockValue(doc);
+      const bv = this.startBlockValue(doc2);
       if (bv)
         this.stack.push(bv);
       else {
@@ -12951,14 +12944,14 @@ var require_parser = __commonJS(function(exports) {
           delete scalar.end;
         } else
           sep = [this.sourceToken];
-        const map = {
+        const map2 = {
           type: "block-map",
           offset: scalar.offset,
           indent: scalar.indent,
           items: [{ start, key: scalar, sep }]
         };
         this.onKeyLine = true;
-        this.stack[this.stack.length - 1] = map;
+        this.stack[this.stack.length - 1] = map2;
       } else
         yield* this.lineEnd(scalar);
     }
@@ -12989,8 +12982,8 @@ var require_parser = __commonJS(function(exports) {
           yield* this.step();
       }
     }
-    *blockMap(map) {
-      const it = map.items[map.items.length - 1];
+    *blockMap(map2) {
+      const it = map2.items[map2.items.length - 1];
       switch (this.type) {
         case "newline":
           this.onKeyLine = false;
@@ -13000,7 +12993,7 @@ var require_parser = __commonJS(function(exports) {
             if (last?.type === "comment")
               end?.push(this.sourceToken);
             else
-              map.items.push({ start: [this.sourceToken] });
+              map2.items.push({ start: [this.sourceToken] });
           } else if (it.sep) {
             it.sep.push(this.sourceToken);
           } else {
@@ -13010,17 +13003,17 @@ var require_parser = __commonJS(function(exports) {
         case "space":
         case "comment":
           if (it.value) {
-            map.items.push({ start: [this.sourceToken] });
+            map2.items.push({ start: [this.sourceToken] });
           } else if (it.sep) {
             it.sep.push(this.sourceToken);
           } else {
-            if (this.atIndentedComment(it.start, map.indent)) {
-              const prev = map.items[map.items.length - 2];
+            if (this.atIndentedComment(it.start, map2.indent)) {
+              const prev = map2.items[map2.items.length - 2];
               const end = prev?.value?.end;
               if (Array.isArray(end)) {
                 arrayPushArray(end, it.start);
                 end.push(this.sourceToken);
-                map.items.pop();
+                map2.items.pop();
                 return;
               }
             }
@@ -13028,8 +13021,8 @@ var require_parser = __commonJS(function(exports) {
           }
           return;
       }
-      if (this.indent >= map.indent) {
-        const atMapIndent = !this.onKeyLine && this.indent === map.indent;
+      if (this.indent >= map2.indent) {
+        const atMapIndent = !this.onKeyLine && this.indent === map2.indent;
         const atNextItem = atMapIndent && (it.sep || it.explicitKey) && this.type !== "seq-item-ind";
         let start = [];
         if (atNextItem && it.sep && !it.value) {
@@ -13043,7 +13036,7 @@ var require_parser = __commonJS(function(exports) {
               case "space":
                 break;
               case "comment":
-                if (st.indent > map.indent)
+                if (st.indent > map2.indent)
                   nl.length = 0;
                 break;
               default:
@@ -13058,7 +13051,7 @@ var require_parser = __commonJS(function(exports) {
           case "tag":
             if (atNextItem || it.value) {
               start.push(this.sourceToken);
-              map.items.push({ start });
+              map2.items.push({ start });
               this.onKeyLine = true;
             } else if (it.sep) {
               it.sep.push(this.sourceToken);
@@ -13072,7 +13065,7 @@ var require_parser = __commonJS(function(exports) {
               it.explicitKey = true;
             } else if (atNextItem || it.value) {
               start.push(this.sourceToken);
-              map.items.push({ start, explicitKey: true });
+              map2.items.push({ start, explicitKey: true });
             } else {
               this.stack.push({
                 type: "block-map",
@@ -13089,16 +13082,16 @@ var require_parser = __commonJS(function(exports) {
                 if (includesToken(it.start, "newline")) {
                   Object.assign(it, { key: null, sep: [this.sourceToken] });
                 } else {
-                  const start = getFirstKeyStartProps(it.start);
+                  const start2 = getFirstKeyStartProps(it.start);
                   this.stack.push({
                     type: "block-map",
                     offset: this.offset,
                     indent: this.indent,
-                    items: [{ start, key: null, sep: [this.sourceToken] }]
+                    items: [{ start: start2, key: null, sep: [this.sourceToken] }]
                   });
                 }
               } else if (it.value) {
-                map.items.push({ start: [], key: null, sep: [this.sourceToken] });
+                map2.items.push({ start: [], key: null, sep: [this.sourceToken] });
               } else if (includesToken(it.sep, "map-value-ind")) {
                 this.stack.push({
                   type: "block-map",
@@ -13107,7 +13100,7 @@ var require_parser = __commonJS(function(exports) {
                   items: [{ start, key: null, sep: [this.sourceToken] }]
                 });
               } else if (isFlowToken(it.key) && !includesToken(it.sep, "newline")) {
-                const start = getFirstKeyStartProps(it.start);
+                const start2 = getFirstKeyStartProps(it.start);
                 const key = it.key;
                 const sep = it.sep;
                 sep.push(this.sourceToken);
@@ -13117,7 +13110,7 @@ var require_parser = __commonJS(function(exports) {
                   type: "block-map",
                   offset: this.offset,
                   indent: this.indent,
-                  items: [{ start, key, sep }]
+                  items: [{ start: start2, key, sep }]
                 });
               } else if (start.length > 0) {
                 it.sep = it.sep.concat(start, this.sourceToken);
@@ -13128,7 +13121,7 @@ var require_parser = __commonJS(function(exports) {
               if (!it.sep) {
                 Object.assign(it, { key: null, sep: [this.sourceToken] });
               } else if (it.value || atNextItem) {
-                map.items.push({ start, key: null, sep: [this.sourceToken] });
+                map2.items.push({ start, key: null, sep: [this.sourceToken] });
               } else if (includesToken(it.sep, "map-value-ind")) {
                 this.stack.push({
                   type: "block-map",
@@ -13148,7 +13141,7 @@ var require_parser = __commonJS(function(exports) {
           case "double-quoted-scalar": {
             const fs = this.flowScalar(this.type);
             if (atNextItem || it.value) {
-              map.items.push({ start, key: fs, sep: [] });
+              map2.items.push({ start, key: fs, sep: [] });
               this.onKeyLine = true;
             } else if (it.sep) {
               this.stack.push(fs);
@@ -13159,7 +13152,7 @@ var require_parser = __commonJS(function(exports) {
             return;
           }
           default: {
-            const bv = this.startBlockValue(map);
+            const bv = this.startBlockValue(map2);
             if (bv) {
               if (bv.type === "block-seq") {
                 if (!it.explicitKey && it.sep && !includesToken(it.sep, "newline")) {
@@ -13172,7 +13165,7 @@ var require_parser = __commonJS(function(exports) {
                   return;
                 }
               } else if (atMapIndent) {
-                map.items.push({ start });
+                map2.items.push({ start });
               }
               this.stack.push(bv);
               return;
@@ -13313,14 +13306,14 @@ var require_parser = __commonJS(function(exports) {
           fixFlowSeqItems(fc);
           const sep = fc.end.splice(1, fc.end.length);
           sep.push(this.sourceToken);
-          const map = {
+          const map2 = {
             type: "block-map",
             offset: fc.offset,
             indent: fc.indent,
             items: [{ start, key: fc, sep }]
           };
           this.onKeyLine = true;
-          this.stack[this.stack.length - 1] = map;
+          this.stack[this.stack.length - 1] = map2;
         } else {
           yield* this.lineEnd(fc);
         }
@@ -13447,10 +13440,10 @@ var require_parser = __commonJS(function(exports) {
 });
 
 // node_modules/yaml/dist/public-api.js
-var require_public_api = __commonJS(function(exports) {
+var require_public_api = __commonJS((exports) => {
   var composer = require_composer();
   var Document = require_Document();
-  var errors = require_errors2();
+  var errors4 = require_errors2();
   var log = require_log();
   var identity = require_identity();
   var lineCounter = require_line_counter();
@@ -13461,56 +13454,56 @@ var require_public_api = __commonJS(function(exports) {
     return { lineCounter: lineCounter$1, prettyErrors };
   }
   function parseAllDocuments(source, options = {}) {
-    const { lineCounter, prettyErrors } = parseOptions(options);
-    const parser$1 = new parser.Parser(lineCounter?.addNewLine);
+    const { lineCounter: lineCounter2, prettyErrors } = parseOptions(options);
+    const parser$1 = new parser.Parser(lineCounter2?.addNewLine);
     const composer$1 = new composer.Composer(options);
     const docs = Array.from(composer$1.compose(parser$1.parse(source)));
-    if (prettyErrors && lineCounter)
-      for (const doc of docs) {
-        doc.errors.forEach(errors.prettifyError(source, lineCounter));
-        doc.warnings.forEach(errors.prettifyError(source, lineCounter));
+    if (prettyErrors && lineCounter2)
+      for (const doc2 of docs) {
+        doc2.errors.forEach(errors4.prettifyError(source, lineCounter2));
+        doc2.warnings.forEach(errors4.prettifyError(source, lineCounter2));
       }
     if (docs.length > 0)
       return docs;
     return Object.assign([], { empty: true }, composer$1.streamInfo());
   }
   function parseDocument(source, options = {}) {
-    const { lineCounter, prettyErrors } = parseOptions(options);
-    const parser$1 = new parser.Parser(lineCounter?.addNewLine);
+    const { lineCounter: lineCounter2, prettyErrors } = parseOptions(options);
+    const parser$1 = new parser.Parser(lineCounter2?.addNewLine);
     const composer$1 = new composer.Composer(options);
-    let doc = null;
+    let doc2 = null;
     for (const _doc of composer$1.compose(parser$1.parse(source), true, source.length)) {
-      if (!doc)
-        doc = _doc;
-      else if (doc.options.logLevel !== "silent") {
-        doc.errors.push(new errors.YAMLParseError(_doc.range.slice(0, 2), "MULTIPLE_DOCS", "Source contains multiple documents; please use YAML.parseAllDocuments()"));
+      if (!doc2)
+        doc2 = _doc;
+      else if (doc2.options.logLevel !== "silent") {
+        doc2.errors.push(new errors4.YAMLParseError(_doc.range.slice(0, 2), "MULTIPLE_DOCS", "Source contains multiple documents; please use YAML.parseAllDocuments()"));
         break;
       }
     }
-    if (prettyErrors && lineCounter) {
-      doc.errors.forEach(errors.prettifyError(source, lineCounter));
-      doc.warnings.forEach(errors.prettifyError(source, lineCounter));
+    if (prettyErrors && lineCounter2) {
+      doc2.errors.forEach(errors4.prettifyError(source, lineCounter2));
+      doc2.warnings.forEach(errors4.prettifyError(source, lineCounter2));
     }
-    return doc;
+    return doc2;
   }
-  function parse(src, reviver, options) {
+  function parse6(src, reviver, options) {
     let _reviver = undefined;
     if (typeof reviver === "function") {
       _reviver = reviver;
     } else if (options === undefined && reviver && typeof reviver === "object") {
       options = reviver;
     }
-    const doc = parseDocument(src, options);
-    if (!doc)
+    const doc2 = parseDocument(src, options);
+    if (!doc2)
       return null;
-    doc.warnings.forEach((warning) => log.warn(doc.options.logLevel, warning));
-    if (doc.errors.length > 0) {
-      if (doc.options.logLevel !== "silent")
-        throw doc.errors[0];
+    doc2.warnings.forEach((warning) => log.warn(doc2.options.logLevel, warning));
+    if (doc2.errors.length > 0) {
+      if (doc2.options.logLevel !== "silent")
+        throw doc2.errors[0];
       else
-        doc.errors = [];
+        doc2.errors = [];
     }
-    return doc.toJS(Object.assign({ reviver: _reviver }, options));
+    return doc2.toJS(Object.assign({ reviver: _reviver }, options));
   }
   function stringify(value, replacer, options) {
     let _replacer = null;
@@ -13534,43 +13527,155 @@ var require_public_api = __commonJS(function(exports) {
       return value.toString(options);
     return new Document.Document(value, _replacer, options).toString(options);
   }
-  exports.parse = parse;
+  exports.parse = parse6;
   exports.parseAllDocuments = parseAllDocuments;
   exports.parseDocument = parseDocument;
   exports.stringify = stringify;
 });
 
+// node_modules/zod/v3/external.js
+var exports_external = {};
+__export(exports_external, {
+  void: () => voidType,
+  util: () => util,
+  unknown: () => unknownType,
+  union: () => unionType,
+  undefined: () => undefinedType,
+  tuple: () => tupleType,
+  transformer: () => effectsType,
+  symbol: () => symbolType,
+  string: () => stringType,
+  strictObject: () => strictObjectType,
+  setErrorMap: () => setErrorMap,
+  set: () => setType,
+  record: () => recordType,
+  quotelessJson: () => quotelessJson,
+  promise: () => promiseType,
+  preprocess: () => preprocessType,
+  pipeline: () => pipelineType,
+  ostring: () => ostring,
+  optional: () => optionalType,
+  onumber: () => onumber,
+  oboolean: () => oboolean,
+  objectUtil: () => objectUtil,
+  object: () => objectType,
+  number: () => numberType,
+  nullable: () => nullableType,
+  null: () => nullType,
+  never: () => neverType,
+  nativeEnum: () => nativeEnumType,
+  nan: () => nanType,
+  map: () => mapType,
+  makeIssue: () => makeIssue,
+  literal: () => literalType,
+  lazy: () => lazyType,
+  late: () => late,
+  isValid: () => isValid,
+  isDirty: () => isDirty,
+  isAsync: () => isAsync,
+  isAborted: () => isAborted,
+  intersection: () => intersectionType,
+  instanceof: () => instanceOfType,
+  getParsedType: () => getParsedType,
+  getErrorMap: () => getErrorMap,
+  function: () => functionType,
+  enum: () => enumType,
+  effect: () => effectsType,
+  discriminatedUnion: () => discriminatedUnionType,
+  defaultErrorMap: () => en_default,
+  datetimeRegex: () => datetimeRegex,
+  date: () => dateType,
+  custom: () => custom,
+  coerce: () => coerce,
+  boolean: () => booleanType,
+  bigint: () => bigIntType,
+  array: () => arrayType,
+  any: () => anyType,
+  addIssueToContext: () => addIssueToContext,
+  ZodVoid: () => ZodVoid,
+  ZodUnknown: () => ZodUnknown,
+  ZodUnion: () => ZodUnion,
+  ZodUndefined: () => ZodUndefined,
+  ZodType: () => ZodType,
+  ZodTuple: () => ZodTuple,
+  ZodTransformer: () => ZodEffects,
+  ZodSymbol: () => ZodSymbol,
+  ZodString: () => ZodString,
+  ZodSet: () => ZodSet,
+  ZodSchema: () => ZodType,
+  ZodRecord: () => ZodRecord,
+  ZodReadonly: () => ZodReadonly,
+  ZodPromise: () => ZodPromise,
+  ZodPipeline: () => ZodPipeline,
+  ZodParsedType: () => ZodParsedType,
+  ZodOptional: () => ZodOptional,
+  ZodObject: () => ZodObject,
+  ZodNumber: () => ZodNumber,
+  ZodNullable: () => ZodNullable,
+  ZodNull: () => ZodNull,
+  ZodNever: () => ZodNever,
+  ZodNativeEnum: () => ZodNativeEnum,
+  ZodNaN: () => ZodNaN,
+  ZodMap: () => ZodMap,
+  ZodLiteral: () => ZodLiteral,
+  ZodLazy: () => ZodLazy,
+  ZodIssueCode: () => ZodIssueCode,
+  ZodIntersection: () => ZodIntersection,
+  ZodFunction: () => ZodFunction,
+  ZodFirstPartyTypeKind: () => ZodFirstPartyTypeKind,
+  ZodError: () => ZodError,
+  ZodEnum: () => ZodEnum,
+  ZodEffects: () => ZodEffects,
+  ZodDiscriminatedUnion: () => ZodDiscriminatedUnion,
+  ZodDefault: () => ZodDefault,
+  ZodDate: () => ZodDate,
+  ZodCatch: () => ZodCatch,
+  ZodBranded: () => ZodBranded,
+  ZodBoolean: () => ZodBoolean,
+  ZodBigInt: () => ZodBigInt,
+  ZodArray: () => ZodArray,
+  ZodAny: () => ZodAny,
+  Schema: () => ZodType,
+  ParseStatus: () => ParseStatus,
+  OK: () => OK,
+  NEVER: () => NEVER,
+  INVALID: () => INVALID,
+  EMPTY_PATH: () => EMPTY_PATH,
+  DIRTY: () => DIRTY,
+  BRAND: () => BRAND
+});
+
 // node_modules/zod/v3/helpers/util.js
 var util;
-(function(util) {
-  util.assertEqual = (_) => {};
+(function(util2) {
+  util2.assertEqual = (_) => {};
   function assertIs(_arg) {}
-  util.assertIs = assertIs;
+  util2.assertIs = assertIs;
   function assertNever(_x) {
     throw new Error;
   }
-  util.assertNever = assertNever;
-  util.arrayToEnum = (items) => {
+  util2.assertNever = assertNever;
+  util2.arrayToEnum = (items) => {
     const obj = {};
     for (const item of items) {
       obj[item] = item;
     }
     return obj;
   };
-  util.getValidEnumValues = (obj) => {
-    const validKeys = util.objectKeys(obj).filter((k) => typeof obj[obj[k]] !== "number");
+  util2.getValidEnumValues = (obj) => {
+    const validKeys = util2.objectKeys(obj).filter((k) => typeof obj[obj[k]] !== "number");
     const filtered = {};
     for (const k of validKeys) {
       filtered[k] = obj[k];
     }
-    return util.objectValues(filtered);
+    return util2.objectValues(filtered);
   };
-  util.objectValues = (obj) => {
-    return util.objectKeys(obj).map(function(e) {
+  util2.objectValues = (obj) => {
+    return util2.objectKeys(obj).map(function(e) {
       return obj[e];
     });
   };
-  util.objectKeys = typeof Object.keys === "function" ? (obj) => Object.keys(obj) : (object) => {
+  util2.objectKeys = typeof Object.keys === "function" ? (obj) => Object.keys(obj) : (object) => {
     const keys = [];
     for (const key in object) {
       if (Object.prototype.hasOwnProperty.call(object, key)) {
@@ -13579,19 +13684,19 @@ var util;
     }
     return keys;
   };
-  util.find = (arr, checker) => {
+  util2.find = (arr, checker) => {
     for (const item of arr) {
       if (checker(item))
         return item;
     }
     return;
   };
-  util.isInteger = typeof Number.isInteger === "function" ? (val) => Number.isInteger(val) : (val) => typeof val === "number" && Number.isFinite(val) && Math.floor(val) === val;
+  util2.isInteger = typeof Number.isInteger === "function" ? (val) => Number.isInteger(val) : (val) => typeof val === "number" && Number.isFinite(val) && Math.floor(val) === val;
   function joinValues(array, separator = " | ") {
     return array.map((val) => typeof val === "string" ? `'${val}'` : val).join(separator);
   }
-  util.joinValues = joinValues;
-  util.jsonStringifyReplacer = (_, value) => {
+  util2.joinValues = joinValues;
+  util2.jsonStringifyReplacer = (_, value) => {
     if (typeof value === "bigint") {
       return value.toString();
     }
@@ -13599,8 +13704,8 @@ var util;
   };
 })(util || (util = {}));
 var objectUtil;
-(function(objectUtil) {
-  objectUtil.mergeShapes = (first, second) => {
+(function(objectUtil2) {
+  objectUtil2.mergeShapes = (first, second) => {
     return {
       ...first,
       ...second
@@ -13690,6 +13795,11 @@ var ZodIssueCode = util.arrayToEnum([
   "not_multiple_of",
   "not_finite"
 ]);
+var quotelessJson = (obj) => {
+  const json = JSON.stringify(obj, null, 2);
+  return json.replace(/"([^"]+)":/g, "$1:");
+};
+
 class ZodError extends Error {
   get errors() {
     return this.issues;
@@ -13890,10 +14000,12 @@ var en_default = errorMap;
 
 // node_modules/zod/v3/errors.js
 var overrideErrorMap = en_default;
+function setErrorMap(map) {
+  overrideErrorMap = map;
+}
 function getErrorMap() {
   return overrideErrorMap;
 }
-
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
   const { data, path, errorMaps, issueData } = params;
@@ -13920,6 +14032,7 @@ var makeIssue = (params) => {
     message: errorMessage
   };
 };
+var EMPTY_PATH = [];
 function addIssueToContext(ctx, issueData) {
   const overrideMap = getErrorMap();
   const issue = makeIssue({
@@ -13999,12 +14112,11 @@ var isAborted = (x) => x.status === "aborted";
 var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
 var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
-
 // node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil;
-(function(errorUtil) {
-  errorUtil.errToObj = (message) => typeof message === "string" ? { message } : message || {};
-  errorUtil.toString = (message) => typeof message === "string" ? message : message?.message;
+(function(errorUtil2) {
+  errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
+  errorUtil2.toString = (message) => typeof message === "string" ? message : message?.message;
 })(errorUtil || (errorUtil = {}));
 
 // node_modules/zod/v3/types.js
@@ -14049,12 +14161,12 @@ var handleResult = (ctx, result) => {
 function processCreateParams(params) {
   if (!params)
     return {};
-  const { errorMap, invalid_type_error, required_error, description } = params;
-  if (errorMap && (invalid_type_error || required_error)) {
+  const { errorMap: errorMap2, invalid_type_error, required_error, description } = params;
+  if (errorMap2 && (invalid_type_error || required_error)) {
     throw new Error(`Can't use "invalid_type_error" or "required_error" in conjunction with custom error map.`);
   }
-  if (errorMap)
-    return { errorMap, description };
+  if (errorMap2)
+    return { errorMap: errorMap2, description };
   const customMap = (iss, ctx) => {
     const { message } = params;
     if (iss.code === "invalid_enum_value") {
@@ -14441,11 +14553,11 @@ class ZodString extends ZodType {
     }
     const parsedType = this._getType(input);
     if (parsedType !== ZodParsedType.string) {
-      const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
+      const ctx2 = this._getOrReturnCtx(input);
+      addIssueToContext(ctx2, {
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.string,
-        received: ctx.parsedType
+        received: ctx2.parsedType
       });
       return INVALID;
     }
@@ -14999,11 +15111,11 @@ class ZodNumber extends ZodType {
     }
     const parsedType = this._getType(input);
     if (parsedType !== ZodParsedType.number) {
-      const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
+      const ctx2 = this._getOrReturnCtx(input);
+      addIssueToContext(ctx2, {
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.number,
-        received: ctx.parsedType
+        received: ctx2.parsedType
       });
       return INVALID;
     }
@@ -15425,17 +15537,17 @@ class ZodDate extends ZodType {
     }
     const parsedType = this._getType(input);
     if (parsedType !== ZodParsedType.date) {
-      const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
+      const ctx2 = this._getOrReturnCtx(input);
+      addIssueToContext(ctx2, {
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.date,
-        received: ctx.parsedType
+        received: ctx2.parsedType
       });
       return INVALID;
     }
     if (Number.isNaN(input.data.getTime())) {
-      const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
+      const ctx2 = this._getOrReturnCtx(input);
+      addIssueToContext(ctx2, {
         code: ZodIssueCode.invalid_date
       });
       return INVALID;
@@ -15723,8 +15835,8 @@ class ZodArray extends ZodType {
     if (ctx.common.async) {
       return Promise.all([...ctx.data].map((item, i) => {
         return def.type._parseAsync(new ParseInputLazyPath(ctx, item, ctx.path, i));
-      })).then((result) => {
-        return ParseStatus.mergeArray(status, result);
+      })).then((result2) => {
+        return ParseStatus.mergeArray(status, result2);
       });
     }
     const result = [...ctx.data].map((item, i) => {
@@ -15812,11 +15924,11 @@ class ZodObject extends ZodType {
   _parse(input) {
     const parsedType = this._getType(input);
     if (parsedType !== ZodParsedType.object) {
-      const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
+      const ctx2 = this._getOrReturnCtx(input);
+      addIssueToContext(ctx2, {
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.object,
-        received: ctx.parsedType
+        received: ctx2.parsedType
       });
       return INVALID;
     }
@@ -16120,7 +16232,7 @@ class ZodUnion extends ZodType {
         ctx.common.issues.push(...dirty.ctx.common.issues);
         return dirty.result;
       }
-      const unionErrors = issues.map((issues) => new ZodError(issues));
+      const unionErrors = issues.map((issues2) => new ZodError(issues2));
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_union,
         unionErrors
@@ -16560,9 +16672,9 @@ class ZodSet extends ZodType {
       }
     }
     const valueType = this._def.valueType;
-    function finalizeSet(elements) {
+    function finalizeSet(elements2) {
       const parsedSet = new Set;
-      for (const element of elements) {
+      for (const element of elements2) {
         if (element.status === "aborted")
           return INVALID;
         if (element.status === "dirty")
@@ -16573,7 +16685,7 @@ class ZodSet extends ZodType {
     }
     const elements = [...ctx.data.values()].map((item, i) => valueType._parse(new ParseInputLazyPath(ctx, item, ctx.path, i)));
     if (ctx.common.async) {
-      return Promise.all(elements).then((elements) => finalizeSet(elements));
+      return Promise.all(elements).then((elements2) => finalizeSet(elements2));
     } else {
       return finalizeSet(elements);
     }
@@ -16926,11 +17038,11 @@ class ZodEffects extends ZodType {
     if (effect.type === "preprocess") {
       const processed = effect.transform(ctx.data, checkCtx);
       if (ctx.common.async) {
-        return Promise.resolve(processed).then(async (processed) => {
+        return Promise.resolve(processed).then(async (processed2) => {
           if (status.value === "aborted")
             return INVALID;
           const result = await this._def.schema._parseAsync({
-            data: processed,
+            data: processed2,
             path: ctx.path,
             parent: ctx
           });
@@ -17122,10 +17234,10 @@ class ZodCatch extends ZodType {
       }
     });
     if (isAsync(result)) {
-      return result.then((result) => {
+      return result.then((result2) => {
         return {
           status: "valid",
-          value: result.status === "valid" ? result.value : this._def.catchValue({
+          value: result2.status === "valid" ? result2.value : this._def.catchValue({
             get error() {
               return new ZodError(newCtx.common.issues);
             },
@@ -17274,48 +17386,78 @@ ZodReadonly.create = (type, params) => {
     ...processCreateParams(params)
   });
 };
+function cleanParams(params, data) {
+  const p = typeof params === "function" ? params(data) : typeof params === "string" ? { message: params } : params;
+  const p2 = typeof p === "string" ? { message: p } : p;
+  return p2;
+}
+function custom(check, _params = {}, fatal) {
+  if (check)
+    return ZodAny.create().superRefine((data, ctx) => {
+      const r = check(data);
+      if (r instanceof Promise) {
+        return r.then((r2) => {
+          if (!r2) {
+            const params = cleanParams(_params, data);
+            const _fatal = params.fatal ?? fatal ?? true;
+            ctx.addIssue({ code: "custom", ...params, fatal: _fatal });
+          }
+        });
+      }
+      if (!r) {
+        const params = cleanParams(_params, data);
+        const _fatal = params.fatal ?? fatal ?? true;
+        ctx.addIssue({ code: "custom", ...params, fatal: _fatal });
+      }
+      return;
+    });
+  return ZodAny.create();
+}
 var late = {
   object: ZodObject.lazycreate
 };
 var ZodFirstPartyTypeKind;
-(function(ZodFirstPartyTypeKind) {
-  ZodFirstPartyTypeKind["ZodString"] = "ZodString";
-  ZodFirstPartyTypeKind["ZodNumber"] = "ZodNumber";
-  ZodFirstPartyTypeKind["ZodNaN"] = "ZodNaN";
-  ZodFirstPartyTypeKind["ZodBigInt"] = "ZodBigInt";
-  ZodFirstPartyTypeKind["ZodBoolean"] = "ZodBoolean";
-  ZodFirstPartyTypeKind["ZodDate"] = "ZodDate";
-  ZodFirstPartyTypeKind["ZodSymbol"] = "ZodSymbol";
-  ZodFirstPartyTypeKind["ZodUndefined"] = "ZodUndefined";
-  ZodFirstPartyTypeKind["ZodNull"] = "ZodNull";
-  ZodFirstPartyTypeKind["ZodAny"] = "ZodAny";
-  ZodFirstPartyTypeKind["ZodUnknown"] = "ZodUnknown";
-  ZodFirstPartyTypeKind["ZodNever"] = "ZodNever";
-  ZodFirstPartyTypeKind["ZodVoid"] = "ZodVoid";
-  ZodFirstPartyTypeKind["ZodArray"] = "ZodArray";
-  ZodFirstPartyTypeKind["ZodObject"] = "ZodObject";
-  ZodFirstPartyTypeKind["ZodUnion"] = "ZodUnion";
-  ZodFirstPartyTypeKind["ZodDiscriminatedUnion"] = "ZodDiscriminatedUnion";
-  ZodFirstPartyTypeKind["ZodIntersection"] = "ZodIntersection";
-  ZodFirstPartyTypeKind["ZodTuple"] = "ZodTuple";
-  ZodFirstPartyTypeKind["ZodRecord"] = "ZodRecord";
-  ZodFirstPartyTypeKind["ZodMap"] = "ZodMap";
-  ZodFirstPartyTypeKind["ZodSet"] = "ZodSet";
-  ZodFirstPartyTypeKind["ZodFunction"] = "ZodFunction";
-  ZodFirstPartyTypeKind["ZodLazy"] = "ZodLazy";
-  ZodFirstPartyTypeKind["ZodLiteral"] = "ZodLiteral";
-  ZodFirstPartyTypeKind["ZodEnum"] = "ZodEnum";
-  ZodFirstPartyTypeKind["ZodEffects"] = "ZodEffects";
-  ZodFirstPartyTypeKind["ZodNativeEnum"] = "ZodNativeEnum";
-  ZodFirstPartyTypeKind["ZodOptional"] = "ZodOptional";
-  ZodFirstPartyTypeKind["ZodNullable"] = "ZodNullable";
-  ZodFirstPartyTypeKind["ZodDefault"] = "ZodDefault";
-  ZodFirstPartyTypeKind["ZodCatch"] = "ZodCatch";
-  ZodFirstPartyTypeKind["ZodPromise"] = "ZodPromise";
-  ZodFirstPartyTypeKind["ZodBranded"] = "ZodBranded";
-  ZodFirstPartyTypeKind["ZodPipeline"] = "ZodPipeline";
-  ZodFirstPartyTypeKind["ZodReadonly"] = "ZodReadonly";
+(function(ZodFirstPartyTypeKind2) {
+  ZodFirstPartyTypeKind2["ZodString"] = "ZodString";
+  ZodFirstPartyTypeKind2["ZodNumber"] = "ZodNumber";
+  ZodFirstPartyTypeKind2["ZodNaN"] = "ZodNaN";
+  ZodFirstPartyTypeKind2["ZodBigInt"] = "ZodBigInt";
+  ZodFirstPartyTypeKind2["ZodBoolean"] = "ZodBoolean";
+  ZodFirstPartyTypeKind2["ZodDate"] = "ZodDate";
+  ZodFirstPartyTypeKind2["ZodSymbol"] = "ZodSymbol";
+  ZodFirstPartyTypeKind2["ZodUndefined"] = "ZodUndefined";
+  ZodFirstPartyTypeKind2["ZodNull"] = "ZodNull";
+  ZodFirstPartyTypeKind2["ZodAny"] = "ZodAny";
+  ZodFirstPartyTypeKind2["ZodUnknown"] = "ZodUnknown";
+  ZodFirstPartyTypeKind2["ZodNever"] = "ZodNever";
+  ZodFirstPartyTypeKind2["ZodVoid"] = "ZodVoid";
+  ZodFirstPartyTypeKind2["ZodArray"] = "ZodArray";
+  ZodFirstPartyTypeKind2["ZodObject"] = "ZodObject";
+  ZodFirstPartyTypeKind2["ZodUnion"] = "ZodUnion";
+  ZodFirstPartyTypeKind2["ZodDiscriminatedUnion"] = "ZodDiscriminatedUnion";
+  ZodFirstPartyTypeKind2["ZodIntersection"] = "ZodIntersection";
+  ZodFirstPartyTypeKind2["ZodTuple"] = "ZodTuple";
+  ZodFirstPartyTypeKind2["ZodRecord"] = "ZodRecord";
+  ZodFirstPartyTypeKind2["ZodMap"] = "ZodMap";
+  ZodFirstPartyTypeKind2["ZodSet"] = "ZodSet";
+  ZodFirstPartyTypeKind2["ZodFunction"] = "ZodFunction";
+  ZodFirstPartyTypeKind2["ZodLazy"] = "ZodLazy";
+  ZodFirstPartyTypeKind2["ZodLiteral"] = "ZodLiteral";
+  ZodFirstPartyTypeKind2["ZodEnum"] = "ZodEnum";
+  ZodFirstPartyTypeKind2["ZodEffects"] = "ZodEffects";
+  ZodFirstPartyTypeKind2["ZodNativeEnum"] = "ZodNativeEnum";
+  ZodFirstPartyTypeKind2["ZodOptional"] = "ZodOptional";
+  ZodFirstPartyTypeKind2["ZodNullable"] = "ZodNullable";
+  ZodFirstPartyTypeKind2["ZodDefault"] = "ZodDefault";
+  ZodFirstPartyTypeKind2["ZodCatch"] = "ZodCatch";
+  ZodFirstPartyTypeKind2["ZodPromise"] = "ZodPromise";
+  ZodFirstPartyTypeKind2["ZodBranded"] = "ZodBranded";
+  ZodFirstPartyTypeKind2["ZodPipeline"] = "ZodPipeline";
+  ZodFirstPartyTypeKind2["ZodReadonly"] = "ZodReadonly";
 })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
+var instanceOfType = (cls, params = {
+  message: `Input not instance of ${cls.name}`
+}) => custom((data) => data instanceof cls, params);
 var stringType = ZodString.create;
 var numberType = ZodNumber.create;
 var nanType = ZodNaN.create;
@@ -17350,9 +17492,22 @@ var optionalType = ZodOptional.create;
 var nullableType = ZodNullable.create;
 var preprocessType = ZodEffects.createWithPreprocess;
 var pipelineType = ZodPipeline.create;
-
+var ostring = () => stringType().optional();
+var onumber = () => numberType().optional();
+var oboolean = () => booleanType().optional();
+var coerce = {
+  string: (arg) => ZodString.create({ ...arg, coerce: true }),
+  number: (arg) => ZodNumber.create({ ...arg, coerce: true }),
+  boolean: (arg) => ZodBoolean.create({
+    ...arg,
+    coerce: true
+  }),
+  bigint: (arg) => ZodBigInt.create({ ...arg, coerce: true }),
+  date: (arg) => ZodDate.create({ ...arg, coerce: true })
+};
+var NEVER = INVALID;
 // node_modules/zod/v4/core/core.js
-var NEVER = Object.freeze({
+var NEVER2 = Object.freeze({
   status: "aborted"
 });
 function $constructor(name, initializer, params) {
@@ -17412,6 +17567,69 @@ function config(newConfig) {
   return globalConfig;
 }
 // node_modules/zod/v4/core/util.js
+var exports_util = {};
+__export(exports_util, {
+  unwrapMessage: () => unwrapMessage,
+  stringifyPrimitive: () => stringifyPrimitive,
+  required: () => required,
+  randomString: () => randomString,
+  propertyKeyTypes: () => propertyKeyTypes,
+  promiseAllObject: () => promiseAllObject,
+  primitiveTypes: () => primitiveTypes,
+  prefixIssues: () => prefixIssues,
+  pick: () => pick,
+  partial: () => partial,
+  optionalKeys: () => optionalKeys,
+  omit: () => omit,
+  numKeys: () => numKeys,
+  nullish: () => nullish,
+  normalizeParams: () => normalizeParams,
+  merge: () => merge,
+  jsonStringifyReplacer: () => jsonStringifyReplacer,
+  joinValues: () => joinValues,
+  issue: () => issue,
+  isPlainObject: () => isPlainObject,
+  isObject: () => isObject,
+  getSizableOrigin: () => getSizableOrigin,
+  getParsedType: () => getParsedType2,
+  getLengthableOrigin: () => getLengthableOrigin,
+  getEnumValues: () => getEnumValues,
+  getElementAtPath: () => getElementAtPath,
+  floatSafeRemainder: () => floatSafeRemainder2,
+  finalizeIssue: () => finalizeIssue,
+  extend: () => extend,
+  escapeRegex: () => escapeRegex,
+  esc: () => esc,
+  defineLazy: () => defineLazy,
+  createTransparentProxy: () => createTransparentProxy,
+  clone: () => clone,
+  cleanRegex: () => cleanRegex,
+  cleanEnum: () => cleanEnum,
+  captureStackTrace: () => captureStackTrace,
+  cached: () => cached,
+  assignProp: () => assignProp,
+  assertNotEqual: () => assertNotEqual,
+  assertNever: () => assertNever,
+  assertIs: () => assertIs,
+  assertEqual: () => assertEqual,
+  assert: () => assert,
+  allowsEval: () => allowsEval,
+  aborted: () => aborted,
+  NUMBER_FORMAT_RANGES: () => NUMBER_FORMAT_RANGES,
+  Class: () => Class,
+  BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES
+});
+function assertEqual(val) {
+  return val;
+}
+function assertNotEqual(val) {
+  return val;
+}
+function assertIs(_arg) {}
+function assertNever(_x) {
+  throw new Error;
+}
+function assert(_) {}
 function getEnumValues(entries) {
   const numericValues = Object.values(entries).filter((v) => typeof v === "number");
   const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
@@ -17481,6 +17699,30 @@ function assignProp(target, prop, value) {
     configurable: true
   });
 }
+function getElementAtPath(obj, path) {
+  if (!path)
+    return obj;
+  return path.reduce((acc, key) => acc?.[key], obj);
+}
+function promiseAllObject(promisesObj) {
+  const keys = Object.keys(promisesObj);
+  const promises = keys.map((key) => promisesObj[key]);
+  return Promise.all(promises).then((results) => {
+    const resolvedObj = {};
+    for (let i = 0;i < keys.length; i++) {
+      resolvedObj[keys[i]] = results[i];
+    }
+    return resolvedObj;
+  });
+}
+function randomString(length = 10) {
+  const chars = "abcdefghijklmnopqrstuvwxyz";
+  let str = "";
+  for (let i = 0;i < length; i++) {
+    str += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return str;
+}
 function esc(str) {
   return JSON.stringify(str);
 }
@@ -17514,6 +17756,59 @@ function isPlainObject(o) {
   }
   return true;
 }
+function numKeys(data) {
+  let keyCount = 0;
+  for (const key in data) {
+    if (Object.prototype.hasOwnProperty.call(data, key)) {
+      keyCount++;
+    }
+  }
+  return keyCount;
+}
+var getParsedType2 = (data) => {
+  const t = typeof data;
+  switch (t) {
+    case "undefined":
+      return "undefined";
+    case "string":
+      return "string";
+    case "number":
+      return Number.isNaN(data) ? "nan" : "number";
+    case "boolean":
+      return "boolean";
+    case "function":
+      return "function";
+    case "bigint":
+      return "bigint";
+    case "symbol":
+      return "symbol";
+    case "object":
+      if (Array.isArray(data)) {
+        return "array";
+      }
+      if (data === null) {
+        return "null";
+      }
+      if (data.then && typeof data.then === "function" && data.catch && typeof data.catch === "function") {
+        return "promise";
+      }
+      if (typeof Map !== "undefined" && data instanceof Map) {
+        return "map";
+      }
+      if (typeof Set !== "undefined" && data instanceof Set) {
+        return "set";
+      }
+      if (typeof Date !== "undefined" && data instanceof Date) {
+        return "date";
+      }
+      if (typeof File !== "undefined" && data instanceof File) {
+        return "file";
+      }
+      return "object";
+    default:
+      throw new Error(`Unknown data type: ${t}`);
+  }
+};
 var propertyKeyTypes = new Set(["string", "number", "symbol"]);
 var primitiveTypes = new Set(["string", "number", "bigint", "boolean", "symbol", "undefined"]);
 function escapeRegex(str) {
@@ -17541,6 +17836,39 @@ function normalizeParams(_params) {
     return { ...params, error: () => params.error };
   return params;
 }
+function createTransparentProxy(getter) {
+  let target;
+  return new Proxy({}, {
+    get(_, prop, receiver) {
+      target ?? (target = getter());
+      return Reflect.get(target, prop, receiver);
+    },
+    set(_, prop, value, receiver) {
+      target ?? (target = getter());
+      return Reflect.set(target, prop, value, receiver);
+    },
+    has(_, prop) {
+      target ?? (target = getter());
+      return Reflect.has(target, prop);
+    },
+    deleteProperty(_, prop) {
+      target ?? (target = getter());
+      return Reflect.deleteProperty(target, prop);
+    },
+    ownKeys(_) {
+      target ?? (target = getter());
+      return Reflect.ownKeys(target);
+    },
+    getOwnPropertyDescriptor(_, prop) {
+      target ?? (target = getter());
+      return Reflect.getOwnPropertyDescriptor(target, prop);
+    },
+    defineProperty(_, prop, descriptor) {
+      target ?? (target = getter());
+      return Reflect.defineProperty(target, prop, descriptor);
+    }
+  });
+}
 function stringifyPrimitive(value) {
   if (typeof value === "bigint")
     return value.toString() + "n";
@@ -17559,6 +17887,10 @@ var NUMBER_FORMAT_RANGES = {
   uint32: [0, 4294967295],
   float32: [-340282346638528860000000000000000000000, 340282346638528860000000000000000000000],
   float64: [-Number.MAX_VALUE, Number.MAX_VALUE]
+};
+var BIGINT_FORMAT_RANGES = {
+  int64: [/* @__PURE__ */ BigInt("-9223372036854775808"), /* @__PURE__ */ BigInt("9223372036854775807")],
+  uint64: [/* @__PURE__ */ BigInt(0), /* @__PURE__ */ BigInt("18446744073709551615")]
 };
 function pick(schema, mask) {
   const newShape = {};
@@ -17697,10 +18029,10 @@ function prefixIssues(path, issues) {
 function unwrapMessage(message) {
   return typeof message === "string" ? message : message?.message;
 }
-function finalizeIssue(iss, ctx, config) {
+function finalizeIssue(iss, ctx, config2) {
   const full = { ...iss, path: iss.path ?? [] };
   if (!iss.message) {
-    const message = unwrapMessage(iss.inst?._zod.def?.error?.(iss)) ?? unwrapMessage(ctx?.error?.(iss)) ?? unwrapMessage(config.customError?.(iss)) ?? unwrapMessage(config.localeError?.(iss)) ?? "Invalid input";
+    const message = unwrapMessage(iss.inst?._zod.def?.error?.(iss)) ?? unwrapMessage(ctx?.error?.(iss)) ?? unwrapMessage(config2.customError?.(iss)) ?? unwrapMessage(config2.localeError?.(iss)) ?? "Invalid input";
     full.message = message;
   }
   delete full.inst;
@@ -17709,6 +18041,15 @@ function finalizeIssue(iss, ctx, config) {
     delete full.input;
   }
   return full;
+}
+function getSizableOrigin(input) {
+  if (input instanceof Set)
+    return "set";
+  if (input instanceof Map)
+    return "map";
+  if (input instanceof File)
+    return "file";
+  return "unknown";
 }
 function getLengthableOrigin(input) {
   if (Array.isArray(input))
@@ -17728,6 +18069,15 @@ function issue(...args) {
     };
   }
   return { ...iss };
+}
+function cleanEnum(obj) {
+  return Object.entries(obj).filter(([k, _]) => {
+    return Number.isNaN(Number.parseInt(k, 10));
+  }).map((el) => el[1]);
+}
+
+class Class {
+  constructor(..._args) {}
 }
 
 // node_modules/zod/v4/core/errors.js
@@ -17754,7 +18104,7 @@ var initializer = (inst, def) => {
 };
 var $ZodError = $constructor("$ZodError", initializer);
 var $ZodRealError = $constructor("$ZodError", initializer, { Parent: Error });
-function flattenError(error, mapper = (issue) => issue.message) {
+function flattenError(error, mapper = (issue2) => issue2.message) {
   const fieldErrors = {};
   const formErrors = [];
   for (const sub of error.issues) {
@@ -17768,31 +18118,31 @@ function flattenError(error, mapper = (issue) => issue.message) {
   return { formErrors, fieldErrors };
 }
 function formatError(error, _mapper) {
-  const mapper = _mapper || function(issue) {
-    return issue.message;
+  const mapper = _mapper || function(issue2) {
+    return issue2.message;
   };
   const fieldErrors = { _errors: [] };
-  const processError = (error) => {
-    for (const issue of error.issues) {
-      if (issue.code === "invalid_union" && issue.errors.length) {
-        issue.errors.map((issues) => processError({ issues }));
-      } else if (issue.code === "invalid_key") {
-        processError({ issues: issue.issues });
-      } else if (issue.code === "invalid_element") {
-        processError({ issues: issue.issues });
-      } else if (issue.path.length === 0) {
-        fieldErrors._errors.push(mapper(issue));
+  const processError = (error2) => {
+    for (const issue2 of error2.issues) {
+      if (issue2.code === "invalid_union" && issue2.errors.length) {
+        issue2.errors.map((issues) => processError({ issues }));
+      } else if (issue2.code === "invalid_key") {
+        processError({ issues: issue2.issues });
+      } else if (issue2.code === "invalid_element") {
+        processError({ issues: issue2.issues });
+      } else if (issue2.path.length === 0) {
+        fieldErrors._errors.push(mapper(issue2));
       } else {
         let curr = fieldErrors;
         let i = 0;
-        while (i < issue.path.length) {
-          const el = issue.path[i];
-          const terminal = i === issue.path.length - 1;
+        while (i < issue2.path.length) {
+          const el = issue2.path[i];
+          const terminal = i === issue2.path.length - 1;
           if (!terminal) {
             curr[el] = curr[el] || { _errors: [] };
           } else {
             curr[el] = curr[el] || { _errors: [] };
-            curr[el]._errors.push(mapper(issue));
+            curr[el]._errors.push(mapper(issue2));
           }
           curr = curr[el];
           i++;
@@ -17893,14 +18243,14 @@ function time(args) {
   return new RegExp(`^${timeSource(args)}$`);
 }
 function datetime(args) {
-  const time = timeSource({ precision: args.precision });
+  const time2 = timeSource({ precision: args.precision });
   const opts = ["Z"];
   if (args.local)
     opts.push("");
   if (args.offset)
     opts.push(`([+-]\\d{2}:\\d{2})`);
-  const timeRegex = `${time}(?:${opts.join("|")})`;
-  return new RegExp(`^${dateSource}T(?:${timeRegex})$`);
+  const timeRegex2 = `${time2}(?:${opts.join("|")})`;
+  return new RegExp(`^${dateSource}T(?:${timeRegex2})$`);
 }
 var string = (params) => {
   const regex = params ? `[\\s\\S]{${params?.minimum ?? 0},${params?.maximum ?? ""}}` : `[\\s\\S]*`;
@@ -17928,8 +18278,8 @@ var numericOriginMap = {
 var $ZodCheckLessThan = /* @__PURE__ */ $constructor("$ZodCheckLessThan", (inst, def) => {
   $ZodCheck.init(inst, def);
   const origin = numericOriginMap[typeof def.value];
-  inst._zod.onattach.push((inst) => {
-    const bag = inst._zod.bag;
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
     const curr = (def.inclusive ? bag.maximum : bag.exclusiveMaximum) ?? Number.POSITIVE_INFINITY;
     if (def.value < curr) {
       if (def.inclusive)
@@ -17956,8 +18306,8 @@ var $ZodCheckLessThan = /* @__PURE__ */ $constructor("$ZodCheckLessThan", (inst,
 var $ZodCheckGreaterThan = /* @__PURE__ */ $constructor("$ZodCheckGreaterThan", (inst, def) => {
   $ZodCheck.init(inst, def);
   const origin = numericOriginMap[typeof def.value];
-  inst._zod.onattach.push((inst) => {
-    const bag = inst._zod.bag;
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
     const curr = (def.inclusive ? bag.minimum : bag.exclusiveMinimum) ?? Number.NEGATIVE_INFINITY;
     if (def.value > curr) {
       if (def.inclusive)
@@ -17983,9 +18333,9 @@ var $ZodCheckGreaterThan = /* @__PURE__ */ $constructor("$ZodCheckGreaterThan", 
 });
 var $ZodCheckMultipleOf = /* @__PURE__ */ $constructor("$ZodCheckMultipleOf", (inst, def) => {
   $ZodCheck.init(inst, def);
-  inst._zod.onattach.push((inst) => {
+  inst._zod.onattach.push((inst2) => {
     var _a;
-    (_a = inst._zod.bag).multipleOf ?? (_a.multipleOf = def.value);
+    (_a = inst2._zod.bag).multipleOf ?? (_a.multipleOf = def.value);
   });
   inst._zod.check = (payload) => {
     if (typeof payload.value !== typeof def.value)
@@ -18009,8 +18359,8 @@ var $ZodCheckNumberFormat = /* @__PURE__ */ $constructor("$ZodCheckNumberFormat"
   const isInt = def.format?.includes("int");
   const origin = isInt ? "int" : "number";
   const [minimum, maximum] = NUMBER_FORMAT_RANGES[def.format];
-  inst._zod.onattach.push((inst) => {
-    const bag = inst._zod.bag;
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
     bag.format = def.format;
     bag.minimum = minimum;
     bag.maximum = maximum;
@@ -18084,10 +18434,10 @@ var $ZodCheckMaxLength = /* @__PURE__ */ $constructor("$ZodCheckMaxLength", (ins
     const val = payload.value;
     return !nullish(val) && val.length !== undefined;
   });
-  inst._zod.onattach.push((inst) => {
-    const curr = inst._zod.bag.maximum ?? Number.POSITIVE_INFINITY;
+  inst._zod.onattach.push((inst2) => {
+    const curr = inst2._zod.bag.maximum ?? Number.POSITIVE_INFINITY;
     if (def.maximum < curr)
-      inst._zod.bag.maximum = def.maximum;
+      inst2._zod.bag.maximum = def.maximum;
   });
   inst._zod.check = (payload) => {
     const input = payload.value;
@@ -18113,10 +18463,10 @@ var $ZodCheckMinLength = /* @__PURE__ */ $constructor("$ZodCheckMinLength", (ins
     const val = payload.value;
     return !nullish(val) && val.length !== undefined;
   });
-  inst._zod.onattach.push((inst) => {
-    const curr = inst._zod.bag.minimum ?? Number.NEGATIVE_INFINITY;
+  inst._zod.onattach.push((inst2) => {
+    const curr = inst2._zod.bag.minimum ?? Number.NEGATIVE_INFINITY;
     if (def.minimum > curr)
-      inst._zod.bag.minimum = def.minimum;
+      inst2._zod.bag.minimum = def.minimum;
   });
   inst._zod.check = (payload) => {
     const input = payload.value;
@@ -18142,8 +18492,8 @@ var $ZodCheckLengthEquals = /* @__PURE__ */ $constructor("$ZodCheckLengthEquals"
     const val = payload.value;
     return !nullish(val) && val.length !== undefined;
   });
-  inst._zod.onattach.push((inst) => {
-    const bag = inst._zod.bag;
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
     bag.minimum = def.length;
     bag.maximum = def.length;
     bag.length = def.length;
@@ -18169,8 +18519,8 @@ var $ZodCheckLengthEquals = /* @__PURE__ */ $constructor("$ZodCheckLengthEquals"
 var $ZodCheckStringFormat = /* @__PURE__ */ $constructor("$ZodCheckStringFormat", (inst, def) => {
   var _a, _b;
   $ZodCheck.init(inst, def);
-  inst._zod.onattach.push((inst) => {
-    const bag = inst._zod.bag;
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
     bag.format = def.format;
     if (def.pattern) {
       bag.patterns ?? (bag.patterns = new Set);
@@ -18225,8 +18575,8 @@ var $ZodCheckIncludes = /* @__PURE__ */ $constructor("$ZodCheckIncludes", (inst,
   const escapedRegex = escapeRegex(def.includes);
   const pattern = new RegExp(typeof def.position === "number" ? `^.{${def.position}}${escapedRegex}` : escapedRegex);
   def.pattern = pattern;
-  inst._zod.onattach.push((inst) => {
-    const bag = inst._zod.bag;
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
     bag.patterns ?? (bag.patterns = new Set);
     bag.patterns.add(pattern);
   });
@@ -18248,8 +18598,8 @@ var $ZodCheckStartsWith = /* @__PURE__ */ $constructor("$ZodCheckStartsWith", (i
   $ZodCheck.init(inst, def);
   const pattern = new RegExp(`^${escapeRegex(def.prefix)}.*`);
   def.pattern ?? (def.pattern = pattern);
-  inst._zod.onattach.push((inst) => {
-    const bag = inst._zod.bag;
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
     bag.patterns ?? (bag.patterns = new Set);
     bag.patterns.add(pattern);
   });
@@ -18271,8 +18621,8 @@ var $ZodCheckEndsWith = /* @__PURE__ */ $constructor("$ZodCheckEndsWith", (inst,
   $ZodCheck.init(inst, def);
   const pattern = new RegExp(`.*${escapeRegex(def.suffix)}$`);
   def.pattern ?? (def.pattern = pattern);
-  inst._zod.onattach.push((inst) => {
-    const bag = inst._zod.bag;
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
     bag.patterns ?? (bag.patterns = new Set);
     bag.patterns.add(pattern);
   });
@@ -18364,15 +18714,15 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
       inst._zod.run = inst._zod.parse;
     });
   } else {
-    const runChecks = (payload, checks, ctx) => {
-      let isAborted = aborted(payload);
+    const runChecks = (payload, checks2, ctx) => {
+      let isAborted2 = aborted(payload);
       let asyncResult;
-      for (const ch of checks) {
+      for (const ch of checks2) {
         if (ch._zod.def.when) {
           const shouldRun = ch._zod.def.when(payload);
           if (!shouldRun)
             continue;
-        } else if (isAborted) {
+        } else if (isAborted2) {
           continue;
         }
         const currLen = payload.issues.length;
@@ -18386,15 +18736,15 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
             const nextLen = payload.issues.length;
             if (nextLen === currLen)
               return;
-            if (!isAborted)
-              isAborted = aborted(payload, currLen);
+            if (!isAborted2)
+              isAborted2 = aborted(payload, currLen);
           });
         } else {
           const nextLen = payload.issues.length;
           if (nextLen === currLen)
             continue;
-          if (!isAborted)
-            isAborted = aborted(payload, currLen);
+          if (!isAborted2)
+            isAborted2 = aborted(payload, currLen);
         }
       }
       if (asyncResult) {
@@ -18409,7 +18759,7 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
       if (result instanceof Promise) {
         if (ctx.async === false)
           throw new $ZodAsyncError;
-        return result.then((result) => runChecks(result, checks, ctx));
+        return result.then((result2) => runChecks(result2, checks, ctx));
       }
       return runChecks(result, checks, ctx);
     };
@@ -18434,7 +18784,7 @@ var $ZodString = /* @__PURE__ */ $constructor("$ZodString", (inst, def) => {
     if (def.coerce)
       try {
         payload.value = String(payload.value);
-      } catch (_) {}
+      } catch (_2) {}
     if (typeof payload.value === "string")
       return payload;
     payload.issues.push({
@@ -18577,16 +18927,16 @@ var $ZodISODuration = /* @__PURE__ */ $constructor("$ZodISODuration", (inst, def
 var $ZodIPv4 = /* @__PURE__ */ $constructor("$ZodIPv4", (inst, def) => {
   def.pattern ?? (def.pattern = ipv4);
   $ZodStringFormat.init(inst, def);
-  inst._zod.onattach.push((inst) => {
-    const bag = inst._zod.bag;
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
     bag.format = `ipv4`;
   });
 });
 var $ZodIPv6 = /* @__PURE__ */ $constructor("$ZodIPv6", (inst, def) => {
   def.pattern ?? (def.pattern = ipv6);
   $ZodStringFormat.init(inst, def);
-  inst._zod.onattach.push((inst) => {
-    const bag = inst._zod.bag;
+  inst._zod.onattach.push((inst2) => {
+    const bag = inst2._zod.bag;
     bag.format = `ipv6`;
   });
   inst._zod.check = (payload) => {
@@ -18647,8 +18997,8 @@ function isValidBase64(data) {
 var $ZodBase64 = /* @__PURE__ */ $constructor("$ZodBase64", (inst, def) => {
   def.pattern ?? (def.pattern = base64);
   $ZodStringFormat.init(inst, def);
-  inst._zod.onattach.push((inst) => {
-    inst._zod.bag.contentEncoding = "base64";
+  inst._zod.onattach.push((inst2) => {
+    inst2._zod.bag.contentEncoding = "base64";
   });
   inst._zod.check = (payload) => {
     if (isValidBase64(payload.value))
@@ -18665,15 +19015,15 @@ var $ZodBase64 = /* @__PURE__ */ $constructor("$ZodBase64", (inst, def) => {
 function isValidBase64URL(data) {
   if (!base64url.test(data))
     return false;
-  const base64 = data.replace(/[-_]/g, (c) => c === "-" ? "+" : "/");
-  const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+  const base642 = data.replace(/[-_]/g, (c) => c === "-" ? "+" : "/");
+  const padded = base642.padEnd(Math.ceil(base642.length / 4) * 4, "=");
   return isValidBase64(padded);
 }
 var $ZodBase64URL = /* @__PURE__ */ $constructor("$ZodBase64URL", (inst, def) => {
   def.pattern ?? (def.pattern = base64url);
   $ZodStringFormat.init(inst, def);
-  inst._zod.onattach.push((inst) => {
-    inst._zod.bag.contentEncoding = "base64url";
+  inst._zod.onattach.push((inst2) => {
+    inst2._zod.bag.contentEncoding = "base64url";
   });
   inst._zod.check = (payload) => {
     if (isValidBase64URL(payload.value))
@@ -18833,7 +19183,7 @@ var $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
         issues: []
       }, ctx);
       if (result instanceof Promise) {
-        proms.push(result.then((result) => handleArrayResult(result, payload, i)));
+        proms.push(result.then((result2) => handleArrayResult(result2, payload, i)));
       } else {
         handleArrayResult(result, payload, i);
       }
@@ -18986,7 +19336,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
         const r = el._zod.run({ value: input[key], issues: [] }, ctx);
         const isOptional = el._zod.optin === "optional" && el._zod.optout === "optional";
         if (r instanceof Promise) {
-          proms.push(r.then((r) => isOptional ? handleOptionalObjectResult(r, payload, key, input) : handleObjectResult(r, payload, key)));
+          proms.push(r.then((r2) => isOptional ? handleOptionalObjectResult(r2, payload, key, input) : handleObjectResult(r2, payload, key)));
         } else if (isOptional) {
           handleOptionalObjectResult(r, payload, key, input);
         } else {
@@ -19010,7 +19360,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
       }
       const r = _catchall.run({ value: input[key], issues: [] }, ctx);
       if (r instanceof Promise) {
-        proms.push(r.then((r) => handleObjectResult(r, payload, key)));
+        proms.push(r.then((r2) => handleObjectResult(r2, payload, key)));
       } else {
         handleObjectResult(r, payload, key);
       }
@@ -19081,8 +19431,8 @@ var $ZodUnion = /* @__PURE__ */ $constructor("$ZodUnion", (inst, def) => {
     }
     if (!async)
       return handleUnionResults(results, payload, inst, ctx);
-    return Promise.all(results).then((results) => {
-      return handleUnionResults(results, payload, inst, ctx);
+    return Promise.all(results).then((results2) => {
+      return handleUnionResults(results2, payload, inst, ctx);
     });
   };
 });
@@ -19158,8 +19508,8 @@ var $ZodIntersection = /* @__PURE__ */ $constructor("$ZodIntersection", (inst, d
     const right = def.right._zod.run({ value: input, issues: [] }, ctx);
     const async = left instanceof Promise || right instanceof Promise;
     if (async) {
-      return Promise.all([left, right]).then(([left, right]) => {
-        return handleIntersectionResults(payload, left, right);
+      return Promise.all([left, right]).then(([left2, right2]) => {
+        return handleIntersectionResults(payload, left2, right2);
       });
     }
     return handleIntersectionResults(payload, left, right);
@@ -19246,11 +19596,11 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
         if (typeof key === "string" || typeof key === "number" || typeof key === "symbol") {
           const result = def.valueType._zod.run({ value: input[key], issues: [] }, ctx);
           if (result instanceof Promise) {
-            proms.push(result.then((result) => {
-              if (result.issues.length) {
-                payload.issues.push(...prefixIssues(key, result.issues));
+            proms.push(result.then((result2) => {
+              if (result2.issues.length) {
+                payload.issues.push(...prefixIssues(key, result2.issues));
               }
-              payload.value[key] = result.value;
+              payload.value[key] = result2.value;
             }));
           } else {
             if (result.issues.length) {
@@ -19298,11 +19648,11 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
         }
         const result = def.valueType._zod.run({ value: input[key], issues: [] }, ctx);
         if (result instanceof Promise) {
-          proms.push(result.then((result) => {
-            if (result.issues.length) {
-              payload.issues.push(...prefixIssues(key, result.issues));
+          proms.push(result.then((result2) => {
+            if (result2.issues.length) {
+              payload.issues.push(...prefixIssues(key, result2.issues));
             }
-            payload.value[keyResult.value] = result.value;
+            payload.value[keyResult.value] = result2.value;
           }));
         } else {
           if (result.issues.length) {
@@ -19361,8 +19711,8 @@ var $ZodTransform = /* @__PURE__ */ $constructor("$ZodTransform", (inst, def) =>
     const _out = def.transform(payload.value, payload);
     if (_ctx.async) {
       const output = _out instanceof Promise ? _out : Promise.resolve(_out);
-      return output.then((output) => {
-        payload.value = output;
+      return output.then((output2) => {
+        payload.value = output2;
         return payload;
       });
     }
@@ -19422,7 +19772,7 @@ var $ZodDefault = /* @__PURE__ */ $constructor("$ZodDefault", (inst, def) => {
     }
     const result = def.innerType._zod.run(payload, ctx);
     if (result instanceof Promise) {
-      return result.then((result) => handleDefaultResult(result, def));
+      return result.then((result2) => handleDefaultResult(result2, def));
     }
     return handleDefaultResult(result, def);
   };
@@ -19453,7 +19803,7 @@ var $ZodNonOptional = /* @__PURE__ */ $constructor("$ZodNonOptional", (inst, def
   inst._zod.parse = (payload, ctx) => {
     const result = def.innerType._zod.run(payload, ctx);
     if (result instanceof Promise) {
-      return result.then((result) => handleNonOptionalResult(result, inst));
+      return result.then((result2) => handleNonOptionalResult(result2, inst));
     }
     return handleNonOptionalResult(result, inst);
   };
@@ -19477,13 +19827,13 @@ var $ZodCatch = /* @__PURE__ */ $constructor("$ZodCatch", (inst, def) => {
   inst._zod.parse = (payload, ctx) => {
     const result = def.innerType._zod.run(payload, ctx);
     if (result instanceof Promise) {
-      return result.then((result) => {
-        payload.value = result.value;
-        if (result.issues.length) {
+      return result.then((result2) => {
+        payload.value = result2.value;
+        if (result2.issues.length) {
           payload.value = def.catchValue({
             ...payload,
             error: {
-              issues: result.issues.map((iss) => finalizeIssue(iss, ctx, config()))
+              issues: result2.issues.map((iss) => finalizeIssue(iss, ctx, config()))
             },
             input: payload.value
           });
@@ -19514,7 +19864,7 @@ var $ZodPipe = /* @__PURE__ */ $constructor("$ZodPipe", (inst, def) => {
   inst._zod.parse = (payload, ctx) => {
     const left = def.in._zod.run(payload, ctx);
     if (left instanceof Promise) {
-      return left.then((left) => handlePipeResult(left, def, ctx));
+      return left.then((left2) => handlePipeResult(left2, def, ctx));
     }
     return handlePipeResult(left, def, ctx);
   };
@@ -19553,7 +19903,7 @@ var $ZodCustom = /* @__PURE__ */ $constructor("$ZodCustom", (inst, def) => {
     const input = payload.value;
     const r = def.fn(input);
     if (r instanceof Promise) {
-      return r.then((r) => handleRefineResult(r, payload, input, inst));
+      return r.then((r2) => handleRefineResult(r2, payload, input, inst));
     }
     handleRefineResult(r, payload, input, inst);
     return;
@@ -19634,31 +19984,31 @@ var error = () => {
     jwt: "JWT",
     template_literal: "input"
   };
-  return (issue) => {
-    switch (issue.code) {
+  return (issue2) => {
+    switch (issue2.code) {
       case "invalid_type":
-        return `Invalid input: expected ${issue.expected}, received ${parsedType(issue.input)}`;
+        return `Invalid input: expected ${issue2.expected}, received ${parsedType(issue2.input)}`;
       case "invalid_value":
-        if (issue.values.length === 1)
-          return `Invalid input: expected ${stringifyPrimitive(issue.values[0])}`;
-        return `Invalid option: expected one of ${joinValues(issue.values, "|")}`;
+        if (issue2.values.length === 1)
+          return `Invalid input: expected ${stringifyPrimitive(issue2.values[0])}`;
+        return `Invalid option: expected one of ${joinValues(issue2.values, "|")}`;
       case "too_big": {
-        const adj = issue.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue.origin);
+        const adj = issue2.inclusive ? "<=" : "<";
+        const sizing = getSizing(issue2.origin);
         if (sizing)
-          return `Too big: expected ${issue.origin ?? "value"} to have ${adj}${issue.maximum.toString()} ${sizing.unit ?? "elements"}`;
-        return `Too big: expected ${issue.origin ?? "value"} to be ${adj}${issue.maximum.toString()}`;
+          return `Too big: expected ${issue2.origin ?? "value"} to have ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elements"}`;
+        return `Too big: expected ${issue2.origin ?? "value"} to be ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
-        const adj = issue.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue.origin);
+        const adj = issue2.inclusive ? ">=" : ">";
+        const sizing = getSizing(issue2.origin);
         if (sizing) {
-          return `Too small: expected ${issue.origin} to have ${adj}${issue.minimum.toString()} ${sizing.unit}`;
+          return `Too small: expected ${issue2.origin} to have ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
         }
-        return `Too small: expected ${issue.origin} to be ${adj}${issue.minimum.toString()}`;
+        return `Too small: expected ${issue2.origin} to be ${adj}${issue2.minimum.toString()}`;
       }
       case "invalid_format": {
-        const _issue = issue;
+        const _issue = issue2;
         if (_issue.format === "starts_with") {
           return `Invalid string: must start with "${_issue.prefix}"`;
         }
@@ -19668,18 +20018,18 @@ var error = () => {
           return `Invalid string: must include "${_issue.includes}"`;
         if (_issue.format === "regex")
           return `Invalid string: must match pattern ${_issue.pattern}`;
-        return `Invalid ${Nouns[_issue.format] ?? issue.format}`;
+        return `Invalid ${Nouns[_issue.format] ?? issue2.format}`;
       }
       case "not_multiple_of":
-        return `Invalid number: must be a multiple of ${issue.divisor}`;
+        return `Invalid number: must be a multiple of ${issue2.divisor}`;
       case "unrecognized_keys":
-        return `Unrecognized key${issue.keys.length > 1 ? "s" : ""}: ${joinValues(issue.keys, ", ")}`;
+        return `Unrecognized key${issue2.keys.length > 1 ? "s" : ""}: ${joinValues(issue2.keys, ", ")}`;
       case "invalid_key":
-        return `Invalid key in ${issue.origin}`;
+        return `Invalid key in ${issue2.origin}`;
       case "invalid_union":
         return "Invalid input";
       case "invalid_element":
-        return `Invalid value in ${issue.origin}`;
+        return `Invalid value in ${issue2.origin}`;
       default:
         return `Invalid input`;
     }
@@ -19741,14 +20091,14 @@ function registry() {
 }
 var globalRegistry = /* @__PURE__ */ registry();
 // node_modules/zod/v4/core/api.js
-function _string(Class, params) {
-  return new Class({
+function _string(Class2, params) {
+  return new Class2({
     type: "string",
     ...normalizeParams(params)
   });
 }
-function _email(Class, params) {
-  return new Class({
+function _email(Class2, params) {
+  return new Class2({
     type: "string",
     format: "email",
     check: "string_format",
@@ -19756,8 +20106,8 @@ function _email(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _guid(Class, params) {
-  return new Class({
+function _guid(Class2, params) {
+  return new Class2({
     type: "string",
     format: "guid",
     check: "string_format",
@@ -19765,8 +20115,8 @@ function _guid(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _uuid(Class, params) {
-  return new Class({
+function _uuid(Class2, params) {
+  return new Class2({
     type: "string",
     format: "uuid",
     check: "string_format",
@@ -19774,8 +20124,8 @@ function _uuid(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _uuidv4(Class, params) {
-  return new Class({
+function _uuidv4(Class2, params) {
+  return new Class2({
     type: "string",
     format: "uuid",
     check: "string_format",
@@ -19784,8 +20134,8 @@ function _uuidv4(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _uuidv6(Class, params) {
-  return new Class({
+function _uuidv6(Class2, params) {
+  return new Class2({
     type: "string",
     format: "uuid",
     check: "string_format",
@@ -19794,8 +20144,8 @@ function _uuidv6(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _uuidv7(Class, params) {
-  return new Class({
+function _uuidv7(Class2, params) {
+  return new Class2({
     type: "string",
     format: "uuid",
     check: "string_format",
@@ -19804,8 +20154,8 @@ function _uuidv7(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _url(Class, params) {
-  return new Class({
+function _url(Class2, params) {
+  return new Class2({
     type: "string",
     format: "url",
     check: "string_format",
@@ -19813,8 +20163,8 @@ function _url(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _emoji2(Class, params) {
-  return new Class({
+function _emoji2(Class2, params) {
+  return new Class2({
     type: "string",
     format: "emoji",
     check: "string_format",
@@ -19822,8 +20172,8 @@ function _emoji2(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _nanoid(Class, params) {
-  return new Class({
+function _nanoid(Class2, params) {
+  return new Class2({
     type: "string",
     format: "nanoid",
     check: "string_format",
@@ -19831,8 +20181,8 @@ function _nanoid(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _cuid(Class, params) {
-  return new Class({
+function _cuid(Class2, params) {
+  return new Class2({
     type: "string",
     format: "cuid",
     check: "string_format",
@@ -19840,8 +20190,8 @@ function _cuid(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _cuid2(Class, params) {
-  return new Class({
+function _cuid2(Class2, params) {
+  return new Class2({
     type: "string",
     format: "cuid2",
     check: "string_format",
@@ -19849,8 +20199,8 @@ function _cuid2(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _ulid(Class, params) {
-  return new Class({
+function _ulid(Class2, params) {
+  return new Class2({
     type: "string",
     format: "ulid",
     check: "string_format",
@@ -19858,8 +20208,8 @@ function _ulid(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _xid(Class, params) {
-  return new Class({
+function _xid(Class2, params) {
+  return new Class2({
     type: "string",
     format: "xid",
     check: "string_format",
@@ -19867,8 +20217,8 @@ function _xid(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _ksuid(Class, params) {
-  return new Class({
+function _ksuid(Class2, params) {
+  return new Class2({
     type: "string",
     format: "ksuid",
     check: "string_format",
@@ -19876,8 +20226,8 @@ function _ksuid(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _ipv4(Class, params) {
-  return new Class({
+function _ipv4(Class2, params) {
+  return new Class2({
     type: "string",
     format: "ipv4",
     check: "string_format",
@@ -19885,8 +20235,8 @@ function _ipv4(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _ipv6(Class, params) {
-  return new Class({
+function _ipv6(Class2, params) {
+  return new Class2({
     type: "string",
     format: "ipv6",
     check: "string_format",
@@ -19894,8 +20244,8 @@ function _ipv6(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _cidrv4(Class, params) {
-  return new Class({
+function _cidrv4(Class2, params) {
+  return new Class2({
     type: "string",
     format: "cidrv4",
     check: "string_format",
@@ -19903,8 +20253,8 @@ function _cidrv4(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _cidrv6(Class, params) {
-  return new Class({
+function _cidrv6(Class2, params) {
+  return new Class2({
     type: "string",
     format: "cidrv6",
     check: "string_format",
@@ -19912,8 +20262,8 @@ function _cidrv6(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _base64(Class, params) {
-  return new Class({
+function _base64(Class2, params) {
+  return new Class2({
     type: "string",
     format: "base64",
     check: "string_format",
@@ -19921,8 +20271,8 @@ function _base64(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _base64url(Class, params) {
-  return new Class({
+function _base64url(Class2, params) {
+  return new Class2({
     type: "string",
     format: "base64url",
     check: "string_format",
@@ -19930,8 +20280,8 @@ function _base64url(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _e164(Class, params) {
-  return new Class({
+function _e164(Class2, params) {
+  return new Class2({
     type: "string",
     format: "e164",
     check: "string_format",
@@ -19939,8 +20289,8 @@ function _e164(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _jwt(Class, params) {
-  return new Class({
+function _jwt(Class2, params) {
+  return new Class2({
     type: "string",
     format: "jwt",
     check: "string_format",
@@ -19948,8 +20298,8 @@ function _jwt(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _isoDateTime(Class, params) {
-  return new Class({
+function _isoDateTime(Class2, params) {
+  return new Class2({
     type: "string",
     format: "datetime",
     check: "string_format",
@@ -19959,16 +20309,16 @@ function _isoDateTime(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _isoDate(Class, params) {
-  return new Class({
+function _isoDate(Class2, params) {
+  return new Class2({
     type: "string",
     format: "date",
     check: "string_format",
     ...normalizeParams(params)
   });
 }
-function _isoTime(Class, params) {
-  return new Class({
+function _isoTime(Class2, params) {
+  return new Class2({
     type: "string",
     format: "time",
     check: "string_format",
@@ -19976,23 +20326,23 @@ function _isoTime(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _isoDuration(Class, params) {
-  return new Class({
+function _isoDuration(Class2, params) {
+  return new Class2({
     type: "string",
     format: "duration",
     check: "string_format",
     ...normalizeParams(params)
   });
 }
-function _number(Class, params) {
-  return new Class({
+function _number(Class2, params) {
+  return new Class2({
     type: "number",
     checks: [],
     ...normalizeParams(params)
   });
 }
-function _int(Class, params) {
-  return new Class({
+function _int(Class2, params) {
+  return new Class2({
     type: "number",
     check: "number_format",
     abort: false,
@@ -20000,25 +20350,25 @@ function _int(Class, params) {
     ...normalizeParams(params)
   });
 }
-function _boolean(Class, params) {
-  return new Class({
+function _boolean(Class2, params) {
+  return new Class2({
     type: "boolean",
     ...normalizeParams(params)
   });
 }
-function _null2(Class, params) {
-  return new Class({
+function _null2(Class2, params) {
+  return new Class2({
     type: "null",
     ...normalizeParams(params)
   });
 }
-function _unknown(Class) {
-  return new Class({
+function _unknown(Class2) {
+  return new Class2({
     type: "unknown"
   });
 }
-function _never(Class, params) {
-  return new Class({
+function _never(Class2, params) {
+  return new Class2({
     type: "never",
     ...normalizeParams(params)
   });
@@ -20148,17 +20498,17 @@ function _toLowerCase() {
 function _toUpperCase() {
   return _overwrite((input) => input.toUpperCase());
 }
-function _array(Class, element, params) {
-  return new Class({
+function _array(Class2, element, params) {
+  return new Class2({
     type: "array",
     element,
     ...normalizeParams(params)
   });
 }
-function _custom(Class, fn, _params) {
+function _custom(Class2, fn, _params) {
   const norm = normalizeParams(_params);
   norm.abort ?? (norm.abort = true);
-  const schema = new Class({
+  const schema = new Class2({
     type: "custom",
     check: "custom",
     fn,
@@ -20166,8 +20516,8 @@ function _custom(Class, fn, _params) {
   });
   return schema;
 }
-function _refine(Class, fn, _params) {
-  const schema = new Class({
+function _refine(Class2, fn, _params) {
+  const schema = new Class2({
     type: "custom",
     check: "custom",
     fn,
@@ -20481,7 +20831,7 @@ class JSONSchemaGenerator {
               if (val === undefined) {
                 if (this.unrepresentable === "throw") {
                   throw new Error("Literal `undefined` cannot be represented in JSON Schema");
-                }
+                } else {}
               } else if (typeof val === "bigint") {
                 if (this.unrepresentable === "throw") {
                   throw new Error("BigInt literals cannot be represented in JSON Schema");
@@ -20661,7 +21011,7 @@ class JSONSchemaGenerator {
       const defsSegment = this.target === "draft-2020-12" ? "$defs" : "definitions";
       if (params.external) {
         const externalId = params.external.registry.get(entry[0])?.id;
-        const uriGenerator = params.external.uri ?? ((id) => id);
+        const uriGenerator = params.external.uri ?? ((id2) => id2);
         if (externalId) {
           return { ref: uriGenerator(externalId) };
         }
@@ -20686,11 +21036,11 @@ class JSONSchemaGenerator {
       seen.def = { ...seen.schema };
       if (defId)
         seen.defId = defId;
-      const schema = seen.schema;
-      for (const key in schema) {
-        delete schema[key];
+      const schema2 = seen.schema;
+      for (const key in schema2) {
+        delete schema2[key];
       }
-      schema.$ref = ref;
+      schema2.$ref = ref;
     };
     if (params.cycles === "throw") {
       for (const entry of this.seen.entries()) {
@@ -20729,30 +21079,30 @@ class JSONSchemaGenerator {
         }
       }
     }
-    const flattenRef = (zodSchema, params) => {
+    const flattenRef = (zodSchema, params2) => {
       const seen = this.seen.get(zodSchema);
-      const schema = seen.def ?? seen.schema;
-      const _cached = { ...schema };
+      const schema2 = seen.def ?? seen.schema;
+      const _cached = { ...schema2 };
       if (seen.ref === null) {
         return;
       }
       const ref = seen.ref;
       seen.ref = null;
       if (ref) {
-        flattenRef(ref, params);
+        flattenRef(ref, params2);
         const refSchema = this.seen.get(ref).schema;
-        if (refSchema.$ref && params.target === "draft-7") {
-          schema.allOf = schema.allOf ?? [];
-          schema.allOf.push(refSchema);
+        if (refSchema.$ref && params2.target === "draft-7") {
+          schema2.allOf = schema2.allOf ?? [];
+          schema2.allOf.push(refSchema);
         } else {
-          Object.assign(schema, refSchema);
-          Object.assign(schema, _cached);
+          Object.assign(schema2, refSchema);
+          Object.assign(schema2, _cached);
         }
       }
       if (!seen.isParent)
         this.override({
           zodSchema,
-          jsonSchema: schema,
+          jsonSchema: schema2,
           path: seen.path ?? []
         });
     };
@@ -20799,11 +21149,11 @@ class JSONSchemaGenerator {
 }
 function toJSONSchema(input, _params) {
   if (input instanceof $ZodRegistry) {
-    const gen = new JSONSchemaGenerator(_params);
+    const gen2 = new JSONSchemaGenerator(_params);
     const defs = {};
     for (const entry of input._idmap.entries()) {
       const [_, schema] = entry;
-      gen.process(schema);
+      gen2.process(schema);
     }
     const schemas = {};
     const external = {
@@ -20813,13 +21163,13 @@ function toJSONSchema(input, _params) {
     };
     for (const entry of input._idmap.entries()) {
       const [key, schema] = entry;
-      schemas[key] = gen.emit(schema, {
+      schemas[key] = gen2.emit(schema, {
         ..._params,
         external
       });
     }
     if (Object.keys(defs).length > 0) {
-      const defsSegment = gen.target === "draft-2020-12" ? "$defs" : "definitions";
+      const defsSegment = gen2.target === "draft-2020-12" ? "$defs" : "definitions";
       schemas.__shared = {
         [defsSegment]: defs
       };
@@ -20937,12 +21287,12 @@ var ZodMiniType = /* @__PURE__ */ $constructor("ZodMiniType", (inst, def) => {
   inst.safeParse = (data, params) => safeParse(inst, data, params);
   inst.parseAsync = async (data, params) => parseAsync(inst, data, params, { callee: inst.parseAsync });
   inst.safeParseAsync = async (data, params) => safeParseAsync(inst, data, params);
-  inst.check = (...checks) => {
+  inst.check = (...checks2) => {
     return inst.clone({
       ...def,
       checks: [
         ...def.checks ?? [],
-        ...checks.map((ch) => typeof ch === "function" ? { _zod: { check: ch, def: { check: "custom" }, onattach: [] } } : ch)
+        ...checks2.map((ch) => typeof ch === "function" ? { _zod: { check: ch, def: { check: "custom" }, onattach: [] } } : ch)
       ]
     });
   };
@@ -20956,16 +21306,16 @@ var ZodMiniType = /* @__PURE__ */ $constructor("ZodMiniType", (inst, def) => {
 var ZodMiniObject = /* @__PURE__ */ $constructor("ZodMiniObject", (inst, def) => {
   $ZodObject.init(inst, def);
   ZodMiniType.init(inst, def);
-  defineLazy(inst, "shape", () => def.shape);
+  exports_util.defineLazy(inst, "shape", () => def.shape);
 });
 function object(shape, params) {
   const def = {
     type: "object",
     get shape() {
-      assignProp(this, "shape", { ...shape });
+      exports_util.assignProp(this, "shape", { ...shape });
       return this.shape;
     },
-    ...normalizeParams(params)
+    ...exports_util.normalizeParams(params)
   };
   return new ZodMiniObject(def);
 }
@@ -20988,8 +21338,8 @@ function objectFromShape(shape) {
 }
 function safeParse2(schema, data) {
   if (isZ4Schema(schema)) {
-    const result = safeParse(schema, data);
-    return result;
+    const result2 = safeParse(schema, data);
+    return result2;
   }
   const v3Schema = schema;
   const result = v3Schema.safeParse(data);
@@ -20997,8 +21347,8 @@ function safeParse2(schema, data) {
 }
 async function safeParseAsync2(schema, data) {
   if (isZ4Schema(schema)) {
-    const result = await safeParseAsync(schema, data);
-    return result;
+    const result2 = await safeParseAsync(schema, data);
+    return result2;
   }
   const v3Schema = schema;
   const result = await v3Schema.safeParseAsync(data);
@@ -21067,10 +21417,10 @@ function getDotPath(path) {
     return `${acc}.${seg}`;
   }, "");
 }
-function getParseErrorMessage(error) {
-  if (error && typeof error === "object") {
-    if ("issues" in error && Array.isArray(error.issues) && error.issues.length > 0) {
-      return error.issues.map((i) => {
+function getParseErrorMessage(error2) {
+  if (error2 && typeof error2 === "object") {
+    if ("issues" in error2 && Array.isArray(error2.issues) && error2.issues.length > 0) {
+      return error2.issues.map((i) => {
         if (!i.path?.length) {
           return i.message;
         }
@@ -21078,16 +21428,16 @@ function getParseErrorMessage(error) {
       }).join(`
 `);
     }
-    if ("message" in error && typeof error.message === "string") {
-      return error.message;
+    if ("message" in error2 && typeof error2.message === "string") {
+      return error2.message;
     }
     try {
-      return JSON.stringify(error);
+      return JSON.stringify(error2);
     } catch {
-      return String(error);
+      return String(error2);
     }
   }
-  return String(error);
+  return String(error2);
 }
 function getSchemaDescription(schema) {
   return schema.description;
@@ -21106,12 +21456,12 @@ function isSchemaOptional(schema) {
 function getLiteralValue(schema) {
   if (isZ4Schema(schema)) {
     const v4Schema = schema;
-    const def = v4Schema._zod?.def;
-    if (def) {
-      if (def.value !== undefined)
-        return def.value;
-      if (Array.isArray(def.values) && def.values.length > 0) {
-        return def.values[0];
+    const def2 = v4Schema._zod?.def;
+    if (def2) {
+      if (def2.value !== undefined)
+        return def2.value;
+      if (Array.isArray(def2.values) && def2.values.length > 0) {
+        return def2.values[0];
       }
     }
   }
@@ -21130,6 +21480,17 @@ function getLiteralValue(schema) {
   return;
 }
 // node_modules/zod/v4/classic/iso.js
+var exports_iso2 = {};
+__export(exports_iso2, {
+  time: () => time2,
+  duration: () => duration2,
+  datetime: () => datetime2,
+  date: () => date2,
+  ZodISOTime: () => ZodISOTime,
+  ZodISODuration: () => ZodISODuration,
+  ZodISODateTime: () => ZodISODateTime,
+  ZodISODate: () => ZodISODate
+});
 var ZodISODateTime = /* @__PURE__ */ $constructor("ZodISODateTime", (inst, def) => {
   $ZodISODateTime.init(inst, def);
   ZodStringFormat.init(inst, def);
@@ -21171,10 +21532,10 @@ var initializer2 = (inst, issues) => {
       value: (mapper) => flattenError(inst, mapper)
     },
     addIssue: {
-      value: (issue) => inst.issues.push(issue)
+      value: (issue2) => inst.issues.push(issue2)
     },
     addIssues: {
-      value: (issues) => inst.issues.push(...issues)
+      value: (issues2) => inst.issues.push(...issues2)
     },
     isEmpty: {
       get() {
@@ -21183,7 +21544,7 @@ var initializer2 = (inst, issues) => {
     }
   });
 };
-var ZodError2 = $constructor("ZodError", initializer2);
+var ZodError3 = $constructor("ZodError", initializer2);
 var ZodRealError = $constructor("ZodError", initializer2, {
   Parent: Error
 });
@@ -21199,16 +21560,16 @@ var ZodType2 = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   $ZodType.init(inst, def);
   inst.def = def;
   Object.defineProperty(inst, "_def", { value: def });
-  inst.check = (...checks) => {
+  inst.check = (...checks3) => {
     return inst.clone({
       ...def,
       checks: [
         ...def.checks ?? [],
-        ...checks.map((ch) => typeof ch === "function" ? { _zod: { check: ch, def: { check: "custom" }, onattach: [] } } : ch)
+        ...checks3.map((ch) => typeof ch === "function" ? { _zod: { check: ch, def: { check: "custom" }, onattach: [] } } : ch)
       ]
     });
   };
-  inst.clone = (def, params) => clone(inst, def, params);
+  inst.clone = (def2, params) => clone(inst, def2, params);
   inst.brand = () => inst;
   inst.register = (reg, meta) => {
     reg.add(inst, meta);
@@ -21230,8 +21591,8 @@ var ZodType2 = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   inst.or = (arg) => union([inst, arg]);
   inst.and = (arg) => intersection(inst, arg);
   inst.transform = (tx) => pipe(inst, transform(tx));
-  inst.default = (def) => _default(inst, def);
-  inst.prefault = (def) => prefault(inst, def);
+  inst.default = (def2) => _default(inst, def2);
+  inst.prefault = (def2) => prefault(inst, def2);
   inst.catch = (params) => _catch(inst, params);
   inst.pipe = (target) => pipe(inst, target);
   inst.readonly = () => readonly(inst);
@@ -21473,7 +21834,7 @@ function array(element, params) {
 var ZodObject2 = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
   $ZodObject.init(inst, def);
   ZodType2.init(inst, def);
-  defineLazy(inst, "shape", () => def.shape);
+  exports_util.defineLazy(inst, "shape", () => def.shape);
   inst.keyof = () => _enum(Object.keys(inst._zod.def.shape));
   inst.catchall = (catchall) => inst.clone({ ...inst._zod.def, catchall });
   inst.passthrough = () => inst.clone({ ...inst._zod.def, catchall: unknown() });
@@ -21481,22 +21842,22 @@ var ZodObject2 = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
   inst.strict = () => inst.clone({ ...inst._zod.def, catchall: never() });
   inst.strip = () => inst.clone({ ...inst._zod.def, catchall: undefined });
   inst.extend = (incoming) => {
-    return extend(inst, incoming);
+    return exports_util.extend(inst, incoming);
   };
-  inst.merge = (other) => merge(inst, other);
-  inst.pick = (mask) => pick(inst, mask);
-  inst.omit = (mask) => omit(inst, mask);
-  inst.partial = (...args) => partial(ZodOptional2, inst, args[0]);
-  inst.required = (...args) => required(ZodNonOptional, inst, args[0]);
+  inst.merge = (other) => exports_util.merge(inst, other);
+  inst.pick = (mask) => exports_util.pick(inst, mask);
+  inst.omit = (mask) => exports_util.omit(inst, mask);
+  inst.partial = (...args) => exports_util.partial(ZodOptional2, inst, args[0]);
+  inst.required = (...args) => exports_util.required(ZodNonOptional, inst, args[0]);
 });
 function object2(shape, params) {
   const def = {
     type: "object",
     get shape() {
-      assignProp(this, "shape", { ...shape });
+      exports_util.assignProp(this, "shape", { ...shape });
       return this.shape;
     },
-    ...normalizeParams(params)
+    ...exports_util.normalizeParams(params)
   };
   return new ZodObject2(def);
 }
@@ -21504,11 +21865,11 @@ function looseObject(shape, params) {
   return new ZodObject2({
     type: "object",
     get shape() {
-      assignProp(this, "shape", { ...shape });
+      exports_util.assignProp(this, "shape", { ...shape });
       return this.shape;
     },
     catchall: unknown(),
-    ...normalizeParams(params)
+    ...exports_util.normalizeParams(params)
   });
 }
 var ZodUnion2 = /* @__PURE__ */ $constructor("ZodUnion", (inst, def) => {
@@ -21520,7 +21881,7 @@ function union(options, params) {
   return new ZodUnion2({
     type: "union",
     options,
-    ...normalizeParams(params)
+    ...exports_util.normalizeParams(params)
   });
 }
 var ZodDiscriminatedUnion2 = /* @__PURE__ */ $constructor("ZodDiscriminatedUnion", (inst, def) => {
@@ -21532,7 +21893,7 @@ function discriminatedUnion(discriminator, options, params) {
     type: "union",
     options,
     discriminator,
-    ...normalizeParams(params)
+    ...exports_util.normalizeParams(params)
   });
 }
 var ZodIntersection2 = /* @__PURE__ */ $constructor("ZodIntersection", (inst, def) => {
@@ -21557,7 +21918,7 @@ function record(keyType, valueType, params) {
     type: "record",
     keyType,
     valueType,
-    ...normalizeParams(params)
+    ...exports_util.normalizeParams(params)
   });
 }
 var ZodEnum2 = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
@@ -21577,7 +21938,7 @@ var ZodEnum2 = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
     return new ZodEnum2({
       ...def,
       checks: [],
-      ...normalizeParams(params),
+      ...exports_util.normalizeParams(params),
       entries: newEntries
     });
   };
@@ -21592,7 +21953,7 @@ var ZodEnum2 = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
     return new ZodEnum2({
       ...def,
       checks: [],
-      ...normalizeParams(params),
+      ...exports_util.normalizeParams(params),
       entries: newEntries
     });
   };
@@ -21602,7 +21963,7 @@ function _enum(values, params) {
   return new ZodEnum2({
     type: "enum",
     entries,
-    ...normalizeParams(params)
+    ...exports_util.normalizeParams(params)
   });
 }
 var ZodLiteral2 = /* @__PURE__ */ $constructor("ZodLiteral", (inst, def) => {
@@ -21622,7 +21983,7 @@ function literal(value, params) {
   return new ZodLiteral2({
     type: "literal",
     values: Array.isArray(value) ? value : [value],
-    ...normalizeParams(params)
+    ...exports_util.normalizeParams(params)
   });
 }
 var ZodTransform = /* @__PURE__ */ $constructor("ZodTransform", (inst, def) => {
@@ -21631,7 +21992,7 @@ var ZodTransform = /* @__PURE__ */ $constructor("ZodTransform", (inst, def) => {
   inst._zod.parse = (payload, _ctx) => {
     payload.addIssue = (issue2) => {
       if (typeof issue2 === "string") {
-        payload.issues.push(issue(issue2, payload.value, def));
+        payload.issues.push(exports_util.issue(issue2, payload.value, def));
       } else {
         const _issue = issue2;
         if (_issue.fatal)
@@ -21640,13 +22001,13 @@ var ZodTransform = /* @__PURE__ */ $constructor("ZodTransform", (inst, def) => {
         _issue.input ?? (_issue.input = payload.value);
         _issue.inst ?? (_issue.inst = inst);
         _issue.continue ?? (_issue.continue = true);
-        payload.issues.push(issue(_issue));
+        payload.issues.push(exports_util.issue(_issue));
       }
     };
     const output = def.transform(payload.value, payload);
     if (output instanceof Promise) {
-      return output.then((output) => {
-        payload.value = output;
+      return output.then((output2) => {
+        payload.value = output2;
         return payload;
       });
     }
@@ -21720,7 +22081,7 @@ function nonoptional(innerType, params) {
   return new ZodNonOptional({
     type: "nonoptional",
     innerType,
-    ...normalizeParams(params)
+    ...exports_util.normalizeParams(params)
   });
 }
 var ZodCatch2 = /* @__PURE__ */ $constructor("ZodCatch", (inst, def) => {
@@ -21770,7 +22131,7 @@ function check(fn) {
   ch._zod.check = fn;
   return ch;
 }
-function custom(fn, _params) {
+function custom2(fn, _params) {
   return _custom(ZodCustom, fn ?? (() => true), _params);
 }
 function refine(fn, _params = {}) {
@@ -21780,7 +22141,7 @@ function superRefine(fn) {
   const ch = check((payload) => {
     payload.addIssue = (issue2) => {
       if (typeof issue2 === "string") {
-        payload.issues.push(issue(issue2, payload.value, ch._zod.def));
+        payload.issues.push(exports_util.issue(issue2, payload.value, ch._zod.def));
       } else {
         const _issue = issue2;
         if (_issue.fatal)
@@ -21789,7 +22150,7 @@ function superRefine(fn) {
         _issue.input ?? (_issue.input = payload.value);
         _issue.inst ?? (_issue.inst = ch);
         _issue.continue ?? (_issue.continue = !ch._zod.def.abort);
-        payload.issues.push(issue(_issue));
+        payload.issues.push(exports_util.issue(_issue));
       }
     };
     return fn(payload.value, payload);
@@ -21807,7 +22168,7 @@ var LATEST_PROTOCOL_VERSION = "2025-11-25";
 var SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
 var RELATED_TASK_META_KEY = "io.modelcontextprotocol/related-task";
 var JSONRPC_VERSION = "2.0";
-var AssertObjectSchema = custom((v) => v !== null && (typeof v === "object" || typeof v === "function"));
+var AssertObjectSchema = custom2((v) => v !== null && (typeof v === "object" || typeof v === "function"));
 var ProgressTokenSchema = union([string2(), number2().int()]);
 var CursorSchema = string2();
 var TaskCreationParamsSchema = looseObject({
@@ -21864,15 +22225,15 @@ var JSONRPCResultResponseSchema = object2({
 }).strict();
 var isJSONRPCResultResponse = (value) => JSONRPCResultResponseSchema.safeParse(value).success;
 var ErrorCode;
-(function(ErrorCode) {
-  ErrorCode[ErrorCode["ConnectionClosed"] = -32000] = "ConnectionClosed";
-  ErrorCode[ErrorCode["RequestTimeout"] = -32001] = "RequestTimeout";
-  ErrorCode[ErrorCode["ParseError"] = -32700] = "ParseError";
-  ErrorCode[ErrorCode["InvalidRequest"] = -32600] = "InvalidRequest";
-  ErrorCode[ErrorCode["MethodNotFound"] = -32601] = "MethodNotFound";
-  ErrorCode[ErrorCode["InvalidParams"] = -32602] = "InvalidParams";
-  ErrorCode[ErrorCode["InternalError"] = -32603] = "InternalError";
-  ErrorCode[ErrorCode["UrlElicitationRequired"] = -32042] = "UrlElicitationRequired";
+(function(ErrorCode2) {
+  ErrorCode2[ErrorCode2["ConnectionClosed"] = -32000] = "ConnectionClosed";
+  ErrorCode2[ErrorCode2["RequestTimeout"] = -32001] = "RequestTimeout";
+  ErrorCode2[ErrorCode2["ParseError"] = -32700] = "ParseError";
+  ErrorCode2[ErrorCode2["InvalidRequest"] = -32600] = "InvalidRequest";
+  ErrorCode2[ErrorCode2["MethodNotFound"] = -32601] = "MethodNotFound";
+  ErrorCode2[ErrorCode2["InvalidParams"] = -32602] = "InvalidParams";
+  ErrorCode2[ErrorCode2["InternalError"] = -32603] = "InternalError";
+  ErrorCode2[ErrorCode2["UrlElicitationRequired"] = -32042] = "UrlElicitationRequired";
 })(ErrorCode || (ErrorCode = {}));
 var JSONRPCErrorResponseSchema = object2({
   jsonrpc: literal(JSONRPC_VERSION),
@@ -22099,7 +22460,7 @@ var RoleSchema = _enum(["user", "assistant"]);
 var AnnotationsSchema = object2({
   audience: array(RoleSchema).optional(),
   priority: number2().min(0).max(1).optional(),
-  lastModified: datetime2({ offset: true }).optional()
+  lastModified: exports_iso2.datetime({ offset: true }).optional()
 });
 var ResourceSchema = object2({
   ...BaseMetadataSchema.shape,
@@ -22776,38 +23137,38 @@ function parseBigintDef(def, refs) {
   };
   if (!def.checks)
     return res;
-  for (const check of def.checks) {
-    switch (check.kind) {
+  for (const check2 of def.checks) {
+    switch (check2.kind) {
       case "min":
         if (refs.target === "jsonSchema7") {
-          if (check.inclusive) {
-            setResponseValueAndErrors(res, "minimum", check.value, check.message, refs);
+          if (check2.inclusive) {
+            setResponseValueAndErrors(res, "minimum", check2.value, check2.message, refs);
           } else {
-            setResponseValueAndErrors(res, "exclusiveMinimum", check.value, check.message, refs);
+            setResponseValueAndErrors(res, "exclusiveMinimum", check2.value, check2.message, refs);
           }
         } else {
-          if (!check.inclusive) {
+          if (!check2.inclusive) {
             res.exclusiveMinimum = true;
           }
-          setResponseValueAndErrors(res, "minimum", check.value, check.message, refs);
+          setResponseValueAndErrors(res, "minimum", check2.value, check2.message, refs);
         }
         break;
       case "max":
         if (refs.target === "jsonSchema7") {
-          if (check.inclusive) {
-            setResponseValueAndErrors(res, "maximum", check.value, check.message, refs);
+          if (check2.inclusive) {
+            setResponseValueAndErrors(res, "maximum", check2.value, check2.message, refs);
           } else {
-            setResponseValueAndErrors(res, "exclusiveMaximum", check.value, check.message, refs);
+            setResponseValueAndErrors(res, "exclusiveMaximum", check2.value, check2.message, refs);
           }
         } else {
-          if (!check.inclusive) {
+          if (!check2.inclusive) {
             res.exclusiveMaximum = true;
           }
-          setResponseValueAndErrors(res, "maximum", check.value, check.message, refs);
+          setResponseValueAndErrors(res, "maximum", check2.value, check2.message, refs);
         }
         break;
       case "multipleOf":
-        setResponseValueAndErrors(res, "multipleOf", check.value, check.message, refs);
+        setResponseValueAndErrors(res, "multipleOf", check2.value, check2.message, refs);
         break;
     }
   }
@@ -22863,13 +23224,13 @@ var integerDateParser = (def, refs) => {
   if (refs.target === "openApi3") {
     return res;
   }
-  for (const check of def.checks) {
-    switch (check.kind) {
+  for (const check2 of def.checks) {
+    switch (check2.kind) {
       case "min":
-        setResponseValueAndErrors(res, "minimum", check.value, check.message, refs);
+        setResponseValueAndErrors(res, "minimum", check2.value, check2.message, refs);
         break;
       case "max":
-        setResponseValueAndErrors(res, "maximum", check.value, check.message, refs);
+        setResponseValueAndErrors(res, "maximum", check2.value, check2.message, refs);
         break;
     }
   }
@@ -22941,20 +23302,20 @@ function parseIntersectionDef(def, refs) {
 
 // node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
 function parseLiteralDef(def, refs) {
-  const parsedType = typeof def.value;
-  if (parsedType !== "bigint" && parsedType !== "number" && parsedType !== "boolean" && parsedType !== "string") {
+  const parsedType2 = typeof def.value;
+  if (parsedType2 !== "bigint" && parsedType2 !== "number" && parsedType2 !== "boolean" && parsedType2 !== "string") {
     return {
       type: Array.isArray(def.value) ? "array" : "object"
     };
   }
   if (refs.target === "openApi3") {
     return {
-      type: parsedType === "bigint" ? "integer" : parsedType,
+      type: parsedType2 === "bigint" ? "integer" : parsedType2,
       enum: [def.value]
     };
   }
   return {
-    type: parsedType === "bigint" ? "integer" : parsedType,
+    type: parsedType2 === "bigint" ? "integer" : parsedType2,
     const: def.value
   };
 }
@@ -22987,132 +23348,132 @@ function parseStringDef(def, refs) {
     type: "string"
   };
   if (def.checks) {
-    for (const check of def.checks) {
-      switch (check.kind) {
+    for (const check2 of def.checks) {
+      switch (check2.kind) {
         case "min":
-          setResponseValueAndErrors(res, "minLength", typeof res.minLength === "number" ? Math.max(res.minLength, check.value) : check.value, check.message, refs);
+          setResponseValueAndErrors(res, "minLength", typeof res.minLength === "number" ? Math.max(res.minLength, check2.value) : check2.value, check2.message, refs);
           break;
         case "max":
-          setResponseValueAndErrors(res, "maxLength", typeof res.maxLength === "number" ? Math.min(res.maxLength, check.value) : check.value, check.message, refs);
+          setResponseValueAndErrors(res, "maxLength", typeof res.maxLength === "number" ? Math.min(res.maxLength, check2.value) : check2.value, check2.message, refs);
           break;
         case "email":
           switch (refs.emailStrategy) {
             case "format:email":
-              addFormat(res, "email", check.message, refs);
+              addFormat(res, "email", check2.message, refs);
               break;
             case "format:idn-email":
-              addFormat(res, "idn-email", check.message, refs);
+              addFormat(res, "idn-email", check2.message, refs);
               break;
             case "pattern:zod":
-              addPattern(res, zodPatterns.email, check.message, refs);
+              addPattern(res, zodPatterns.email, check2.message, refs);
               break;
           }
           break;
         case "url":
-          addFormat(res, "uri", check.message, refs);
+          addFormat(res, "uri", check2.message, refs);
           break;
         case "uuid":
-          addFormat(res, "uuid", check.message, refs);
+          addFormat(res, "uuid", check2.message, refs);
           break;
         case "regex":
-          addPattern(res, check.regex, check.message, refs);
+          addPattern(res, check2.regex, check2.message, refs);
           break;
         case "cuid":
-          addPattern(res, zodPatterns.cuid, check.message, refs);
+          addPattern(res, zodPatterns.cuid, check2.message, refs);
           break;
         case "cuid2":
-          addPattern(res, zodPatterns.cuid2, check.message, refs);
+          addPattern(res, zodPatterns.cuid2, check2.message, refs);
           break;
         case "startsWith":
-          addPattern(res, RegExp(`^${escapeLiteralCheckValue(check.value, refs)}`), check.message, refs);
+          addPattern(res, RegExp(`^${escapeLiteralCheckValue(check2.value, refs)}`), check2.message, refs);
           break;
         case "endsWith":
-          addPattern(res, RegExp(`${escapeLiteralCheckValue(check.value, refs)}$`), check.message, refs);
+          addPattern(res, RegExp(`${escapeLiteralCheckValue(check2.value, refs)}$`), check2.message, refs);
           break;
         case "datetime":
-          addFormat(res, "date-time", check.message, refs);
+          addFormat(res, "date-time", check2.message, refs);
           break;
         case "date":
-          addFormat(res, "date", check.message, refs);
+          addFormat(res, "date", check2.message, refs);
           break;
         case "time":
-          addFormat(res, "time", check.message, refs);
+          addFormat(res, "time", check2.message, refs);
           break;
         case "duration":
-          addFormat(res, "duration", check.message, refs);
+          addFormat(res, "duration", check2.message, refs);
           break;
         case "length":
-          setResponseValueAndErrors(res, "minLength", typeof res.minLength === "number" ? Math.max(res.minLength, check.value) : check.value, check.message, refs);
-          setResponseValueAndErrors(res, "maxLength", typeof res.maxLength === "number" ? Math.min(res.maxLength, check.value) : check.value, check.message, refs);
+          setResponseValueAndErrors(res, "minLength", typeof res.minLength === "number" ? Math.max(res.minLength, check2.value) : check2.value, check2.message, refs);
+          setResponseValueAndErrors(res, "maxLength", typeof res.maxLength === "number" ? Math.min(res.maxLength, check2.value) : check2.value, check2.message, refs);
           break;
         case "includes": {
-          addPattern(res, RegExp(escapeLiteralCheckValue(check.value, refs)), check.message, refs);
+          addPattern(res, RegExp(escapeLiteralCheckValue(check2.value, refs)), check2.message, refs);
           break;
         }
         case "ip": {
-          if (check.version !== "v6") {
-            addFormat(res, "ipv4", check.message, refs);
+          if (check2.version !== "v6") {
+            addFormat(res, "ipv4", check2.message, refs);
           }
-          if (check.version !== "v4") {
-            addFormat(res, "ipv6", check.message, refs);
+          if (check2.version !== "v4") {
+            addFormat(res, "ipv6", check2.message, refs);
           }
           break;
         }
         case "base64url":
-          addPattern(res, zodPatterns.base64url, check.message, refs);
+          addPattern(res, zodPatterns.base64url, check2.message, refs);
           break;
         case "jwt":
-          addPattern(res, zodPatterns.jwt, check.message, refs);
+          addPattern(res, zodPatterns.jwt, check2.message, refs);
           break;
         case "cidr": {
-          if (check.version !== "v6") {
-            addPattern(res, zodPatterns.ipv4Cidr, check.message, refs);
+          if (check2.version !== "v6") {
+            addPattern(res, zodPatterns.ipv4Cidr, check2.message, refs);
           }
-          if (check.version !== "v4") {
-            addPattern(res, zodPatterns.ipv6Cidr, check.message, refs);
+          if (check2.version !== "v4") {
+            addPattern(res, zodPatterns.ipv6Cidr, check2.message, refs);
           }
           break;
         }
         case "emoji":
-          addPattern(res, zodPatterns.emoji(), check.message, refs);
+          addPattern(res, zodPatterns.emoji(), check2.message, refs);
           break;
         case "ulid": {
-          addPattern(res, zodPatterns.ulid, check.message, refs);
+          addPattern(res, zodPatterns.ulid, check2.message, refs);
           break;
         }
         case "base64": {
           switch (refs.base64Strategy) {
             case "format:binary": {
-              addFormat(res, "binary", check.message, refs);
+              addFormat(res, "binary", check2.message, refs);
               break;
             }
             case "contentEncoding:base64": {
-              setResponseValueAndErrors(res, "contentEncoding", "base64", check.message, refs);
+              setResponseValueAndErrors(res, "contentEncoding", "base64", check2.message, refs);
               break;
             }
             case "pattern:zod": {
-              addPattern(res, zodPatterns.base64, check.message, refs);
+              addPattern(res, zodPatterns.base64, check2.message, refs);
               break;
             }
           }
           break;
         }
         case "nanoid": {
-          addPattern(res, zodPatterns.nanoid, check.message, refs);
+          addPattern(res, zodPatterns.nanoid, check2.message, refs);
         }
         case "toLowerCase":
         case "toUpperCase":
         case "trim":
           break;
         default:
-          ((_) => {})(check);
+          ((_) => {})(check2);
       }
     }
   }
   return res;
 }
-function escapeLiteralCheckValue(literal, refs) {
-  return refs.patternStrategy === "escape" ? escapeNonAlphaNumeric(literal) : literal;
+function escapeLiteralCheckValue(literal2, refs) {
+  return refs.patternStrategy === "escape" ? escapeNonAlphaNumeric(literal2) : literal2;
 }
 var ALPHA_NUMERIC = new Set("ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvxyz0123456789");
 function escapeNonAlphaNumeric(source) {
@@ -23335,11 +23696,11 @@ function parseMapDef(def, refs) {
 
 // node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
 function parseNativeEnumDef(def) {
-  const object = def.values;
+  const object3 = def.values;
   const actualKeys = Object.keys(def.values).filter((key) => {
-    return typeof object[object[key]] !== "number";
+    return typeof object3[object3[key]] !== "number";
   });
-  const actualValues = actualKeys.map((key) => object[key]);
+  const actualValues = actualKeys.map((key) => object3[key]);
   const parsedTypes = Array.from(new Set(actualValues.map((values) => typeof values)));
   return {
     type: parsedTypes.length === 1 ? parsedTypes[0] === "string" ? "string" : "number" : ["string", "number"],
@@ -23380,15 +23741,15 @@ function parseUnionDef(def, refs) {
     return asAnyOf(def, refs);
   const options = def.options instanceof Map ? Array.from(def.options.values()) : def.options;
   if (options.every((x) => (x._def.typeName in primitiveMappings) && (!x._def.checks || !x._def.checks.length))) {
-    const types = options.reduce((types, x) => {
+    const types2 = options.reduce((types3, x) => {
       const type = primitiveMappings[x._def.typeName];
-      return type && !types.includes(type) ? [...types, type] : types;
+      return type && !types3.includes(type) ? [...types3, type] : types3;
     }, []);
     return {
-      type: types.length > 1 ? types : types[0]
+      type: types2.length > 1 ? types2 : types2[0]
     };
   } else if (options.every((x) => x._def.typeName === "ZodLiteral" && !x.description)) {
-    const types = options.reduce((acc, x) => {
+    const types2 = options.reduce((acc, x) => {
       const type = typeof x._def.value;
       switch (type) {
         case "string":
@@ -23407,8 +23768,8 @@ function parseUnionDef(def, refs) {
           return acc;
       }
     }, []);
-    if (types.length === options.length) {
-      const uniqueTypes = types.filter((x, i, a) => a.indexOf(x) === i);
+    if (types2.length === options.length) {
+      const uniqueTypes = types2.filter((x, i, a) => a.indexOf(x) === i);
       return {
         type: uniqueTypes.length > 1 ? uniqueTypes : uniqueTypes[0],
         enum: options.reduce((acc, x) => {
@@ -23421,7 +23782,7 @@ function parseUnionDef(def, refs) {
       type: "string",
       enum: options.reduce((acc, x) => [
         ...acc,
-        ...x._def.values.filter((x) => !acc.includes(x))
+        ...x._def.values.filter((x2) => !acc.includes(x2))
       ], [])
     };
   }
@@ -23452,13 +23813,13 @@ function parseNullableDef(def, refs) {
     };
   }
   if (refs.target === "openApi3") {
-    const base = parseDef(def.innerType._def, {
+    const base2 = parseDef(def.innerType._def, {
       ...refs,
       currentPath: [...refs.currentPath]
     });
-    if (base && "$ref" in base)
-      return { allOf: [base], nullable: true };
-    return base && { ...base, nullable: true };
+    if (base2 && "$ref" in base2)
+      return { allOf: [base2], nullable: true };
+    return base2 && { ...base2, nullable: true };
   }
   const base = parseDef(def.innerType._def, {
     ...refs,
@@ -23474,42 +23835,42 @@ function parseNumberDef(def, refs) {
   };
   if (!def.checks)
     return res;
-  for (const check of def.checks) {
-    switch (check.kind) {
+  for (const check2 of def.checks) {
+    switch (check2.kind) {
       case "int":
         res.type = "integer";
-        addErrorMessage(res, "type", check.message, refs);
+        addErrorMessage(res, "type", check2.message, refs);
         break;
       case "min":
         if (refs.target === "jsonSchema7") {
-          if (check.inclusive) {
-            setResponseValueAndErrors(res, "minimum", check.value, check.message, refs);
+          if (check2.inclusive) {
+            setResponseValueAndErrors(res, "minimum", check2.value, check2.message, refs);
           } else {
-            setResponseValueAndErrors(res, "exclusiveMinimum", check.value, check.message, refs);
+            setResponseValueAndErrors(res, "exclusiveMinimum", check2.value, check2.message, refs);
           }
         } else {
-          if (!check.inclusive) {
+          if (!check2.inclusive) {
             res.exclusiveMinimum = true;
           }
-          setResponseValueAndErrors(res, "minimum", check.value, check.message, refs);
+          setResponseValueAndErrors(res, "minimum", check2.value, check2.message, refs);
         }
         break;
       case "max":
         if (refs.target === "jsonSchema7") {
-          if (check.inclusive) {
-            setResponseValueAndErrors(res, "maximum", check.value, check.message, refs);
+          if (check2.inclusive) {
+            setResponseValueAndErrors(res, "maximum", check2.value, check2.message, refs);
           } else {
-            setResponseValueAndErrors(res, "exclusiveMaximum", check.value, check.message, refs);
+            setResponseValueAndErrors(res, "exclusiveMaximum", check2.value, check2.message, refs);
           }
         } else {
-          if (!check.inclusive) {
+          if (!check2.inclusive) {
             res.exclusiveMaximum = true;
           }
-          setResponseValueAndErrors(res, "maximum", check.value, check.message, refs);
+          setResponseValueAndErrors(res, "maximum", check2.value, check2.message, refs);
         }
         break;
       case "multipleOf":
-        setResponseValueAndErrors(res, "multipleOf", check.value, check.message, refs);
+        setResponseValueAndErrors(res, "multipleOf", check2.value, check2.message, refs);
         break;
     }
   }
@@ -23523,7 +23884,7 @@ function parseObjectDef(def, refs) {
     type: "object",
     properties: {}
   };
-  const required = [];
+  const required2 = [];
   const shape = def.shape();
   for (const propName in shape) {
     let propDef = shape[propName];
@@ -23550,11 +23911,11 @@ function parseObjectDef(def, refs) {
     }
     result.properties[propName] = parsedDef;
     if (!propOptional) {
-      required.push(propName);
+      required2.push(propName);
     }
   }
-  if (required.length) {
-    result.required = required;
+  if (required2.length) {
+    result.required = required2;
   }
   const additionalProperties = decideAdditionalProperties(def, refs);
   if (additionalProperties !== undefined) {
@@ -23831,11 +24192,11 @@ var addMeta = (def, refs, jsonSchema) => {
 // node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
 var zodToJsonSchema = (schema, options) => {
   const refs = getRefs(options);
-  let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name, schema]) => ({
+  let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema2]) => ({
     ...acc,
-    [name]: parseDef(schema._def, {
+    [name2]: parseDef(schema2._def, {
       ...refs,
-      currentPath: [...refs.basePath, refs.definitionPath, name]
+      currentPath: [...refs.basePath, refs.definitionPath, name2]
     }, true) ?? parseAnyDef(refs)
   }), {}) : undefined;
   const name = typeof options === "string" ? options : options?.nameStrategy === "title" ? undefined : options?.name;
@@ -23981,8 +24342,8 @@ class Protocol {
                     resolver(message);
                   } else {
                     const errorMessage = message;
-                    const error = new McpError(errorMessage.error.code, errorMessage.error.message, errorMessage.error.data);
-                    resolver(error);
+                    const error2 = new McpError(errorMessage.error.code, errorMessage.error.message, errorMessage.error.data);
+                    resolver(error2);
                   }
                 } else {
                   const messageType = queuedMessage.type === "response" ? "Response" : "Error";
@@ -24026,8 +24387,8 @@ class Protocol {
             nextCursor,
             _meta: {}
           };
-        } catch (error) {
-          throw new McpError(ErrorCode.InvalidParams, `Failed to list tasks: ${error instanceof Error ? error.message : String(error)}`);
+        } catch (error2) {
+          throw new McpError(ErrorCode.InvalidParams, `Failed to list tasks: ${error2 instanceof Error ? error2.message : String(error2)}`);
         }
       });
       this.setRequestHandler(CancelTaskRequestSchema, async (request, extra) => {
@@ -24049,11 +24410,11 @@ class Protocol {
             _meta: {},
             ...cancelledTask
           };
-        } catch (error) {
-          if (error instanceof McpError) {
-            throw error;
+        } catch (error2) {
+          if (error2 instanceof McpError) {
+            throw error2;
           }
-          throw new McpError(ErrorCode.InvalidRequest, `Failed to cancel task: ${error instanceof Error ? error.message : String(error)}`);
+          throw new McpError(ErrorCode.InvalidRequest, `Failed to cancel task: ${error2 instanceof Error ? error2.message : String(error2)}`);
         }
       });
     }
@@ -24109,9 +24470,9 @@ class Protocol {
       this._onclose();
     };
     const _onerror = this.transport?.onerror;
-    this._transport.onerror = (error) => {
-      _onerror?.(error);
-      this._onerror(error);
+    this._transport.onerror = (error2) => {
+      _onerror?.(error2);
+      this._onerror(error2);
     };
     const _onmessage = this._transport?.onmessage;
     this._transport.onmessage = (message, extra) => {
@@ -24142,22 +24503,22 @@ class Protocol {
       controller.abort();
     }
     this._requestHandlerAbortControllers.clear();
-    const error = McpError.fromError(ErrorCode.ConnectionClosed, "Connection closed");
+    const error2 = McpError.fromError(ErrorCode.ConnectionClosed, "Connection closed");
     this._transport = undefined;
     this.onclose?.();
     for (const handler of responseHandlers.values()) {
-      handler(error);
+      handler(error2);
     }
   }
-  _onerror(error) {
-    this.onerror?.(error);
+  _onerror(error2) {
+    this.onerror?.(error2);
   }
   _onnotification(notification) {
     const handler = this._notificationHandlers.get(notification.method) ?? this.fallbackNotificationHandler;
     if (handler === undefined) {
       return;
     }
-    Promise.resolve().then(() => handler(notification)).catch((error) => this._onerror(new Error(`Uncaught error in notification handler: ${error}`)));
+    Promise.resolve().then(() => handler(notification)).catch((error2) => this._onerror(new Error(`Uncaught error in notification handler: ${error2}`)));
   }
   _onrequest(request, extra) {
     const handler = this._requestHandlers.get(request.method) ?? this.fallbackRequestHandler;
@@ -24177,9 +24538,9 @@ class Protocol {
           type: "error",
           message: errorResponse,
           timestamp: Date.now()
-        }, capturedTransport?.sessionId).catch((error) => this._onerror(new Error(`Failed to enqueue error response: ${error}`)));
+        }, capturedTransport?.sessionId).catch((error2) => this._onerror(new Error(`Failed to enqueue error response: ${error2}`)));
       } else {
-        capturedTransport?.send(errorResponse).catch((error) => this._onerror(new Error(`Failed to send an error response: ${error}`)));
+        capturedTransport?.send(errorResponse).catch((error2) => this._onerror(new Error(`Failed to send an error response: ${error2}`)));
       }
       return;
     }
@@ -24245,7 +24606,7 @@ class Protocol {
       } else {
         await capturedTransport?.send(response);
       }
-    }, async (error) => {
+    }, async (error2) => {
       if (abortController.signal.aborted) {
         return;
       }
@@ -24253,9 +24614,9 @@ class Protocol {
         jsonrpc: "2.0",
         id: request.id,
         error: {
-          code: Number.isSafeInteger(error["code"]) ? error["code"] : ErrorCode.InternalError,
-          message: error.message ?? "Internal error",
-          ...error["data"] !== undefined && { data: error["data"] }
+          code: Number.isSafeInteger(error2["code"]) ? error2["code"] : ErrorCode.InternalError,
+          message: error2.message ?? "Internal error",
+          ...error2["data"] !== undefined && { data: error2["data"] }
         }
       };
       if (relatedTaskId && this._taskMessageQueue) {
@@ -24267,7 +24628,7 @@ class Protocol {
       } else {
         await capturedTransport?.send(errorResponse);
       }
-    }).catch((error) => this._onerror(new Error(`Failed to send response: ${error}`))).finally(() => {
+    }).catch((error2) => this._onerror(new Error(`Failed to send response: ${error2}`))).finally(() => {
       if (this._requestHandlerAbortControllers.get(request.id) === abortController) {
         this._requestHandlerAbortControllers.delete(request.id);
       }
@@ -24286,11 +24647,11 @@ class Protocol {
     if (timeoutInfo && responseHandler && timeoutInfo.resetTimeoutOnProgress) {
       try {
         this._resetTimeout(messageId);
-      } catch (error) {
+      } catch (error2) {
         this._responseHandlers.delete(messageId);
         this._progressHandlers.delete(messageId);
         this._cleanupTimeout(messageId);
-        responseHandler(error);
+        responseHandler(error2);
         return;
       }
     }
@@ -24304,8 +24665,8 @@ class Protocol {
       if (isJSONRPCResultResponse(response)) {
         resolver(response);
       } else {
-        const error = new McpError(response.error.code, response.error.message, response.error.data);
-        resolver(error);
+        const error2 = new McpError(response.error.code, response.error.message, response.error.data);
+        resolver(error2);
       }
       return;
     }
@@ -24333,8 +24694,8 @@ class Protocol {
     if (isJSONRPCResultResponse(response)) {
       handler(response);
     } else {
-      const error = McpError.fromError(response.error.code, response.error.message, response.error.data);
-      handler(error);
+      const error2 = McpError.fromError(response.error.code, response.error.message, response.error.data);
+      handler(error2);
     }
   }
   get transport() {
@@ -24349,10 +24710,10 @@ class Protocol {
       try {
         const result = await this.request(request, resultSchema, options);
         yield { type: "result", result };
-      } catch (error) {
+      } catch (error2) {
         yield {
           type: "error",
-          error: error instanceof McpError ? error : new McpError(ErrorCode.InternalError, String(error))
+          error: error2 instanceof McpError ? error2 : new McpError(ErrorCode.InternalError, String(error2))
         };
       }
       return;
@@ -24367,18 +24728,18 @@ class Protocol {
         throw new McpError(ErrorCode.InternalError, "Task creation did not return a task");
       }
       while (true) {
-        const task = await this.getTask({ taskId }, options);
-        yield { type: "taskStatus", task };
-        if (isTerminal(task.status)) {
-          if (task.status === "completed") {
+        const task2 = await this.getTask({ taskId }, options);
+        yield { type: "taskStatus", task: task2 };
+        if (isTerminal(task2.status)) {
+          if (task2.status === "completed") {
             const result = await this.getTaskResult({ taskId }, resultSchema, options);
             yield { type: "result", result };
-          } else if (task.status === "failed") {
+          } else if (task2.status === "failed") {
             yield {
               type: "error",
               error: new McpError(ErrorCode.InternalError, `Task ${taskId} failed`)
             };
-          } else if (task.status === "cancelled") {
+          } else if (task2.status === "cancelled") {
             yield {
               type: "error",
               error: new McpError(ErrorCode.InternalError, `Task ${taskId} was cancelled`)
@@ -24386,27 +24747,27 @@ class Protocol {
           }
           return;
         }
-        if (task.status === "input_required") {
+        if (task2.status === "input_required") {
           const result = await this.getTaskResult({ taskId }, resultSchema, options);
           yield { type: "result", result };
           return;
         }
-        const pollInterval = task.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1000;
+        const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1000;
         await new Promise((resolve) => setTimeout(resolve, pollInterval));
         options?.signal?.throwIfAborted();
       }
-    } catch (error) {
+    } catch (error2) {
       yield {
         type: "error",
-        error: error instanceof McpError ? error : new McpError(ErrorCode.InternalError, String(error))
+        error: error2 instanceof McpError ? error2 : new McpError(ErrorCode.InternalError, String(error2))
       };
     }
   }
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
     return new Promise((resolve, reject) => {
-      const earlyReject = (error) => {
-        reject(error);
+      const earlyReject = (error2) => {
+        reject(error2);
       };
       if (!this._transport) {
         earlyReject(new Error("Not connected"));
@@ -24466,9 +24827,9 @@ class Protocol {
             requestId: messageId,
             reason: String(reason)
           }
-        }, { relatedRequestId, resumptionToken, onresumptiontoken }).catch((error) => this._onerror(new Error(`Failed to send cancellation: ${error}`)));
-        const error = reason instanceof McpError ? reason : new McpError(ErrorCode.RequestTimeout, String(reason));
-        reject(error);
+        }, { relatedRequestId, resumptionToken, onresumptiontoken }).catch((error3) => this._onerror(new Error(`Failed to send cancellation: ${error3}`)));
+        const error2 = reason instanceof McpError ? reason : new McpError(ErrorCode.RequestTimeout, String(reason));
+        reject(error2);
       };
       this._responseHandlers.set(messageId, (response) => {
         if (options?.signal?.aborted) {
@@ -24484,8 +24845,8 @@ class Protocol {
           } else {
             resolve(parseResult.data);
           }
-        } catch (error) {
-          reject(error);
+        } catch (error2) {
+          reject(error2);
         }
       });
       options?.signal?.addEventListener("abort", () => {
@@ -24509,14 +24870,14 @@ class Protocol {
           type: "request",
           message: jsonrpcRequest,
           timestamp: Date.now()
-        }).catch((error) => {
+        }).catch((error2) => {
           this._cleanupTimeout(messageId);
-          reject(error);
+          reject(error2);
         });
       } else {
-        this._transport.send(jsonrpcRequest, { relatedRequestId, resumptionToken, onresumptiontoken }).catch((error) => {
+        this._transport.send(jsonrpcRequest, { relatedRequestId, resumptionToken, onresumptiontoken }).catch((error2) => {
           this._cleanupTimeout(messageId);
-          reject(error);
+          reject(error2);
         });
       }
     });
@@ -24540,7 +24901,7 @@ class Protocol {
     this.assertNotificationCapability(notification.method);
     const relatedTaskId = options?.relatedTask?.taskId;
     if (relatedTaskId) {
-      const jsonrpcNotification = {
+      const jsonrpcNotification2 = {
         ...notification,
         jsonrpc: "2.0",
         params: {
@@ -24553,7 +24914,7 @@ class Protocol {
       };
       await this._enqueueTaskMessage(relatedTaskId, {
         type: "notification",
-        message: jsonrpcNotification,
+        message: jsonrpcNotification2,
         timestamp: Date.now()
       });
       return;
@@ -24570,23 +24931,23 @@ class Protocol {
         if (!this._transport) {
           return;
         }
-        let jsonrpcNotification = {
+        let jsonrpcNotification2 = {
           ...notification,
           jsonrpc: "2.0"
         };
         if (options?.relatedTask) {
-          jsonrpcNotification = {
-            ...jsonrpcNotification,
+          jsonrpcNotification2 = {
+            ...jsonrpcNotification2,
             params: {
-              ...jsonrpcNotification.params,
+              ...jsonrpcNotification2.params,
               _meta: {
-                ...jsonrpcNotification.params?._meta || {},
+                ...jsonrpcNotification2.params?._meta || {},
                 [RELATED_TASK_META_KEY]: options.relatedTask
               }
             }
           };
         }
-        this._transport?.send(jsonrpcNotification, options).catch((error) => this._onerror(error));
+        this._transport?.send(jsonrpcNotification2, options).catch((error2) => this._onerror(error2));
       });
       return;
     }
@@ -25197,11 +25558,11 @@ class Server extends Protocol {
             if (!validationResult.valid) {
               throw new McpError(ErrorCode.InvalidParams, `Elicitation response content does not match requested schema: ${validationResult.errorMessage}`);
             }
-          } catch (error) {
-            if (error instanceof McpError) {
-              throw error;
+          } catch (error2) {
+            if (error2 instanceof McpError) {
+              throw error2;
             }
-            throw new McpError(ErrorCode.InternalError, `Error validating elicitation response: ${error instanceof Error ? error.message : String(error)}`);
+            throw new McpError(ErrorCode.InternalError, `Error validating elicitation response: ${error2 instanceof Error ? error2.message : String(error2)}`);
           }
         }
         return result;
@@ -25258,8 +25619,8 @@ function getCompleter(schema) {
   return meta?.complete;
 }
 var McpZodTypeKind;
-(function(McpZodTypeKind) {
-  McpZodTypeKind["Completable"] = "McpCompletable";
+(function(McpZodTypeKind2) {
+  McpZodTypeKind2["Completable"] = "McpCompletable";
 })(McpZodTypeKind || (McpZodTypeKind = {}));
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
@@ -25325,13 +25686,13 @@ class ExperimentalMcpServerTasks {
   constructor(_mcpServer) {
     this._mcpServer = _mcpServer;
   }
-  registerToolTask(name, config, handler) {
-    const execution = { taskSupport: "required", ...config.execution };
+  registerToolTask(name, config2, handler) {
+    const execution = { taskSupport: "required", ...config2.execution };
     if (execution.taskSupport === "forbidden") {
       throw new Error(`Cannot register task-based tool '${name}' with taskSupport 'forbidden'. Use registerTool() instead.`);
     }
     const mcpServerInternal = this._mcpServer;
-    return mcpServerInternal._createRegisteredTool(name, config.title, config.description, config.inputSchema, config.outputSchema, config.annotations, execution, config._meta, handler);
+    return mcpServerInternal._createRegisteredTool(name, config2.title, config2.description, config2.inputSchema, config2.outputSchema, config2.annotations, execution, config2._meta, handler);
   }
 }
 // node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
@@ -25429,13 +25790,13 @@ class McpServer {
         }
         await this.validateToolOutput(tool, result, request.params.name);
         return result;
-      } catch (error) {
-        if (error instanceof McpError) {
-          if (error.code === ErrorCode.UrlElicitationRequired) {
-            throw error;
+      } catch (error2) {
+        if (error2 instanceof McpError) {
+          if (error2.code === ErrorCode.UrlElicitationRequired) {
+            throw error2;
           }
         }
-        return this.createToolError(error instanceof Error ? error.message : String(error));
+        return this.createToolError(error2 instanceof Error ? error2.message : String(error2));
       }
     });
     this._toolHandlersInitialized = true;
@@ -25459,8 +25820,8 @@ class McpServer {
     const schemaToParse = inputObj ?? tool.inputSchema;
     const parseResult = await safeParseAsync2(schemaToParse, args);
     if (!parseResult.success) {
-      const error = "error" in parseResult ? parseResult.error : "Unknown error";
-      const errorMessage = getParseErrorMessage(error);
+      const error2 = "error" in parseResult ? parseResult.error : "Unknown error";
+      const errorMessage = getParseErrorMessage(error2);
       throw new McpError(ErrorCode.InvalidParams, `Input validation error: Invalid arguments for tool ${toolName}: ${errorMessage}`);
     }
     return parseResult.data;
@@ -25481,8 +25842,8 @@ class McpServer {
     const outputObj = normalizeObjectSchema(tool.outputSchema);
     const parseResult = await safeParseAsync2(outputObj, result.structuredContent);
     if (!parseResult.success) {
-      const error = "error" in parseResult ? parseResult.error : "Unknown error";
-      const errorMessage = getParseErrorMessage(error);
+      const error2 = "error" in parseResult ? parseResult.error : "Unknown error";
+      const errorMessage = getParseErrorMessage(error2);
       throw new McpError(ErrorCode.InvalidParams, `Output validation error: Invalid structured content for tool ${toolName}: ${errorMessage}`);
     }
   }
@@ -25684,8 +26045,8 @@ class McpServer {
         const argsObj = normalizeObjectSchema(prompt.argsSchema);
         const parseResult = await safeParseAsync2(argsObj, request.params.arguments);
         if (!parseResult.success) {
-          const error = "error" in parseResult ? parseResult.error : "Unknown error";
-          const errorMessage = getParseErrorMessage(error);
+          const error2 = "error" in parseResult ? parseResult.error : "Unknown error";
+          const errorMessage = getParseErrorMessage(error2);
           throw new McpError(ErrorCode.InvalidParams, `Invalid arguments for prompt ${request.params.name}: ${errorMessage}`);
         }
         const args = parseResult.data;
@@ -25722,12 +26083,12 @@ class McpServer {
       return registeredResourceTemplate;
     }
   }
-  registerResource(name, uriOrTemplate, config, readCallback) {
+  registerResource(name, uriOrTemplate, config2, readCallback) {
     if (typeof uriOrTemplate === "string") {
       if (this._registeredResources[uriOrTemplate]) {
         throw new Error(`Resource ${uriOrTemplate} is already registered`);
       }
-      const registeredResource = this._createRegisteredResource(name, config.title, uriOrTemplate, config, readCallback);
+      const registeredResource = this._createRegisteredResource(name, config2.title, uriOrTemplate, config2, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResource;
@@ -25735,7 +26096,7 @@ class McpServer {
       if (this._registeredResourceTemplates[name]) {
         throw new Error(`Resource template ${name} is already registered`);
       }
-      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, config.title, uriOrTemplate, config, readCallback);
+      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, config2.title, uriOrTemplate, config2, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResourceTemplate;
@@ -25927,11 +26288,11 @@ class McpServer {
     const callback = rest[0];
     return this._createRegisteredTool(name, undefined, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, undefined, callback);
   }
-  registerTool(name, config, cb) {
+  registerTool(name, config2, cb) {
     if (this._registeredTools[name]) {
       throw new Error(`Tool ${name} is already registered`);
     }
-    const { title, description, inputSchema, outputSchema, annotations, _meta } = config;
+    const { title, description, inputSchema, outputSchema, annotations, _meta } = config2;
     return this._createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, _meta, cb);
   }
   prompt(name, ...rest) {
@@ -25952,11 +26313,11 @@ class McpServer {
     this.sendPromptListChanged();
     return registeredPrompt;
   }
-  registerPrompt(name, config, cb) {
+  registerPrompt(name, config2, cb) {
     if (this._registeredPrompts[name]) {
       throw new Error(`Prompt ${name} is already registered`);
     }
-    const { title, description, argsSchema } = config;
+    const { title, description, argsSchema } = config2;
     const registeredPrompt = this._createRegisteredPrompt(name, title, description, argsSchema, cb);
     this.setPromptRequestHandlers();
     this.sendPromptListChanged();
@@ -26113,13 +26474,13 @@ class StdioServerTransport {
       try {
         this._readBuffer.append(chunk);
         this.processReadBuffer();
-      } catch (error) {
-        this.onerror?.(error);
+      } catch (error2) {
+        this.onerror?.(error2);
         this.close().catch(() => {});
       }
     };
-    this._onerror = (error) => {
-      this.onerror?.(error);
+    this._onerror = (error2) => {
+      this.onerror?.(error2);
     };
     this._readBuffer = new ReadBuffer({ maxBufferSize: options?.maxBufferSize });
   }
@@ -26139,8 +26500,8 @@ class StdioServerTransport {
           break;
         }
         this.onmessage?.(message);
-      } catch (error) {
-        this.onerror?.(error);
+      } catch (error2) {
+        this.onerror?.(error2);
       }
     }
   }
@@ -26174,7 +26535,7 @@ import { resolve } from "path";
 var composer = require_composer();
 var Document = require_Document();
 var Schema = require_Schema();
-var errors3 = require_errors2();
+var errors4 = require_errors2();
 var Alias = require_Alias();
 var identity = require_identity();
 var Pair = require_Pair();
@@ -26190,9 +26551,9 @@ var visit = require_visit();
 var $Composer = composer.Composer;
 var $Document = Document.Document;
 var $Schema = Schema.Schema;
-var $YAMLError = errors3.YAMLError;
-var $YAMLParseError = errors3.YAMLParseError;
-var $YAMLWarning = errors3.YAMLWarning;
+var $YAMLError = errors4.YAMLError;
+var $YAMLParseError = errors4.YAMLParseError;
+var $YAMLWarning = errors4.YAMLWarning;
 var $Alias = Alias.Alias;
 var $isAlias = identity.isAlias;
 var $isCollection = identity.isCollection;
@@ -26281,10 +26642,13 @@ function parseWorkflowScaffold(filePath) {
     variables: rawData.variables || {},
     nodes: {}
   };
-  if (!rawData.nodes || typeof rawData.nodes !== "object") {
+  if (!rawData.nodes || typeof rawData.nodes !== "object" || Array.isArray(rawData.nodes)) {
     throw new Error("Workflow scaffold YAML must contain a 'nodes' map.");
   }
   for (const [nodeId, nodeData] of Object.entries(rawData.nodes)) {
+    if (!nodeData || typeof nodeData !== "object" || Array.isArray(nodeData)) {
+      throw new Error(`Node '${nodeId}' must be a mapping.`);
+    }
     const node = {
       id: nodeId,
       type: nodeData.type || "action",
@@ -26303,7 +26667,8 @@ function parseWorkflowScaffold(filePath) {
       review_prompt: nodeData.review_prompt,
       on_approval: nodeData.on_approval,
       on_rejection: nodeData.on_rejection,
-      handoff_target: nodeData.handoff_target
+      handoff_target: nodeData.handoff_target,
+      divergent_thinking: nodeData.divergent_thinking
     };
     workflow.nodes[nodeId] = node;
   }
@@ -26312,12 +26677,16 @@ function parseWorkflowScaffold(filePath) {
 }
 
 // src/state/state-manager.ts
-import { mkdirSync, readFileSync as readFileSync3, writeFileSync as writeFileSync2, existsSync as existsSync3 } from "fs";
-import { resolve as resolve3 } from "path";
+import { mkdirSync, readFileSync as readFileSync3, writeFileSync as writeFileSync2, renameSync, existsSync as existsSync4, unlinkSync as unlinkSync2 } from "fs";
+import { resolve as resolve4 } from "path";
 
 // src/state/file-lock.ts
 import { writeFileSync, readFileSync as readFileSync2, existsSync as existsSync2, unlinkSync } from "fs";
 import { resolve as resolve2 } from "path";
+var STALE_LOCK_MS = 1e4;
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
 
 class FileLock {
   lockPath;
@@ -26326,24 +26695,37 @@ class FileLock {
   }
   acquire(timeoutMs = 5000) {
     const start = Date.now();
-    while (existsSync2(this.lockPath)) {
+    let brokeStale = false;
+    for (;; ) {
+      try {
+        writeFileSync(this.lockPath, String(Date.now()), { flag: "wx" });
+        return;
+      } catch (err) {
+        if (err?.code !== "EEXIST")
+          throw err;
+      }
       if (Date.now() - start > timeoutMs) {
-        try {
-          const lockTime = parseInt(readFileSync2(this.lockPath, "utf-8"), 10);
-          if (Date.now() - lockTime > 1e4) {
+        if (!brokeStale && this.isStale()) {
+          brokeStale = true;
+          try {
             unlinkSync(this.lockPath);
-            break;
+          } catch (err) {
+            if (err?.code !== "ENOENT")
+              throw err;
           }
-        } catch {}
+          continue;
+        }
         throw new Error(`Timeout acquiring lock for state file at ${this.lockPath}`);
       }
-      const end = Date.now() + 50;
-      while (Date.now() < end) {}
+      sleepSync(50);
     }
+  }
+  isStale() {
     try {
-      writeFileSync(this.lockPath, String(Date.now()), { flag: "wx" });
+      const lockTime = parseInt(readFileSync2(this.lockPath, "utf-8"), 10);
+      return Number.isFinite(lockTime) && Date.now() - lockTime > STALE_LOCK_MS;
     } catch {
-      this.acquire(timeoutMs);
+      return false;
     }
   }
   release() {
@@ -26355,32 +26737,94 @@ class FileLock {
   }
 }
 
+// src/security.ts
+import { existsSync as existsSync3, realpathSync } from "fs";
+import { dirname, isAbsolute, relative, resolve as resolve3, sep } from "path";
+var SESSION_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+var FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+function assertSafeSessionId(sessionId) {
+  if (typeof sessionId !== "string" || !SESSION_ID_PATTERN.test(sessionId)) {
+    throw new Error(`Invalid session_id '${String(sessionId)}': use 1-64 characters of letters, digits, '_', '-' or '.', starting with a letter or digit.`);
+  }
+  return sessionId;
+}
+function isForbiddenKey(key) {
+  return FORBIDDEN_KEYS.has(key);
+}
+function getWorkspaceRoot() {
+  return resolve3(process.env.ITEM_CONSTRUCTION_ROOT || process.cwd());
+}
+function resolveWithExistingRealpath(target) {
+  const abs = resolve3(target);
+  if (existsSync3(abs)) {
+    return realpathSync(abs);
+  }
+  const parent = dirname(abs);
+  if (parent === abs) {
+    return abs;
+  }
+  return resolve3(resolveWithExistingRealpath(parent), abs.slice(parent.length + (parent.endsWith(sep) ? 0 : 1)));
+}
+function assertWithin(root, target, label) {
+  const realRoot = resolveWithExistingRealpath(root);
+  const absTarget = resolve3(target);
+  const realTarget = resolveWithExistingRealpath(absTarget);
+  const rel = relative(realRoot, realTarget);
+  if (rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) {
+    throw new Error(`${label} '${absTarget}' is outside the workspace root '${realRoot}'. Set ITEM_CONSTRUCTION_ROOT to widen the root deliberately.`);
+  }
+  return absTarget;
+}
+function shellQuote(value) {
+  if (process.platform === "win32") {
+    throw new Error("Shell-quoted template interpolation is only supported on POSIX shells.");
+  }
+  return "'" + value.replace(/'/g, "'\\''") + "'";
+}
+
 // src/state/state-manager.ts
+var ISSUE_NODE_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
+var tmpCounter = 0;
+function atomicWriteFileSync(path, data) {
+  const tmp = `${path}.${process.pid}.${Date.now()}.${++tmpCounter}.tmp`;
+  try {
+    writeFileSync2(tmp, data, "utf-8");
+    renameSync(tmp, path);
+  } catch (err) {
+    try {
+      if (existsSync4(tmp))
+        unlinkSync2(tmp);
+    } catch {}
+    throw err;
+  }
+}
+
 class StateManager {
   baseDir;
   constructor(baseDir) {
-    this.baseDir = baseDir || resolve3(process.cwd(), ".agents/items");
+    this.baseDir = baseDir || resolve4(getWorkspaceRoot(), ".agents/items");
   }
   getDirForSession(sessionId, customDir) {
+    assertSafeSessionId(sessionId);
     if (customDir)
-      return resolve3(customDir);
-    return resolve3(this.baseDir, sessionId);
+      return assertWithin(getWorkspaceRoot(), customDir, "state_dir");
+    return resolve4(this.baseDir, sessionId);
   }
   getStatePath(sessionId, customDir) {
-    return resolve3(this.getDirForSession(sessionId, customDir), "state.json");
+    return resolve4(this.getDirForSession(sessionId, customDir), "state.json");
   }
   initSession(sessionId, workflow, scaffoldPath, initialVars = {}, customDir, createGitignore = false) {
     const dir = this.getDirForSession(sessionId, customDir);
     mkdirSync(dir, { recursive: true });
     if (createGitignore) {
-      const gitignorePath = resolve3(dir, ".gitignore");
-      if (!existsSync3(gitignorePath)) {
+      const gitignorePath = resolve4(dir, ".gitignore");
+      if (!existsSync4(gitignorePath)) {
         writeFileSync2(gitignorePath, `*
 `, "utf-8");
       }
     }
-    const statePath = resolve3(dir, "state.json");
-    if (existsSync3(statePath)) {
+    const statePath = resolve4(dir, "state.json");
+    if (existsSync4(statePath)) {
       return this.loadState(sessionId, customDir);
     }
     const now = new Date().toISOString();
@@ -26388,7 +26832,7 @@ class StateManager {
       session_id: sessionId,
       workflow_name: workflow.name,
       workflow_version: workflow.version,
-      scaffold_path: resolve3(scaffoldPath),
+      scaffold_path: resolve4(scaffoldPath),
       version: 1,
       created_at: now,
       updated_at: now,
@@ -26421,7 +26865,7 @@ class StateManager {
   }
   loadState(sessionId, customDir) {
     const statePath = this.getStatePath(sessionId, customDir);
-    if (!existsSync3(statePath)) {
+    if (!existsSync4(statePath)) {
       throw new Error(`Session state file not found: ${statePath}`);
     }
     const content = readFileSync3(statePath, "utf-8");
@@ -26438,8 +26882,8 @@ class StateManager {
     const lock = new FileLock(dir);
     lock.acquire();
     try {
-      const statePath = resolve3(dir, "state.json");
-      if (existsSync3(statePath)) {
+      const statePath = resolve4(dir, "state.json");
+      if (existsSync4(statePath)) {
         const existingContent = readFileSync3(statePath, "utf-8");
         const existing = JSON.parse(existingContent);
         if (existing.version > state.version) {
@@ -26448,7 +26892,7 @@ class StateManager {
       }
       state.version += 1;
       state.updated_at = new Date().toISOString();
-      writeFileSync2(statePath, JSON.stringify(state, null, 2), "utf-8");
+      atomicWriteFileSync(statePath, JSON.stringify(state, null, 2));
     } finally {
       lock.release();
     }
@@ -26464,7 +26908,7 @@ class StateManager {
     });
   }
   recordArtifact(state, nodeId, artifactId, type, path, value, branchId, agentId) {
-    const record = {
+    const record3 = {
       artifact_id: artifactId,
       node_id: nodeId,
       branch_id: branchId,
@@ -26474,26 +26918,42 @@ class StateManager {
       submitted_at: new Date().toISOString(),
       submitted_by: agentId
     };
-    state.artifacts[artifactId] = record;
+    state.artifacts[artifactId] = record3;
   }
   recordApproval(state, checkpointId, approved, approvedBy, notes) {
-    const record = {
+    const record3 = {
       checkpoint_id: checkpointId,
       approved,
       approved_by: approvedBy,
       approved_at: new Date().toISOString(),
       notes
     };
-    state.approvals[checkpointId] = record;
+    state.approvals[checkpointId] = record3;
   }
-  recordDecision(state, record) {
-    state.decisions.push(record);
-    const artifactsDir = resolve3(state.config.state_dir, "artifacts");
+  recordDecision(state, record3) {
+    state.decisions.push(record3);
+    const artifactsDir = resolve4(state.config.state_dir, "artifacts");
     mkdirSync(artifactsDir, { recursive: true });
-    const ledgerPath = resolve3(artifactsDir, "decision_ledger.json");
-    writeFileSync2(ledgerPath, JSON.stringify(state.decisions, null, 2), "utf-8");
+    const ledgerPath = resolve4(artifactsDir, "decision_ledger.json");
+    atomicWriteFileSync(ledgerPath, JSON.stringify(state.decisions, null, 2));
   }
   expandIssueTree(state, nodeId, rootStatement, nodesToAdd) {
+    const knownIds = new Set([
+      "root",
+      ...Object.keys(state.issue_trees[nodeId]?.nodes ?? {}),
+      ...nodesToAdd.map((n) => n.id)
+    ]);
+    for (const n of nodesToAdd) {
+      if (n.id === "root" || !ISSUE_NODE_ID_PATTERN.test(n.id) || isForbiddenKey(n.id)) {
+        throw new Error(`Invalid issue tree node id '${n.id}': use letters, digits, '_' or '-' (and not 'root').`);
+      }
+      if ((n.status === "PRUNED" || n.status === "SELECTED") && !n.prune_or_select_rationale?.trim()) {
+        throw new Error(`Issue tree node '${n.id}' is ${n.status} but has no prune_or_select_rationale.`);
+      }
+      if (n.parent_id === n.id || n.parent_id !== null && n.parent_id !== undefined && !knownIds.has(n.parent_id)) {
+        throw new Error(`Issue tree node '${n.id}' references invalid or unknown parent '${n.parent_id}'.`);
+      }
+    }
     let tree = state.issue_trees[nodeId];
     if (!tree) {
       const rootId = "root";
@@ -26526,10 +26986,10 @@ class StateManager {
       }
     }
     tree.mermaid_diagram = this.renderMermaidTree(tree);
-    const artifactsDir = resolve3(state.config.state_dir, "artifacts");
+    const artifactsDir = resolve4(state.config.state_dir, "artifacts");
     mkdirSync(artifactsDir, { recursive: true });
-    writeFileSync2(resolve3(artifactsDir, `issue_tree_${nodeId}.json`), JSON.stringify(tree, null, 2), "utf-8");
-    writeFileSync2(resolve3(artifactsDir, `issue_tree_${nodeId}.mmd`), tree.mermaid_diagram, "utf-8");
+    atomicWriteFileSync(resolve4(artifactsDir, `issue_tree_${nodeId}.json`), JSON.stringify(tree, null, 2));
+    atomicWriteFileSync(resolve4(artifactsDir, `issue_tree_${nodeId}.mmd`), tree.mermaid_diagram);
     return tree;
   }
   renderMermaidTree(tree) {
@@ -26548,18 +27008,19 @@ class StateManager {
 }
 
 // src/engine/template.ts
-function interpolateTemplate(template, variables) {
+function interpolateTemplate(template, variables, options = {}) {
   if (!template)
     return "";
   return template.replace(/\{\{\s*([\w\.-]+)\s*\}\}/g, (_, key) => {
     const value = getNestedValue(variables, key);
     if (value === undefined || value === null) {
+      if (options.strict) {
+        throw new Error(`Template variable '${key}' is not defined.`);
+      }
       return "";
     }
-    if (typeof value === "object") {
-      return JSON.stringify(value);
-    }
-    return String(value);
+    const text = typeof value === "object" ? JSON.stringify(value) : String(value);
+    return options.shell ? shellQuote(text) : text;
   });
 }
 function getNestedValue(obj, path) {
@@ -26572,21 +27033,27 @@ function getNestedValue(obj, path) {
     if ((part === "inputs" || part === "variables") && current === obj) {
       continue;
     }
+    if (isForbiddenKey(part)) {
+      return;
+    }
+    if (typeof current !== "object" || !Object.prototype.hasOwnProperty.call(current, part)) {
+      return;
+    }
     current = current[part];
   }
   return current;
 }
 
 // src/gates/file-exists.ts
-import { existsSync as existsSync4 } from "fs";
-import { resolve as resolve4 } from "path";
+import { existsSync as existsSync5 } from "fs";
+import { resolve as resolve5 } from "path";
 function checkFileExists(gate, context) {
   const relPath = gate.path || gate.file;
   if (!relPath) {
     return { passed: false, status: "FAIL", reason: "Missing path/file in file_exists gate definition" };
   }
-  const targetPath = resolve4(context.cwd, interpolateTemplate(relPath, context.variables));
-  const exists = existsSync4(targetPath);
+  const targetPath = resolve5(context.cwd, interpolateTemplate(relPath, context.variables));
+  const exists = existsSync5(targetPath);
   if (exists) {
     return { passed: true, status: "PASS", details: { path: targetPath } };
   } else {
@@ -26605,13 +27072,19 @@ function checkCommand(gate, context) {
   if (!rawCommand) {
     return { passed: false, status: "FAIL", reason: "Missing command in command_check gate definition" };
   }
-  const command = interpolateTemplate(rawCommand, context.variables);
+  let command;
+  try {
+    command = interpolateTemplate(rawCommand, context.variables, { shell: true, strict: true });
+  } catch (err) {
+    return { passed: false, status: "FAIL", reason: `Command check rejected: ${err.message || String(err)}` };
+  }
   try {
     const stdout = execSync(command, {
       cwd: context.cwd,
       encoding: "utf-8",
       stdio: ["ignore", "pipe", "pipe"],
-      timeout: 30000
+      timeout: 30000,
+      maxBuffer: 1024 * 1024
     }).trim();
     if (gate.expect_gte !== undefined) {
       const numVal = parseInt(stdout, 10);
@@ -26640,13 +27113,19 @@ function checkScriptValidation(gate, context) {
   if (!rawScript) {
     return { passed: false, status: "FAIL", reason: "Missing script command in script_validation gate definition" };
   }
-  const scriptCmd = interpolateTemplate(rawScript, context.variables);
+  let scriptCmd;
+  try {
+    scriptCmd = interpolateTemplate(rawScript, context.variables, { shell: true, strict: true });
+  } catch (err) {
+    return { passed: false, status: "FAIL", reason: `Script validation rejected: ${err.message || String(err)}` };
+  }
   try {
     const stdout = execSync2(scriptCmd, {
       cwd: context.cwd,
       encoding: "utf-8",
       stdio: ["ignore", "pipe", "pipe"],
-      timeout: 60000
+      timeout: 60000,
+      maxBuffer: 1024 * 1024
     }).trim();
     return { passed: true, status: "PASS", details: { output: stdout } };
   } catch (err) {
@@ -26660,14 +27139,14 @@ function checkScriptValidation(gate, context) {
 }
 
 // src/gates/json-field.ts
-import { readFileSync as readFileSync4, existsSync as existsSync5 } from "fs";
-import { resolve as resolve5 } from "path";
+import { readFileSync as readFileSync4, existsSync as existsSync6 } from "fs";
+import { resolve as resolve6 } from "path";
 function checkJsonField(gate, context) {
   if (!gate.file || !gate.field) {
     return { passed: false, status: "FAIL", reason: "Missing file or field in json_field gate definition" };
   }
-  const filePath = resolve5(context.cwd, interpolateTemplate(gate.file, context.variables));
-  if (!existsSync5(filePath)) {
+  const filePath = resolve6(context.cwd, interpolateTemplate(gate.file, context.variables));
+  if (!existsSync6(filePath)) {
     return { passed: false, status: "FAIL", reason: `JSON file does not exist: ${filePath}` };
   }
   try {
@@ -26965,34 +27444,31 @@ class CheckpointHandler {
 }
 
 // src/handlers/handoff.ts
-import { existsSync as existsSync6 } from "fs";
-import { resolve as resolve6 } from "path";
+import { existsSync as existsSync7 } from "fs";
+import { delimiter, resolve as resolve7 } from "path";
+var SAFE_SKILL_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+
 class HandoffHandler {
   type = "handoff";
   async evaluate(node, state, context) {
     const rawTarget = node.handoff_target || { skill_name: "unknown-skill" };
-    const skillName = interpolateTemplate(rawTarget.skill_name, {
-      ...state.variables,
-      ...context.variables
-    });
-    const handoffArtifact = rawTarget.handoff_artifact ? interpolateTemplate(rawTarget.handoff_artifact, {
-      ...state.variables,
-      ...context.variables
-    }) : undefined;
-    const fallbackInstructions = rawTarget.fallback_instructions ? interpolateTemplate(rawTarget.fallback_instructions, {
-      ...state.variables,
-      ...context.variables
-    }) : `Target skill '${skillName}' is not installed in the environment. Please perform the remaining steps manually or inform the user.`;
-    const potentialPaths = [
-      rawTarget.workflow_path ? resolve6(context.cwd, interpolateTemplate(rawTarget.workflow_path, { ...state.variables, ...context.variables })) : null,
-      resolve6(process.cwd(), `../Skills/${skillName}/workflow.yaml`),
-      resolve6(process.cwd(), `.agents/skills/${skillName}/workflow.yaml`),
-      resolve6(process.cwd(), `Skills/${skillName}/workflow.yaml`),
-      resolve6("/home/l3enjamin/\u5C08\u6848/Machine Learning/Skills", `${skillName}/workflow.yaml`)
-    ].filter((p) => p !== null);
+    const vars = { ...state.variables, ...context.variables };
+    const skillName = interpolateTemplate(rawTarget.skill_name, vars);
+    const handoffArtifact = rawTarget.handoff_artifact ? interpolateTemplate(rawTarget.handoff_artifact, vars) : undefined;
+    const fallbackInstructions = rawTarget.fallback_instructions ? interpolateTemplate(rawTarget.fallback_instructions, vars) : `Target skill '${skillName}' is not installed in the environment. Please perform the remaining steps manually or inform the user.`;
+    const potentialPaths = [];
+    if (rawTarget.workflow_path) {
+      potentialPaths.push(resolve7(context.cwd, interpolateTemplate(rawTarget.workflow_path, vars)));
+    }
+    if (SAFE_SKILL_NAME.test(skillName)) {
+      potentialPaths.push(resolve7(process.cwd(), `../Skills/${skillName}/workflow.yaml`), resolve7(process.cwd(), `.agents/skills/${skillName}/workflow.yaml`), resolve7(process.cwd(), `Skills/${skillName}/workflow.yaml`));
+      for (const dir of (process.env.ITEM_CONSTRUCTION_SKILLS_DIRS || "").split(delimiter).filter(Boolean)) {
+        potentialPaths.push(resolve7(dir, skillName, "workflow.yaml"));
+      }
+    }
     let resolvedWorkflowPath;
     for (const p of potentialPaths) {
-      if (existsSync6(p)) {
+      if (existsSync7(p)) {
         resolvedWorkflowPath = p;
         break;
       }
@@ -27041,8 +27517,8 @@ ${fallbackInstructions}
 class DivergentThinkingHandler {
   type = "divergent_thinking";
   async evaluate(node, state, context) {
-    const config = node.divergent_thinking || {};
-    const rootQuestion = interpolateTemplate(config.root_question || node.prompt || "Decompose the problem into a MECE Issue Tree & Hypotheses.", { ...state.variables, ...context.variables });
+    const config2 = node.divergent_thinking || {};
+    const rootQuestion = interpolateTemplate(config2.root_question || node.prompt || "Decompose the problem into a MECE Issue Tree & Hypotheses.", { ...state.variables, ...context.variables });
     const activeTree = state.issue_trees[node.id];
     return {
       actionResponse: {
@@ -27053,20 +27529,20 @@ class DivergentThinkingHandler {
 
 ${node.prompt || ""}
 
-Objective: Construct an Issue Tree DAG using tool 'item_expand_issue_tree'. Do NOT jump to the nearest intuitive answer. Systematically generate at least ${config.min_branches || 3} MECE branches, score them, prune dead-ends with rationales, and select the winning hypothesis branch.`,
+Objective: Construct an Issue Tree DAG using tool 'item_expand_issue_tree'. Do NOT jump to the nearest intuitive answer. Systematically generate at least ${config2.min_branches || 3} MECE branches, score them, prune dead-ends with rationales, and select the winning hypothesis branch.`,
         brief: node.brief,
         required_artifacts: node.required_artifacts,
         divergent_thinking: {
           root_question: rootQuestion,
-          min_branches: config.min_branches || 3,
+          min_branches: config2.min_branches || 3,
           active_tree: activeTree
         }
       }
     };
   }
   async validateGate(node, submission, state, _context) {
-    const config = node.divergent_thinking || {};
-    const minBranches = config.min_branches || 3;
+    const config2 = node.divergent_thinking || {};
+    const minBranches = config2.min_branches || 3;
     const tree = state.issue_trees[node.id];
     if (!tree) {
       return {
@@ -27128,12 +27604,15 @@ class NodeHandlerRegistry {
 var defaultRegistry = new NodeHandlerRegistry;
 
 // src/engine/execution-engine.ts
+var MAX_AUTO_TRANSITIONS = 50;
+var AUTO_ONLY_NODE_TYPES = new Set(["parallel_execution", "differential_track"]);
+
 class ExecutionEngine {
   stateManager;
   registry;
-  constructor(stateManager, registry) {
+  constructor(stateManager, registry2) {
     this.stateManager = stateManager || new StateManager;
-    this.registry = registry || defaultRegistry;
+    this.registry = registry2 || defaultRegistry;
   }
   initSession(sessionId, scaffoldPath, initialVars = {}, customDir, gitignore = false) {
     const workflow = parseWorkflowScaffold(scaffoldPath);
@@ -27142,7 +27621,10 @@ class ExecutionEngine {
   loadSession(sessionId, customDir) {
     return this.stateManager.loadState(sessionId, customDir);
   }
-  async getNextAction(sessionId, branchId, agentId, customDir) {
+  async getNextAction(sessionId, branchId, agentId, customDir, depth = 0) {
+    if (depth > MAX_AUTO_TRANSITIONS) {
+      throw new Error(`Exceeded ${MAX_AUTO_TRANSITIONS} automatic transitions in session '${sessionId}'; the workflow probably contains a cycle of differential_track nodes.`);
+    }
     const state = this.stateManager.loadState(sessionId, customDir);
     const workflow = parseWorkflowScaffold(state.scaffold_path);
     const context = {
@@ -27150,27 +27632,37 @@ class ExecutionEngine {
       variables: state.variables
     };
     let targetNodeId = null;
-    let targetCursor = state.cursor;
-    if (branchId && state.branches[branchId]) {
-      targetCursor = state.branches[branchId].cursor;
-      targetNodeId = targetCursor.current_node;
-      if (agentId) {
-        state.branches[branchId].agent_id = agentId;
+    if (branchId) {
+      const branch = state.branches[branchId];
+      if (!branch) {
+        throw new Error(`Branch '${branchId}' does not exist in session '${sessionId}'.`);
+      }
+      targetNodeId = branch.cursor.current_node;
+      if (!targetNodeId || targetNodeId === "COMPLETED") {
+        return {
+          type: "completed",
+          session_id: sessionId,
+          branch_id: branchId,
+          summary: `Branch '${branchId}' has completed all of its steps.`
+        };
+      }
+      if (agentId && !branch.agent_id) {
+        branch.agent_id = agentId;
       }
     } else {
       targetNodeId = state.cursor.current_node;
       if (agentId) {
         state.cursor.agent_id = agentId;
       }
-    }
-    if (!targetNodeId || targetNodeId === "COMPLETED") {
-      state.status = "COMPLETED";
-      this.stateManager.saveState(state);
-      return {
-        type: "completed",
-        session_id: sessionId,
-        summary: `Workflow '${state.workflow_name}' has completed all steps.`
-      };
+      if (!targetNodeId || targetNodeId === "COMPLETED") {
+        state.status = "COMPLETED";
+        this.stateManager.saveState(state);
+        return {
+          type: "completed",
+          session_id: sessionId,
+          summary: `Workflow '${state.workflow_name}' has completed all steps.`
+        };
+      }
     }
     const node = workflow.nodes[targetNodeId];
     if (!node) {
@@ -27180,13 +27672,13 @@ class ExecutionEngine {
     const evalResult = await handler.evaluate(node, state, context);
     if (evalResult.transition) {
       this.stateManager.recordExecution(state, targetNodeId, "SKIPPED", branchId, agentId, { autoTransitionTo: evalResult.transition });
-      if (branchId && state.branches[branchId]) {
+      if (branchId) {
         state.branches[branchId].cursor.current_node = evalResult.transition;
       } else {
         state.cursor.current_node = evalResult.transition;
       }
       this.stateManager.saveState(state);
-      return this.getNextAction(sessionId, branchId, agentId, customDir);
+      return this.getNextAction(sessionId, branchId, agentId, customDir, depth + 1);
     }
     if (evalResult.actionResponse) {
       this.stateManager.recordExecution(state, targetNodeId, "PROMPTED", branchId, agentId);
@@ -27202,35 +27694,74 @@ class ExecutionEngine {
   }
   async submitResult(submission, customDir) {
     const state = this.stateManager.loadState(submission.session_id, customDir);
+    if (state.status === "COMPLETED") {
+      throw new Error(`Session '${submission.session_id}' is already completed.`);
+    }
     const workflow = parseWorkflowScaffold(state.scaffold_path);
     const node = workflow.nodes[submission.node_id];
     if (!node) {
       throw new Error(`Node '${submission.node_id}' not found in workflow.`);
     }
-    const context = {
-      cwd: state.config.state_dir,
-      variables: { ...state.variables, ...submission.params }
-    };
-    if (submission.params) {
-      Object.assign(state.variables, submission.params);
+    if (AUTO_ONLY_NODE_TYPES.has(node.type)) {
+      throw new Error(`Node '${node.id}' is of type '${node.type}', which is evaluated automatically and cannot be submitted.`);
     }
-    if (submission.artifacts) {
-      for (const art of submission.artifacts) {
-        this.stateManager.recordArtifact(state, submission.node_id, art.id, art.type, art.path, art.value, submission.branch_id, submission.agent_id);
+    let activeNodeId;
+    if (submission.branch_id) {
+      const branch = state.branches[submission.branch_id];
+      if (!branch) {
+        throw new Error(`Branch '${submission.branch_id}' does not exist in session '${submission.session_id}'.`);
+      }
+      if (branch.agent_id && branch.agent_id !== submission.agent_id) {
+        throw new Error(`Branch '${submission.branch_id}' is claimed by '${branch.agent_id}', not '${submission.agent_id ?? "unidentified"}'.`);
+      }
+      activeNodeId = branch.cursor.current_node;
+    } else {
+      activeNodeId = state.cursor.current_node;
+    }
+    if (activeNodeId !== submission.node_id) {
+      throw new Error(`Node '${submission.node_id}' is not the active node (active: '${activeNodeId ?? "none"}').`);
+    }
+    const params = submission.params ?? {};
+    const declared = new Set((node.required_params ?? []).map((p) => p.name));
+    for (const key of Object.keys(params)) {
+      if (isForbiddenKey(key)) {
+        throw new Error(`Parameter name '${key}' is not allowed.`);
+      }
+      if (Object.prototype.hasOwnProperty.call(state.variables, key) && !declared.has(key)) {
+        throw new Error(`Parameter '${key}' already exists as a session variable and is not declared in required_params of node '${node.id}'.`);
       }
     }
+    const context = {
+      cwd: state.config.state_dir,
+      variables: { ...state.variables, ...params }
+    };
     const handler = this.registry.get(node.type);
     const gateResult = await handler.validateGate(node, submission, state, context);
     if (gateResult.passed) {
+      Object.assign(state.variables, params);
+      if (submission.artifacts) {
+        for (const art of submission.artifacts) {
+          this.stateManager.recordArtifact(state, submission.node_id, art.id, art.type, art.path, art.value, submission.branch_id, submission.agent_id);
+        }
+      }
       this.stateManager.recordExecution(state, submission.node_id, "GATE_PASS", submission.branch_id, submission.agent_id, gateResult.details);
       const nextNode = node.on_success || "COMPLETED";
-      if (submission.branch_id && state.branches[submission.branch_id]) {
+      if (submission.branch_id) {
+        const branch = state.branches[submission.branch_id];
+        if (!branch.agent_id && submission.agent_id) {
+          branch.agent_id = submission.agent_id;
+        }
         if (nextNode === "BRANCH_COMPLETE" || nextNode === "COMPLETED") {
-          state.branches[submission.branch_id].status = "COMPLETED";
-          state.branches[submission.branch_id].cursor.status = "COMPLETED";
-          state.branches[submission.branch_id].cursor.current_node = null;
+          branch.status = "COMPLETED";
+          branch.cursor.status = "COMPLETED";
+          branch.cursor.current_node = null;
+          const parentNode = workflow.nodes[branch.parent_node];
+          const siblingIds = Object.keys(parentNode?.branches ?? {});
+          if (state.cursor.current_node === branch.parent_node && siblingIds.length > 0 && siblingIds.every((id) => state.branches[id]?.status === "COMPLETED")) {
+            state.cursor.current_node = branch.join_node || parentNode?.on_success || "COMPLETED";
+          }
         } else {
-          state.branches[submission.branch_id].cursor.current_node = nextNode;
+          branch.cursor.current_node = nextNode;
         }
       } else {
         state.cursor.current_node = nextNode;
@@ -27250,15 +27781,26 @@ class ExecutionEngine {
   }
   approveCheckpoint(sessionId, checkpointId, approved, approvedBy, notes, customDir) {
     const state = this.stateManager.loadState(sessionId, customDir);
-    this.stateManager.recordApproval(state, checkpointId, approved, approvedBy, notes);
+    if (state.status === "COMPLETED") {
+      throw new Error(`Session '${sessionId}' is already completed.`);
+    }
     const workflow = parseWorkflowScaffold(state.scaffold_path);
     const node = workflow.nodes[checkpointId];
-    if (node) {
-      const nextNode = approved ? node.on_approval || node.on_success || "COMPLETED" : node.on_rejection || node.on_failure || checkpointId;
-      state.cursor.current_node = nextNode;
-      if (nextNode === "COMPLETED") {
-        state.status = "COMPLETED";
-      }
+    if (!node || node.type !== "checkpoint") {
+      throw new Error(`'${checkpointId}' is not a checkpoint node in this workflow.`);
+    }
+    if (state.cursor.current_node !== checkpointId) {
+      throw new Error(`Checkpoint '${checkpointId}' is not the active node (active: '${state.cursor.current_node ?? "none"}').`);
+    }
+    const pending = (node.requires_branches || []).filter((bId) => state.branches[bId]?.status !== "COMPLETED");
+    if (pending.length > 0) {
+      throw new Error(`Checkpoint '${checkpointId}' is still waiting for branches: ${pending.join(", ")}.`);
+    }
+    this.stateManager.recordApproval(state, checkpointId, approved, approvedBy, notes);
+    const nextNode = approved ? node.on_approval || node.on_success || "COMPLETED" : node.on_rejection || node.on_failure || checkpointId;
+    state.cursor.current_node = nextNode;
+    if (nextNode === "COMPLETED") {
+      state.status = "COMPLETED";
     }
     this.stateManager.saveState(state);
     return state;
@@ -27268,6 +27810,12 @@ class ExecutionEngine {
     const branch = state.branches[branchId];
     if (!branch) {
       throw new Error(`Branch '${branchId}' does not exist in session '${sessionId}'.`);
+    }
+    if (branch.status === "COMPLETED") {
+      throw new Error(`Branch '${branchId}' is already completed.`);
+    }
+    if (branch.agent_id && branch.agent_id !== agentId) {
+      throw new Error(`Branch '${branchId}' is already claimed by '${branch.agent_id}'.`);
     }
     branch.agent_id = agentId;
     branch.status = "ACTIVE";
@@ -27280,11 +27828,11 @@ class ExecutionEngine {
     this.stateManager.saveState(state);
     return tree;
   }
-  recordDecision(sessionId, record, customDir) {
+  recordDecision(sessionId, record3, customDir) {
     const state = this.stateManager.loadState(sessionId, customDir);
-    this.stateManager.recordDecision(state, record);
+    this.stateManager.recordDecision(state, record3);
     this.stateManager.saveState(state);
-    return record;
+    return record3;
   }
 }
 
@@ -27298,11 +27846,11 @@ server.registerTool("item_init_session", {
   title: "Initialize Item Construction Workflow Session",
   description: "Swallows a workflow.yaml scaffold, initializes session state, creates .agents/items/<session_id>/, and returns the initial step prompt.",
   inputSchema: {
-    session_id: stringType().describe("Unique identifier for this session"),
-    scaffold_path: stringType().describe("Path to the workflow.yaml scaffold file"),
-    variables: recordType(unknownType()).optional().describe("Initial variables for template interpolation"),
-    state_dir: stringType().optional().describe("Override state directory (defaults to .agents/items/<session_id>)"),
-    gitignore: booleanType().optional().describe("Create .gitignore in state dir (defaults to false)")
+    session_id: exports_external.string().describe("Unique identifier for this session"),
+    scaffold_path: exports_external.string().describe("Path to the workflow.yaml scaffold file"),
+    variables: exports_external.record(exports_external.unknown()).optional().describe("Initial variables for template interpolation"),
+    state_dir: exports_external.string().optional().describe("Override state directory (defaults to .agents/items/<session_id>)"),
+    gitignore: exports_external.boolean().optional().describe("Create .gitignore in state dir (defaults to false)")
   }
 }, async ({ session_id, scaffold_path, variables, state_dir, gitignore }) => {
   try {
@@ -27329,10 +27877,10 @@ server.registerTool("item_get_next_action", {
   title: "Get Next Action Prompt Script",
   description: "Evaluates current state machine node and returns ONLY the prompt script and required artifacts for the active step.",
   inputSchema: {
-    session_id: stringType().describe("Session identifier"),
-    branch_id: stringType().optional().describe("Branch ID if in parallel execution track"),
-    agent_id: stringType().optional().describe("Agent claiming/executing this action"),
-    state_dir: stringType().optional().describe("State directory override")
+    session_id: exports_external.string().describe("Session identifier"),
+    branch_id: exports_external.string().optional().describe("Branch ID if in parallel execution track"),
+    agent_id: exports_external.string().optional().describe("Agent claiming/executing this action"),
+    state_dir: exports_external.string().optional().describe("State directory override")
   }
 }, async ({ session_id, branch_id, agent_id, state_dir }) => {
   try {
@@ -27352,18 +27900,18 @@ server.registerTool("item_submit_result", {
   title: "Submit Step Execution Result & Artifacts",
   description: "Submits completed step artifacts and parameters. Item Construction MCP runs gate validation checks deterministically and advances cursor if passed.",
   inputSchema: {
-    session_id: stringType().describe("Session identifier"),
-    node_id: stringType().describe("ID of the node being completed"),
-    branch_id: stringType().optional().describe("Branch ID if completing a parallel branch step"),
-    agent_id: stringType().optional().describe("Submitting agent ID"),
-    artifacts: arrayType(objectType({
-      id: stringType(),
-      type: enumType(["file", "parameter", "report"]),
-      path: stringType().optional(),
-      value: unknownType().optional()
+    session_id: exports_external.string().describe("Session identifier"),
+    node_id: exports_external.string().describe("ID of the node being completed"),
+    branch_id: exports_external.string().optional().describe("Branch ID if completing a parallel branch step"),
+    agent_id: exports_external.string().optional().describe("Submitting agent ID"),
+    artifacts: exports_external.array(exports_external.object({
+      id: exports_external.string(),
+      type: exports_external.enum(["file", "parameter", "report"]),
+      path: exports_external.string().optional(),
+      value: exports_external.unknown().optional()
     })).optional().describe("Artifacts generated by step execution"),
-    params: recordType(unknownType()).optional().describe("Self-reported parameters and variables"),
-    state_dir: stringType().optional().describe("State directory override")
+    params: exports_external.record(exports_external.unknown()).optional().describe("Self-reported parameters and variables"),
+    state_dir: exports_external.string().optional().describe("State directory override")
   }
 }, async ({ session_id, node_id, branch_id, agent_id, artifacts, params, state_dir }) => {
   try {
@@ -27390,12 +27938,12 @@ server.registerTool("item_approve_checkpoint", {
   title: "Approve or Reject Review Checkpoint",
   description: "Approve or reject a breakpoint checkpoint (used by main agent or user to review merged branch outputs).",
   inputSchema: {
-    session_id: stringType().describe("Session identifier"),
-    checkpoint_id: stringType().describe("ID of the checkpoint node"),
-    approved: booleanType().describe("true to approve and proceed; false to reject"),
-    approved_by: stringType().describe("User or Agent ID giving approval"),
-    notes: stringType().optional().describe("Review notes or feedback"),
-    state_dir: stringType().optional().describe("State directory override")
+    session_id: exports_external.string().describe("Session identifier"),
+    checkpoint_id: exports_external.string().describe("ID of the checkpoint node"),
+    approved: exports_external.boolean().describe("true to approve and proceed; false to reject"),
+    approved_by: exports_external.string().describe("User or Agent ID giving approval"),
+    notes: exports_external.string().optional().describe("Review notes or feedback"),
+    state_dir: exports_external.string().optional().describe("State directory override")
   }
 }, async ({ session_id, checkpoint_id, approved, approved_by, notes, state_dir }) => {
   try {
@@ -27422,10 +27970,10 @@ server.registerTool("item_claim_branch", {
   title: "Claim Parallel Execution Branch",
   description: "Claims an unassigned parallel execution branch for a subagent.",
   inputSchema: {
-    session_id: stringType().describe("Session identifier"),
-    branch_id: stringType().describe("Branch ID to claim"),
-    agent_id: stringType().describe("Subagent ID claiming the branch"),
-    state_dir: stringType().optional().describe("State directory override")
+    session_id: exports_external.string().describe("Session identifier"),
+    branch_id: exports_external.string().describe("Branch ID to claim"),
+    agent_id: exports_external.string().describe("Subagent ID claiming the branch"),
+    state_dir: exports_external.string().optional().describe("State directory override")
   }
 }, async ({ session_id, branch_id, agent_id, state_dir }) => {
   try {
@@ -27450,8 +27998,8 @@ server.registerTool("item_get_status", {
   title: "Get Full Session State Tree",
   description: "Returns the complete SessionState object tree for progress inspection, debugging, and visualization.",
   inputSchema: {
-    session_id: stringType().describe("Session identifier"),
-    state_dir: stringType().optional().describe("State directory override")
+    session_id: exports_external.string().describe("Session identifier"),
+    state_dir: exports_external.string().optional().describe("State directory override")
   }
 }, async ({ session_id, state_dir }) => {
   try {
@@ -27471,8 +28019,8 @@ server.registerTool("item_resume_session", {
   title: "Resume Workflow Session",
   description: "Restores a workflow session safely from disk state.json after a system crash, process restart, or session resumption.",
   inputSchema: {
-    session_id: stringType().describe("Session identifier"),
-    state_dir: stringType().optional().describe("State directory override")
+    session_id: exports_external.string().describe("Session identifier"),
+    state_dir: exports_external.string().optional().describe("State directory override")
   }
 }, async ({ session_id, state_dir }) => {
   try {
@@ -27501,23 +28049,23 @@ server.registerTool("item_expand_issue_tree", {
   title: "Expand MECE Issue Tree DAG for Divergent Thinking",
   description: "Constructs and updates a declarative Issue Tree / Hypothesis DAG. Adds branches, scores impact/feasibility, prunes unviable paths with explicit rationales, and marks the selected solution node. Auto-generates Mermaid diagram.",
   inputSchema: {
-    session_id: stringType().describe("Session identifier"),
-    node_id: stringType().describe("Active divergent_thinking workflow node ID"),
-    root_statement: stringType().describe("Core problem statement or hypothesis objective"),
-    nodes: arrayType(objectType({
-      id: stringType().describe("Unique node identifier within the issue tree, e.g. branch_1, hyp_2a"),
-      parent_id: stringType().nullable().describe("Parent node ID, or 'root' if direct branch from root"),
-      type: enumType(["problem", "question", "hypothesis", "solution", "evidence"]).describe("Node semantics"),
-      statement: stringType().describe("Descriptive hypothesis, question, or solution branch"),
-      status: enumType(["EXPLORING", "VALIDATED", "PRUNED", "SELECTED"]).describe("Current status of this branch"),
-      metrics: objectType({
-        impact_score: numberType().min(1).max(10).optional().describe("Impact score from 1-10"),
-        feasibility_score: numberType().min(1).max(10).optional().describe("Feasibility score from 1-10"),
-        evidence_strength: stringType().optional().describe("Qualitative or quantitative evidence strength")
+    session_id: exports_external.string().describe("Session identifier"),
+    node_id: exports_external.string().describe("Active divergent_thinking workflow node ID"),
+    root_statement: exports_external.string().describe("Core problem statement or hypothesis objective"),
+    nodes: exports_external.array(exports_external.object({
+      id: exports_external.string().describe("Unique node identifier within the issue tree, e.g. branch_1, hyp_2a"),
+      parent_id: exports_external.string().nullable().describe("Parent node ID, or 'root' if direct branch from root"),
+      type: exports_external.enum(["problem", "question", "hypothesis", "solution", "evidence"]).describe("Node semantics"),
+      statement: exports_external.string().describe("Descriptive hypothesis, question, or solution branch"),
+      status: exports_external.enum(["EXPLORING", "VALIDATED", "PRUNED", "SELECTED"]).describe("Current status of this branch"),
+      metrics: exports_external.object({
+        impact_score: exports_external.number().min(1).max(10).optional().describe("Impact score from 1-10"),
+        feasibility_score: exports_external.number().min(1).max(10).optional().describe("Feasibility score from 1-10"),
+        evidence_strength: exports_external.string().optional().describe("Qualitative or quantitative evidence strength")
       }).optional(),
-      prune_or_select_rationale: stringType().optional().describe("Mandatory justification when status is PRUNED or SELECTED")
+      prune_or_select_rationale: exports_external.string().optional().describe("Mandatory justification when status is PRUNED or SELECTED")
     })).describe("Issue tree nodes to add or update"),
-    state_dir: stringType().optional().describe("State directory override")
+    state_dir: exports_external.string().optional().describe("State directory override")
   }
 }, async ({ session_id, node_id, root_statement, nodes, state_dir }) => {
   try {
@@ -27545,25 +28093,25 @@ server.registerTool("item_record_decision", {
   title: "Record Forensic Decision & Alter Ego Negotiation Ledger",
   description: "Records an auditable decision point, persona selection, or Alter Ego negotiation (request, loss function alignment check, accepted/rejected/counter_proposed decision, rationale, counter-proposal, and final result). Persists to session state and artifacts/decision_ledger.json.",
   inputSchema: {
-    session_id: stringType().describe("Session identifier"),
-    decision_id: stringType().describe("Unique identifier for this decision event, e.g. dec_model_selection_01"),
-    node_id: stringType().describe("Active workflow node ID where decision was enacted"),
-    decision_type: enumType([
+    session_id: exports_external.string().describe("Session identifier"),
+    decision_id: exports_external.string().describe("Unique identifier for this decision event, e.g. dec_model_selection_01"),
+    node_id: exports_external.string().describe("Active workflow node ID where decision was enacted"),
+    decision_type: exports_external.enum([
       "persona_selection",
       "alterego_proposal",
       "hypothesis_verdict",
       "architecture_tradeoff",
       "checkpoint_ruling"
     ]).describe("Type of decision"),
-    requester: stringType().describe("Requesting agent or actor, e.g. 'BB' or 'Senpai'"),
-    responder: stringType().describe("Responding agent or Alter Ego, e.g. 'Passionlip', 'Violet', 'Kazuradrop'"),
-    request_summary: stringType().describe("Summary of what was requested or proposed"),
-    decision: enumType(["ACCEPTED", "REJECTED", "COUNTER_PROPOSED"]).describe("Decision outcome"),
-    rationale: stringType().describe("Detailed rationale anchored to the responder's loss function or project guardrails"),
-    counter_proposal: stringType().optional().describe("Alternative proposed by the Alter Ego if rejected or modified"),
-    final_result: stringType().describe("Final enacted decision or configuration"),
-    artifact_path: stringType().optional().describe("Associated artifact path if any"),
-    state_dir: stringType().optional().describe("State directory override")
+    requester: exports_external.string().describe("Requesting agent or actor, e.g. 'BB' or 'Senpai'"),
+    responder: exports_external.string().describe("Responding agent or Alter Ego, e.g. 'Passionlip', 'Violet', 'Kazuradrop'"),
+    request_summary: exports_external.string().describe("Summary of what was requested or proposed"),
+    decision: exports_external.enum(["ACCEPTED", "REJECTED", "COUNTER_PROPOSED"]).describe("Decision outcome"),
+    rationale: exports_external.string().describe("Detailed rationale anchored to the responder's loss function or project guardrails"),
+    counter_proposal: exports_external.string().optional().describe("Alternative proposed by the Alter Ego if rejected or modified"),
+    final_result: exports_external.string().describe("Final enacted decision or configuration"),
+    artifact_path: exports_external.string().optional().describe("Associated artifact path if any"),
+    state_dir: exports_external.string().optional().describe("State directory override")
   }
 }, async ({
   session_id,
@@ -27581,7 +28129,7 @@ server.registerTool("item_record_decision", {
   state_dir
 }) => {
   try {
-    const record = {
+    const record3 = {
       decision_id,
       node_id,
       timestamp: new Date().toISOString(),
@@ -27595,10 +28143,10 @@ server.registerTool("item_record_decision", {
       final_result,
       artifact_path
     };
-    engine.recordDecision(session_id, record, state_dir);
+    engine.recordDecision(session_id, record3, state_dir);
     return {
-      content: [{ type: "text", text: JSON.stringify(record, null, 2) }],
-      structuredContent: record
+      content: [{ type: "text", text: JSON.stringify(record3, null, 2) }],
+      structuredContent: record3
     };
   } catch (err) {
     return {
@@ -27612,7 +28160,7 @@ async function main() {
   await server.connect(transport);
   console.error("Item Construction (\u9053\u5177\u4F5C\u6210) MCP Server listening on stdio");
 }
-main().catch((error) => {
-  console.error("Fatal error in Item Construction MCP server:", error);
+main().catch((error2) => {
+  console.error("Fatal error in Item Construction MCP server:", error2);
   process.exit(1);
 });

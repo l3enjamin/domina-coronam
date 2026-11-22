@@ -1,5 +1,5 @@
 import { describe, expect, test, beforeAll, afterAll } from "bun:test";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "fs";
 import { resolve } from "path";
 import { ExecutionEngine } from "../src/engine/execution-engine";
 import { interpolateTemplate } from "../src/engine/template";
@@ -156,6 +156,12 @@ describe("path safety", () => {
   test("rejects state_dir outside the workspace root", () => {
     expect(() => engine.initSession("sec-outside", SEQ, {}, "/tmp/outside-sec")).toThrow();
   });
+
+  test("rejects symlinked state_dir escaping workspace root", () => {
+    const linkDir = resolve(TEST_DIR, "symlink-escape");
+    symlinkSync("/tmp", linkDir);
+    expect(() => engine.initSession("sec-symlink", SEQ, {}, resolve(linkDir, "evil"))).toThrow();
+  });
 });
 
 describe("state machine integrity", () => {
@@ -237,6 +243,46 @@ describe("parallel branches", () => {
         dirFor(id)
       )
     ).rejects.toThrow();
+
+    engine.claimBranch(id, "branch_b", "agent-2", dirFor(id));
+    await expect(
+      engine.submitResult({ session_id: id, node_id: "node_b", branch_id: "branch_b" }, dirFor(id))
+    ).rejects.toThrow();
+
+    await engine.submitResult(
+      { session_id: id, node_id: "node_b", branch_id: "branch_b", agent_id: "agent-2" },
+      dirFor(id)
+    );
+    expect(engine.loadSession(id, dirFor(id)).cursor.current_node).toBe("review");
+    const approved = engine.approveCheckpoint(id, "review", true, "reviewer", undefined, dirFor(id));
+    expect(approved.status).toBe("COMPLETED");
+  });
+});
+
+describe("issue tree validation", () => {
+  const engine = new ExecutionEngine();
+
+  test("rejects overwriting root or self-parenting", () => {
+    const id = "sec-tree";
+    engine.initSession(id, SEQ, {}, dirFor(id));
+    expect(() =>
+      engine.expandIssueTree(
+        id,
+        "step_1",
+        "Root?",
+        [{ id: "root", parent_id: null, type: "problem", statement: "hijack", status: "EXPLORING" }],
+        dirFor(id)
+      )
+    ).toThrow();
+    expect(() =>
+      engine.expandIssueTree(
+        id,
+        "step_1",
+        "Root?",
+        [{ id: "cycle_a", parent_id: "cycle_a", type: "hypothesis", statement: "loop", status: "EXPLORING" }],
+        dirFor(id)
+      )
+    ).toThrow();
   });
 });
 

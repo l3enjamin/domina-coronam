@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync } from "fs";
+import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync, unlinkSync } from "fs";
 import { resolve } from "path";
 import {
   SessionState,
@@ -14,12 +14,22 @@ import { FileLock } from "./file-lock";
 import { assertSafeSessionId, assertWithin, getWorkspaceRoot, isForbiddenKey } from "../security";
 
 const ISSUE_NODE_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
+let tmpCounter = 0;
 
 /** Write via temp file + rename so a crash can never leave a half-written JSON file. */
 export function atomicWriteFileSync(path: string, data: string): void {
-  const tmp = `${path}.${process.pid}.${Date.now()}.tmp`;
-  writeFileSync(tmp, data, "utf-8");
-  renameSync(tmp, path);
+  const tmp = `${path}.${process.pid}.${Date.now()}.${++tmpCounter}.tmp`;
+  try {
+    writeFileSync(tmp, data, "utf-8");
+    renameSync(tmp, path);
+  } catch (err) {
+    try {
+      if (existsSync(tmp)) unlinkSync(tmp);
+    } catch {
+      // ignore cleanup failure
+    }
+    throw err;
+  }
 }
 
 export class StateManager {
@@ -228,14 +238,14 @@ export class StateManager {
       ...nodesToAdd.map(n => n.id)
     ]);
     for (const n of nodesToAdd) {
-      if (!ISSUE_NODE_ID_PATTERN.test(n.id) || isForbiddenKey(n.id)) {
-        throw new Error(`Invalid issue tree node id '${n.id}': use letters, digits, '_' or '-'.`);
+      if (n.id === "root" || !ISSUE_NODE_ID_PATTERN.test(n.id) || isForbiddenKey(n.id)) {
+        throw new Error(`Invalid issue tree node id '${n.id}': use letters, digits, '_' or '-' (and not 'root').`);
       }
       if ((n.status === "PRUNED" || n.status === "SELECTED") && !n.prune_or_select_rationale?.trim()) {
         throw new Error(`Issue tree node '${n.id}' is ${n.status} but has no prune_or_select_rationale.`);
       }
-      if (n.parent_id !== null && n.parent_id !== undefined && !knownIds.has(n.parent_id)) {
-        throw new Error(`Issue tree node '${n.id}' references unknown parent '${n.parent_id}'.`);
+      if (n.parent_id === n.id || (n.parent_id !== null && n.parent_id !== undefined && !knownIds.has(n.parent_id))) {
+        throw new Error(`Issue tree node '${n.id}' references invalid or unknown parent '${n.parent_id}'.`);
       }
     }
 

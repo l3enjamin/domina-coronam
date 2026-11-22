@@ -73,9 +73,6 @@ export class ExecutionEngine {
         throw new Error(`Branch '${branchId}' does not exist in session '${sessionId}'.`);
       }
       targetNodeId = branch.cursor.current_node;
-      if (agentId && !branch.agent_id) {
-        branch.agent_id = agentId;
-      }
       if (!targetNodeId || targetNodeId === "COMPLETED") {
         // A finished branch must never mark the whole session as completed.
         return {
@@ -84,6 +81,9 @@ export class ExecutionEngine {
           branch_id: branchId,
           summary: `Branch '${branchId}' has completed all of its steps.`
         };
+      }
+      if (agentId && !branch.agent_id) {
+        branch.agent_id = agentId;
       }
     } else {
       targetNodeId = state.cursor.current_node;
@@ -178,8 +178,8 @@ export class ExecutionEngine {
       if (!branch) {
         throw new Error(`Branch '${submission.branch_id}' does not exist in session '${submission.session_id}'.`);
       }
-      if (branch.agent_id && submission.agent_id && branch.agent_id !== submission.agent_id) {
-        throw new Error(`Branch '${submission.branch_id}' is claimed by '${branch.agent_id}', not '${submission.agent_id}'.`);
+      if (branch.agent_id && branch.agent_id !== submission.agent_id) {
+        throw new Error(`Branch '${submission.branch_id}' is claimed by '${branch.agent_id}', not '${submission.agent_id ?? "unidentified"}'.`);
       }
       activeNodeId = branch.cursor.current_node;
     } else {
@@ -253,6 +253,16 @@ export class ExecutionEngine {
           branch.status = "COMPLETED";
           branch.cursor.status = "COMPLETED";
           branch.cursor.current_node = null;
+
+          const parentNode = workflow.nodes[branch.parent_node];
+          const siblingIds = Object.keys(parentNode?.branches ?? {});
+          if (
+            state.cursor.current_node === branch.parent_node &&
+            siblingIds.length > 0 &&
+            siblingIds.every(id => state.branches[id]?.status === "COMPLETED")
+          ) {
+            state.cursor.current_node = branch.join_node || parentNode?.on_success || "COMPLETED";
+          }
         } else {
           branch.cursor.current_node = nextNode;
         }
