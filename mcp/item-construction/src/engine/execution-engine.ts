@@ -1,14 +1,18 @@
 import {
-  WorkflowDefinition,
   SessionState,
   ActionResponse,
   StepSubmission,
   GateResult,
-  ExecutionContext
+  ExecutionContext,
+  BranchState
 } from "../types";
 import { parseWorkflowScaffold } from "../scaffold/parser";
 import { StateManager } from "../state/state-manager";
 import { defaultRegistry, NodeHandlerRegistry } from "./registry";
+import { isForbiddenKey } from "../security";
+
+const MAX_AUTO_TRANSITIONS = 50;
+const AUTO_ONLY_NODE_TYPES = new Set(["parallel_execution", "differential_track"]);
 
 export class ExecutionEngine {
   private stateManager: StateManager;
@@ -45,8 +49,15 @@ export class ExecutionEngine {
     sessionId: string,
     branchId?: string,
     agentId?: string,
-    customDir?: string
+    customDir?: string,
+    depth = 0
   ): Promise<ActionResponse> {
+    if (depth > MAX_AUTO_TRANSITIONS) {
+      throw new Error(
+        `Exceeded ${MAX_AUTO_TRANSITIONS} automatic transitions in session '${sessionId}'; the workflow probably contains a cycle of differential_track nodes.`
+      );
+    }
+
     const state = this.stateManager.loadState(sessionId, customDir);
     const workflow = parseWorkflowScaffold(state.scaffold_path);
     const context: ExecutionContext = {
@@ -54,31 +65,40 @@ export class ExecutionEngine {
       variables: state.variables
     };
 
-    // Determine target node & cursor
     let targetNodeId: string | null = null;
-    let targetCursor = state.cursor;
 
-    if (branchId && state.branches[branchId]) {
-      targetCursor = state.branches[branchId].cursor;
-      targetNodeId = targetCursor.current_node;
-      if (agentId) {
-        state.branches[branchId].agent_id = agentId;
+    if (branchId) {
+      const branch = state.branches[branchId];
+      if (!branch) {
+        throw new Error(`Branch '${branchId}' does not exist in session '${sessionId}'.`);
+      }
+      targetNodeId = branch.cursor.current_node;
+      if (agentId && !branch.agent_id) {
+        branch.agent_id = agentId;
+      }
+      if (!targetNodeId || targetNodeId === "COMPLETED") {
+        // A finished branch must never mark the whole session as completed.
+        return {
+          type: "completed",
+          session_id: sessionId,
+          branch_id: branchId,
+          summary: `Branch '${branchId}' has completed all of its steps.`
+        };
       }
     } else {
       targetNodeId = state.cursor.current_node;
       if (agentId) {
         state.cursor.agent_id = agentId;
       }
-    }
-
-    if (!targetNodeId || targetNodeId === "COMPLETED") {
-      state.status = "COMPLETED";
-      this.stateManager.saveState(state);
-      return {
-        type: "completed",
-        session_id: sessionId,
-        summary: `Workflow '${state.workflow_name}' has completed all steps.`
-      };
+      if (!targetNodeId || targetNodeId === "COMPLETED") {
+        state.status = "COMPLETED";
+        this.stateManager.saveState(state);
+        return {
+          type: "completed",
+          session_id: sessionId,
+          summary: `Workflow '${state.workflow_name}' has completed all steps.`
+        };
+      }
     }
 
     const node = workflow.nodes[targetNodeId];
@@ -100,7 +120,7 @@ export class ExecutionEngine {
         { autoTransitionTo: evalResult.transition }
       );
 
-      if (branchId && state.branches[branchId]) {
+      if (branchId) {
         state.branches[branchId].cursor.current_node = evalResult.transition;
       } else {
         state.cursor.current_node = evalResult.transition;
@@ -108,7 +128,7 @@ export class ExecutionEngine {
 
       this.stateManager.saveState(state);
       // Recursively step to next action
-      return this.getNextAction(sessionId, branchId, agentId, customDir);
+      return this.getNextAction(sessionId, branchId, agentId, customDir, depth + 1);
     }
 
     if (evalResult.actionResponse) {
@@ -137,43 +157,81 @@ export class ExecutionEngine {
     customDir?: string
   ): Promise<{ gateResult: GateResult; nextAction?: ActionResponse }> {
     const state = this.stateManager.loadState(submission.session_id, customDir);
+    if (state.status === "COMPLETED") {
+      throw new Error(`Session '${submission.session_id}' is already completed.`);
+    }
+
     const workflow = parseWorkflowScaffold(state.scaffold_path);
     const node = workflow.nodes[submission.node_id];
 
     if (!node) {
       throw new Error(`Node '${submission.node_id}' not found in workflow.`);
     }
-
-    const context: ExecutionContext = {
-      cwd: state.config.state_dir,
-      variables: { ...state.variables, ...submission.params }
-    };
-
-    // Store submitted parameters into session variables
-    if (submission.params) {
-      Object.assign(state.variables, submission.params);
+    if (AUTO_ONLY_NODE_TYPES.has(node.type)) {
+      throw new Error(`Node '${node.id}' is of type '${node.type}', which is evaluated automatically and cannot be submitted.`);
     }
 
-    // Store submitted artifacts
-    if (submission.artifacts) {
-      for (const art of submission.artifacts) {
-        this.stateManager.recordArtifact(
-          state,
-          submission.node_id,
-          art.id,
-          art.type,
-          art.path,
-          art.value,
-          submission.branch_id,
-          submission.agent_id
+    // The submission must target the node the cursor is actually on.
+    let activeNodeId: string | null;
+    if (submission.branch_id) {
+      const branch = state.branches[submission.branch_id];
+      if (!branch) {
+        throw new Error(`Branch '${submission.branch_id}' does not exist in session '${submission.session_id}'.`);
+      }
+      if (branch.agent_id && submission.agent_id && branch.agent_id !== submission.agent_id) {
+        throw new Error(`Branch '${submission.branch_id}' is claimed by '${branch.agent_id}', not '${submission.agent_id}'.`);
+      }
+      activeNodeId = branch.cursor.current_node;
+    } else {
+      activeNodeId = state.cursor.current_node;
+    }
+    if (activeNodeId !== submission.node_id) {
+      throw new Error(
+        `Node '${submission.node_id}' is not the active node (active: '${activeNodeId ?? "none"}').`
+      );
+    }
+
+    // Submitted params may add new variables, but may not silently overwrite
+    // existing session variables unless the node declares them in required_params.
+    const params = submission.params ?? {};
+    const declared = new Set((node.required_params ?? []).map(p => p.name));
+    for (const key of Object.keys(params)) {
+      if (isForbiddenKey(key)) {
+        throw new Error(`Parameter name '${key}' is not allowed.`);
+      }
+      if (Object.prototype.hasOwnProperty.call(state.variables, key) && !declared.has(key)) {
+        throw new Error(
+          `Parameter '${key}' already exists as a session variable and is not declared in required_params of node '${node.id}'.`
         );
       }
     }
+
+    const context: ExecutionContext = {
+      cwd: state.config.state_dir,
+      variables: { ...state.variables, ...params }
+    };
 
     const handler = this.registry.get(node.type);
     const gateResult = await handler.validateGate(node, submission, state, context);
 
     if (gateResult.passed) {
+      // Only commit params and artifacts once the gate has passed.
+      Object.assign(state.variables, params);
+      if (submission.artifacts) {
+        for (const art of submission.artifacts) {
+          this.stateManager.recordArtifact(
+            state,
+            submission.node_id,
+            art.id,
+            art.type,
+            art.path,
+            art.value,
+            submission.branch_id,
+            submission.agent_id
+          );
+        }
+      }
+
       this.stateManager.recordExecution(
         state,
         submission.node_id,
@@ -186,13 +244,17 @@ export class ExecutionEngine {
       // Advance cursor
       const nextNode = node.on_success || "COMPLETED";
 
-      if (submission.branch_id && state.branches[submission.branch_id]) {
+      if (submission.branch_id) {
+        const branch = state.branches[submission.branch_id];
+        if (!branch.agent_id && submission.agent_id) {
+          branch.agent_id = submission.agent_id;
+        }
         if (nextNode === "BRANCH_COMPLETE" || nextNode === "COMPLETED") {
-          state.branches[submission.branch_id].status = "COMPLETED";
-          state.branches[submission.branch_id].cursor.status = "COMPLETED";
-          state.branches[submission.branch_id].cursor.current_node = null;
+          branch.status = "COMPLETED";
+          branch.cursor.status = "COMPLETED";
+          branch.cursor.current_node = null;
         } else {
-          state.branches[submission.branch_id].cursor.current_node = nextNode;
+          branch.cursor.current_node = nextNode;
         }
       } else {
         state.cursor.current_node = nextNode;
@@ -236,17 +298,36 @@ export class ExecutionEngine {
     customDir?: string
   ): SessionState {
     const state = this.stateManager.loadState(sessionId, customDir);
-    this.stateManager.recordApproval(state, checkpointId, approved, approvedBy, notes);
+    if (state.status === "COMPLETED") {
+      throw new Error(`Session '${sessionId}' is already completed.`);
+    }
 
     const workflow = parseWorkflowScaffold(state.scaffold_path);
     const node = workflow.nodes[checkpointId];
+    if (!node || node.type !== "checkpoint") {
+      throw new Error(`'${checkpointId}' is not a checkpoint node in this workflow.`);
+    }
+    if (state.cursor.current_node !== checkpointId) {
+      throw new Error(
+        `Checkpoint '${checkpointId}' is not the active node (active: '${state.cursor.current_node ?? "none"}').`
+      );
+    }
 
-    if (node) {
-      const nextNode = approved ? (node.on_approval || node.on_success || "COMPLETED") : (node.on_rejection || node.on_failure || checkpointId);
-      state.cursor.current_node = nextNode;
-      if (nextNode === "COMPLETED") {
-        state.status = "COMPLETED";
-      }
+    const pending = (node.requires_branches || []).filter(
+      bId => state.branches[bId]?.status !== "COMPLETED"
+    );
+    if (pending.length > 0) {
+      throw new Error(`Checkpoint '${checkpointId}' is still waiting for branches: ${pending.join(", ")}.`);
+    }
+
+    this.stateManager.recordApproval(state, checkpointId, approved, approvedBy, notes);
+
+    const nextNode = approved
+      ? (node.on_approval || node.on_success || "COMPLETED")
+      : (node.on_rejection || node.on_failure || checkpointId);
+    state.cursor.current_node = nextNode;
+    if (nextNode === "COMPLETED") {
+      state.status = "COMPLETED";
     }
 
     this.stateManager.saveState(state);
@@ -263,6 +344,12 @@ export class ExecutionEngine {
     const branch = state.branches[branchId];
     if (!branch) {
       throw new Error(`Branch '${branchId}' does not exist in session '${sessionId}'.`);
+    }
+    if (branch.status === "COMPLETED") {
+      throw new Error(`Branch '${branchId}' is already completed.`);
+    }
+    if (branch.agent_id && branch.agent_id !== agentId) {
+      throw new Error(`Branch '${branchId}' is already claimed by '${branch.agent_id}'.`);
     }
 
     branch.agent_id = agentId;

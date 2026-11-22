@@ -11,14 +11,20 @@ export function checkScriptValidation(
     return { passed: false, status: "FAIL", reason: "Missing script command in script_validation gate definition" };
   }
 
-  const scriptCmd = interpolateTemplate(rawScript, context.variables);
+  let scriptCmd: string;
+  try {
+    scriptCmd = interpolateTemplate(rawScript, context.variables, { shell: true, strict: true });
+  } catch (err: any) {
+    return { passed: false, status: "FAIL", reason: `Script validation rejected: ${err.message || String(err)}` };
+  }
 
   try {
     const stdout = execSync(scriptCmd, {
       cwd: context.cwd,
       encoding: "utf-8",
       stdio: ["ignore", "pipe", "pipe"],
-      timeout: 60000
+      timeout: 60000,
+      maxBuffer: 1024 * 1024
     }).trim();
 
     return { passed: true, status: "PASS", details: { output: stdout } };

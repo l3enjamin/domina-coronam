@@ -1,8 +1,7 @@
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "fs";
-import { resolve, dirname, join } from "path";
+import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync } from "fs";
+import { resolve } from "path";
 import {
   SessionState,
-  SessionConfig,
   WorkflowDefinition,
   NodeExecutionRecord,
   ArtifactRecord,
@@ -12,17 +11,28 @@ import {
   DecisionRecord
 } from "../types";
 import { FileLock } from "./file-lock";
+import { assertSafeSessionId, assertWithin, getWorkspaceRoot, isForbiddenKey } from "../security";
+
+const ISSUE_NODE_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
+
+/** Write via temp file + rename so a crash can never leave a half-written JSON file. */
+export function atomicWriteFileSync(path: string, data: string): void {
+  const tmp = `${path}.${process.pid}.${Date.now()}.tmp`;
+  writeFileSync(tmp, data, "utf-8");
+  renameSync(tmp, path);
+}
 
 export class StateManager {
   private baseDir: string;
 
   constructor(baseDir?: string) {
-    // Default to .agents/items/ in current workspace
-    this.baseDir = baseDir || resolve(process.cwd(), ".agents/items");
+    // Default to .agents/items/ in the workspace root
+    this.baseDir = baseDir || resolve(getWorkspaceRoot(), ".agents/items");
   }
 
   getDirForSession(sessionId: string, customDir?: string): string {
-    if (customDir) return resolve(customDir);
+    assertSafeSessionId(sessionId);
+    if (customDir) return assertWithin(getWorkspaceRoot(), customDir, "state_dir");
     return resolve(this.baseDir, sessionId);
   }
 
@@ -127,7 +137,7 @@ export class StateManager {
       state.version += 1;
       state.updated_at = new Date().toISOString();
 
-      writeFileSync(statePath, JSON.stringify(state, null, 2), "utf-8");
+      atomicWriteFileSync(statePath, JSON.stringify(state, null, 2));
     } finally {
       lock.release();
     }
@@ -203,7 +213,7 @@ export class StateManager {
     const artifactsDir = resolve(state.config.state_dir, "artifacts");
     mkdirSync(artifactsDir, { recursive: true });
     const ledgerPath = resolve(artifactsDir, "decision_ledger.json");
-    writeFileSync(ledgerPath, JSON.stringify(state.decisions, null, 2), "utf-8");
+    atomicWriteFileSync(ledgerPath, JSON.stringify(state.decisions, null, 2));
   }
 
   expandIssueTree(
@@ -212,6 +222,23 @@ export class StateManager {
     rootStatement: string,
     nodesToAdd: IssueTreeNode[]
   ): IssueTreeState {
+    const knownIds = new Set<string>([
+      "root",
+      ...Object.keys(state.issue_trees[nodeId]?.nodes ?? {}),
+      ...nodesToAdd.map(n => n.id)
+    ]);
+    for (const n of nodesToAdd) {
+      if (!ISSUE_NODE_ID_PATTERN.test(n.id) || isForbiddenKey(n.id)) {
+        throw new Error(`Invalid issue tree node id '${n.id}': use letters, digits, '_' or '-'.`);
+      }
+      if ((n.status === "PRUNED" || n.status === "SELECTED") && !n.prune_or_select_rationale?.trim()) {
+        throw new Error(`Issue tree node '${n.id}' is ${n.status} but has no prune_or_select_rationale.`);
+      }
+      if (n.parent_id !== null && n.parent_id !== undefined && !knownIds.has(n.parent_id)) {
+        throw new Error(`Issue tree node '${n.id}' references unknown parent '${n.parent_id}'.`);
+      }
+    }
+
     let tree = state.issue_trees[nodeId];
     if (!tree) {
       const rootId = "root";
@@ -252,15 +279,13 @@ export class StateManager {
     // Save to artifacts
     const artifactsDir = resolve(state.config.state_dir, "artifacts");
     mkdirSync(artifactsDir, { recursive: true });
-    writeFileSync(
+    atomicWriteFileSync(
       resolve(artifactsDir, `issue_tree_${nodeId}.json`),
-      JSON.stringify(tree, null, 2),
-      "utf-8"
+      JSON.stringify(tree, null, 2)
     );
-    writeFileSync(
+    atomicWriteFileSync(
       resolve(artifactsDir, `issue_tree_${nodeId}.mmd`),
-      tree.mermaid_diagram,
-      "utf-8"
+      tree.mermaid_diagram
     );
 
     return tree;
