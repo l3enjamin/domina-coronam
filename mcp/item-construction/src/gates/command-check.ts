@@ -11,14 +11,20 @@ export function checkCommand(
     return { passed: false, status: "FAIL", reason: "Missing command in command_check gate definition" };
   }
 
-  const command = interpolateTemplate(rawCommand, context.variables);
+  let command: string;
+  try {
+    command = interpolateTemplate(rawCommand, context.variables, { shell: true, strict: true });
+  } catch (err: any) {
+    return { passed: false, status: "FAIL", reason: `Command check rejected: ${err.message || String(err)}` };
+  }
 
   try {
     const stdout = execSync(command, {
       cwd: context.cwd,
       encoding: "utf-8",
       stdio: ["ignore", "pipe", "pipe"],
-      timeout: 30000
+      timeout: 30000,
+      maxBuffer: 1024 * 1024
     }).trim();
 
     if (gate.expect_gte !== undefined) {

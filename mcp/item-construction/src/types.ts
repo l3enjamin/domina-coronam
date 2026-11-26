@@ -240,6 +240,7 @@ export interface ExecutionContext {
 }
 
 export interface StepSubmission {
+  session_id: string;
   node_id: string;
   branch_id?: string;
   agent_id?: string;

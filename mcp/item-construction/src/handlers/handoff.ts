@@ -1,5 +1,5 @@
 import { existsSync } from "fs";
-import { resolve } from "path";
+import { delimiter, resolve } from "path";
 import {
   NodeHandler,
   WorkflowNode,
@@ -12,6 +12,8 @@ import {
 } from "../types";
 import { interpolateTemplate } from "../engine/template";
 
+const SAFE_SKILL_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+
 export class HandoffHandler implements NodeHandler {
   readonly type: NodeType = "handoff";
 
@@ -21,34 +23,35 @@ export class HandoffHandler implements NodeHandler {
     context: ExecutionContext
   ) {
     const rawTarget = node.handoff_target || { skill_name: "unknown-skill" };
+    const vars = { ...state.variables, ...context.variables };
 
-    const skillName = interpolateTemplate(rawTarget.skill_name, {
-      ...state.variables,
-      ...context.variables
-    });
+    const skillName = interpolateTemplate(rawTarget.skill_name, vars);
 
     const handoffArtifact = rawTarget.handoff_artifact
-      ? interpolateTemplate(rawTarget.handoff_artifact, {
-          ...state.variables,
-          ...context.variables
-        })
+      ? interpolateTemplate(rawTarget.handoff_artifact, vars)
       : undefined;
 
     const fallbackInstructions = rawTarget.fallback_instructions
-      ? interpolateTemplate(rawTarget.fallback_instructions, {
-          ...state.variables,
-          ...context.variables
-        })
+      ? interpolateTemplate(rawTarget.fallback_instructions, vars)
       : `Target skill '${skillName}' is not installed in the environment. Please perform the remaining steps manually or inform the user.`;
 
     // Check target workflow existence
-    const potentialPaths = [
-      rawTarget.workflow_path ? resolve(context.cwd, interpolateTemplate(rawTarget.workflow_path, { ...state.variables, ...context.variables })) : null,
-      resolve(process.cwd(), `../Skills/${skillName}/workflow.yaml`),
-      resolve(process.cwd(), `.agents/skills/${skillName}/workflow.yaml`),
-      resolve(process.cwd(), `Skills/${skillName}/workflow.yaml`),
-      resolve("/home/l3enjamin/專案/Machine Learning/Skills", `${skillName}/workflow.yaml`)
-    ].filter((p): p is string => p !== null);
+    const potentialPaths: string[] = [];
+    if (rawTarget.workflow_path) {
+      potentialPaths.push(resolve(context.cwd, interpolateTemplate(rawTarget.workflow_path, vars)));
+    }
+    // Only build skill-name based paths from a name that cannot traverse directories.
+    if (SAFE_SKILL_NAME.test(skillName)) {
+      potentialPaths.push(
+        resolve(process.cwd(), `../Skills/${skillName}/workflow.yaml`),
+        resolve(process.cwd(), `.agents/skills/${skillName}/workflow.yaml`),
+        resolve(process.cwd(), `Skills/${skillName}/workflow.yaml`)
+      );
+      // Extra skill roots are opt-in via ITEM_CONSTRUCTION_SKILLS_DIRS (path-delimiter separated).
+      for (const dir of (process.env.ITEM_CONSTRUCTION_SKILLS_DIRS || "").split(delimiter).filter(Boolean)) {
+        potentialPaths.push(resolve(dir, skillName, "workflow.yaml"));
+      }
+    }
 
     let resolvedWorkflowPath: string | undefined;
     for (const p of potentialPaths) {

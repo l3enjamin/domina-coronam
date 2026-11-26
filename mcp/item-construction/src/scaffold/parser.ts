@@ -26,11 +26,15 @@ export function parseWorkflowScaffold(filePath: string): WorkflowDefinition {
     nodes: {}
   };
 
-  if (!rawData.nodes || typeof rawData.nodes !== "object") {
+  if (!rawData.nodes || typeof rawData.nodes !== "object" || Array.isArray(rawData.nodes)) {
     throw new Error("Workflow scaffold YAML must contain a 'nodes' map.");
   }
 
   for (const [nodeId, nodeData] of Object.entries(rawData.nodes as Record<string, any>)) {
+    if (!nodeData || typeof nodeData !== "object" || Array.isArray(nodeData)) {
+      throw new Error(`Node '${nodeId}' must be a mapping.`);
+    }
+
     const node: WorkflowNode = {
       id: nodeId,
       type: nodeData.type || "action",
@@ -49,7 +53,8 @@ export function parseWorkflowScaffold(filePath: string): WorkflowDefinition {
       review_prompt: nodeData.review_prompt,
       on_approval: nodeData.on_approval,
       on_rejection: nodeData.on_rejection,
-      handoff_target: nodeData.handoff_target
+      handoff_target: nodeData.handoff_target,
+      divergent_thinking: nodeData.divergent_thinking
     };
 
     workflow.nodes[nodeId] = node;

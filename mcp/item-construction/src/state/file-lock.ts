@@ -1,6 +1,12 @@
 import { writeFileSync, readFileSync, existsSync, unlinkSync } from "fs";
 import { resolve } from "path";
 
+const STALE_LOCK_MS = 10000;
+
+function sleepSync(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
 /**
  * Basic file-level advisory lock helper for state writes.
  */
@@ -13,30 +19,37 @@ export class FileLock {
 
   acquire(timeoutMs = 5000): void {
     const start = Date.now();
-    while (existsSync(this.lockPath)) {
+    let brokeStale = false;
+    for (;;) {
+      try {
+        writeFileSync(this.lockPath, String(Date.now()), { flag: "wx" });
+        return;
+      } catch (err: any) {
+        if (err?.code !== "EEXIST") throw err;
+      }
+
       if (Date.now() - start > timeoutMs) {
-        // Break stale lock if expired (older than 10s)
-        try {
-          const lockTime = parseInt(readFileSync(this.lockPath, "utf-8"), 10);
-          if (Date.now() - lockTime > 10000) {
+        if (!brokeStale && this.isStale()) {
+          brokeStale = true;
+          try {
             unlinkSync(this.lockPath);
-            break;
+          } catch (err: any) {
+            if (err?.code !== "ENOENT") throw err;
           }
-        } catch {
-          // ignore
+          continue;
         }
         throw new Error(`Timeout acquiring lock for state file at ${this.lockPath}`);
       }
-      // Sleep 50ms synchronously
-      const end = Date.now() + 50;
-      while (Date.now() < end) {}
+      sleepSync(50);
     }
+  }
 
+  private isStale(): boolean {
     try {
-      writeFileSync(this.lockPath, String(Date.now()), { flag: "wx" });
+      const lockTime = parseInt(readFileSync(this.lockPath, "utf-8"), 10);
+      return Number.isFinite(lockTime) && Date.now() - lockTime > STALE_LOCK_MS;
     } catch {
-      // Retry once if race condition
-      this.acquire(timeoutMs);
+      return false;
     }
   }
 
