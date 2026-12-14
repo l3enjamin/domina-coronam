@@ -1,10 +1,10 @@
 name: aurea-poculum
-version: "1.0.0"
+version: "2.0.0"
 initial_node: 01_intake_raw_desires
 
 complexity_threshold:
   layers: 4
-  nodes: 9
+  nodes: 16
 
 variables:
   project_vision: ""
@@ -15,7 +15,7 @@ nodes:
     type: action
     title: "Intake Raw Desires into the Corrupted Grail"
     brief:
-      purpose: "Collect raw, uninhibited user stories, greedy feature requests, and impudent system ambitions without filtering or premature optimization. Premature filtering causes hidden requirements and unvoiced user dissatisfaction."
+      purpose: "Collect raw, uninhibited user stories, greedy feature requests, and impudent system ambitions without filtering or premature optimization."
       input_from: "User request, problem statement, or product vision document"
       input_standard: "Unfiltered natural language desires or feature wishlists"
       output_artifacts:
@@ -40,119 +40,84 @@ nodes:
     gate:
       type: file_exists
       path: "artifacts/raw_desires.json"
-    on_success: 02_map_operational_reality
+    on_success: 02_micro_reality_and_triage
 
-  02_map_operational_reality:
+  02_micro_reality_and_triage:
     type: action
-    title: "Map Operational Reality & Hardware Constraints"
+    title: "Micro Operational Reality & Traffic-Light Triage"
     brief:
-      purpose: "Subject the raw desires to ruthless real-world constraints: hardware limitations (VRAM, CPU, RAM), network latency, security barriers, and financial budgets. Omitting operational reality causes unfeasible architectures."
+      purpose: "Ground raw desires in physical constraints and run ONE clean-context memory-partition triage to determine GREEN/YELLOW/RED scaling without upfront bloat."
       input_from: "01_intake_raw_desires (artifacts/raw_desires.json)"
       input_standard: "Valid artifacts/raw_desires.json"
       output_artifacts:
         - "artifacts/operational_reality.md"
+        - "artifacts/triage_verdict.json"
       success_criteria:
-        - "operational_reality.md details hardware budgets, network topologies, latency bounds, and failure modes"
+        - "operational_reality.md details hardware budgets, network bounds, and failure modes"
+        - "triage_verdict.json sets signal to GREEN, YELLOW, or RED using memory-partition tripwires"
       effort_budget: "~1 A4 page context (~500 tokens)"
     prompt: |
-      Analyze the physical and operational environment:
-      1. Hardware constraints: Available VRAM, compute cores, storage I/O, memory footprint.
-      2. Infrastructure constraints: Network topology, offline capabilities, bandwidth caps.
-      3. Security & Compliance: Permission bounds, sandboxing, data privacy.
-      Save to artifacts/operational_reality.md.
+      1. Ground desires in physical reality (VRAM, compute, network, security) and save to artifacts/operational_reality.md.
+      2. Spawn ONE clean-context read-only subagent (pointer-only: artifacts/raw_desires.json and artifacts/operational_reality.md; zero parent history) using ../memory-partition/references/partition-rubric.md.
+      3. Write the traffic-light verdict (signal: GREEN | YELLOW | RED) to artifacts/triage_verdict.json.
     required_artifacts:
       - id: operational_reality
         type: file
         path: "artifacts/operational_reality.md"
+      - id: triage_verdict
+        type: file
+        path: "artifacts/triage_verdict.json"
     gate:
       type: file_exists
-      path: "artifacts/operational_reality.md"
-    on_success: 03_divergent_issue_tree_decomposition
+      path: "artifacts/triage_verdict.json"
+    on_success: 03_traffic_light_router
 
-  03_divergent_issue_tree_decomposition:
-    type: divergent_thinking
-    title: "Divergent Issue Tree Decomposition (MECE Hypothesis DAG)"
-    brief:
-      purpose: "Deconstruct the core problem space into an MECE issue tree using item_expand_issue_tree. LLMs greedily pick nearest solution tokens; this forces systematic multi-branch exploration, pruning invalid branches with explicit rationale, and exporting visual Mermaid DAGs for forensic human review."
-      input_from: "01_intake_raw_desires and 02_map_operational_reality"
-      input_standard: "Valid raw_desires.json and operational_reality.md"
-      output_artifacts:
-        - "artifacts/issue_tree.json"
-        - "artifacts/issue_tree.mmd"
-      success_criteria:
-        - "artifacts/issue_tree.json contains root question, >= 3 first-order branches, MECE validation, and selected branch"
-        - "artifacts/issue_tree.mmd renders a valid Mermaid flowchart"
-      effort_budget: "~1 A4 page context (~500 tokens)"
-    prompt: |
-      Invoke the `item_expand_issue_tree` tool:
-      1. Root Question: Formulate the core architectural bottleneck or value proposition.
-      2. Branches: Expand MECE mutually exclusive, collectively exhaustive sub-hypotheses.
-      3. Pruning: Mark unviable branches with explicit physical/logical rationale.
-      4. Selection: Confirm the winning architecture branch.
-      Output artifacts/issue_tree.json and artifacts/issue_tree.mmd.
-    required_artifacts:
-      - id: issue_tree
-        type: file
-        path: "artifacts/issue_tree.json"
-      - id: issue_tree_mmd
-        type: file
-        path: "artifacts/issue_tree.mmd"
-    gate:
-      type: file_exists
-      path: "artifacts/issue_tree.json"
-    on_success: 04_model_personas_and_pressing_questions
+  03_traffic_light_router:
+    type: differential_track
+    title: "Traffic-Light Dynamic Scaling Router"
+    conditions:
+      - name: green_micro_fast_track
+        check:
+          type: json_field
+          file: "artifacts/triage_verdict.json"
+          field: "signal"
+          operator: "eq"
+          value: "GREEN"
+        next: 04_green_fast_track
+      - name: yellow_standard_fanout
+        check:
+          type: json_field
+          file: "artifacts/triage_verdict.json"
+          field: "signal"
+          operator: "eq"
+          value: "YELLOW"
+        next: 10_standard_parallel_fanout
+      - name: red_deep_swarm_fanout
+        check:
+          type: json_field
+          file: "artifacts/triage_verdict.json"
+          field: "signal"
+          operator: "eq"
+          value: "RED"
+        next: 20_deep_swarm_fanout
+      - name: default_standard
+        default: true
+        next: 10_standard_parallel_fanout
 
-  04_model_personas_and_pressing_questions:
+  04_green_fast_track:
     type: action
-    title: "Model Persona Archetypes & Pressing Questions"
+    title: "Green Tier: Lightweight Metric Grammar"
     brief:
-      purpose: "Extract distinct persona archetypes (e.g. Systems Operator, End User, Domain Specialist) and formulate their Pressing Questions (core tensions, anxieties, and non-negotiables) as documented in design-thinking-doctrine.md."
-      input_from: "03_divergent_issue_tree_decomposition"
-      input_standard: "Valid artifacts/issue_tree.json"
-      output_artifacts:
-        - "artifacts/persona_models.json"
-      success_criteria:
-        - "persona_models.json details >= 2 distinct personas, each with pressing_questions array and friction_points"
-      effort_budget: "~1 A4 page context (~500 tokens)"
-    prompt: |
-      Model the target personas based on the selected issue tree branches:
-      1. For each persona: Persona ID, archetype, core role, operational reality.
-      2. Pressing Questions: What keeps them awake? What failure mode do they fear most?
-      3. Save structured JSON to artifacts/persona_models.json.
-    required_artifacts:
-      - id: persona_models
-        type: file
-        path: "artifacts/persona_models.json"
-    gate:
-      type: file_exists
-      path: "artifacts/persona_models.json"
-    on_success: 05_standardize_metric_grammar
-
-  05_standardize_metric_grammar:
-    type: action
-    title: "Standardize Metric Grammar & Validation Triples"
-    brief:
-      purpose: "Translate subjective quality aspirations into standardized Metric Grammar tuples: (metric_name, comparison_operator, threshold_value, evaluation_window). Subjective acceptance criteria lead to unfalsifiable assertions and untestable implementations."
-      input_from: "04_model_personas_and_pressing_questions"
-      input_standard: "Valid persona_models.json"
+      purpose: "For low-risk GREEN tasks, emit compact Metric Grammar acceptance criteria without heavy multi-branch fan-out."
+      input_from: "02_micro_reality_and_triage"
       output_artifacts:
         - "artifacts/metric_grammar.json"
       success_criteria:
-        - "metric_grammar.json contains array of metric objects each possessing: metric_name, operator, threshold, unit, evaluation_window"
-      effort_budget: "~1 A4 page context (~500 tokens)"
+        - "metric_grammar.json contains valid metric tuples"
+      effort_budget: "~300 tokens"
     prompt: |
-      Convert all persona satisfaction criteria and performance targets into Metric Grammar:
-      [
-        {
-          "id": "METRIC-001",
-          "metric_name": "p95_inference_latency",
-          "operator": "<=",
-          "threshold": 150,
-          "unit": "ms",
-          "evaluation_window": "1000 consecutive requests"
-        }
-      ]
-      Save to artifacts/metric_grammar.json.
+      Signal is GREEN. Convert core acceptance criteria into Metric Grammar tuples
+      (metric_name, operator, threshold, unit, evaluation_window) and save to artifacts/metric_grammar.json.
     required_artifacts:
       - id: metric_grammar
         type: file
@@ -160,52 +125,81 @@ nodes:
     gate:
       type: file_exists
       path: "artifacts/metric_grammar.json"
-    on_success: 06_build_mathematical_implementation_catalog
+    on_success: 08_dual_custody_alterego_audit
 
-  06_build_mathematical_implementation_catalog:
-    type: action
-    title: "Build Mathematical Implementation Catalog"
+  10_standard_parallel_fanout:
+    type: parallel_execution
+    title: "Yellow Tier: Standard 2-Branch Fan-Out"
+    branches:
+      issue_tree_branch:
+        first_node: 11_standard_issue_tree
+      persona_metric_branch:
+        first_node: 12_standard_persona_metrics
+    join: 13_standard_fanin_synthesis
+
+  11_standard_issue_tree:
+    type: divergent_thinking
+    title: "Divergent Issue Tree Decomposition (MECE DAG)"
     brief:
-      purpose: "Formulate concrete mathematical loss functions, optimization bounds, algorithmic complexities, and capacity equations for the requirements catalog."
-      input_from: "05_standardize_metric_grammar"
-      input_standard: "Valid metric_grammar.json"
+      purpose: "Deconstruct the problem into a MECE issue tree using item_expand_issue_tree to prevent greedy token selection."
+      input_from: "artifacts/raw_desires.json and artifacts/operational_reality.md"
       output_artifacts:
-        - "artifacts/mathematical_catalog.md"
+        - "artifacts/issue_tree.json"
+        - "artifacts/issue_tree.mmd"
       success_criteria:
-        - "mathematical_catalog.md contains explicit LaTeX formulas, complexity bounds (O(N)), and loss formulations"
-      effort_budget: "~1 A4 page context (~500 tokens)"
+        - "artifacts/issue_tree.json has >= 3 MECE branches, pruned rationales, and selected branch"
+      effort_budget: "~500 tokens"
     prompt: |
-      Draft artifacts/mathematical_catalog.md:
-      1. Objective Loss Functions: Define mathematical optimization objectives.
-      2. Algorithmic Complexity: Time and space upper bounds.
-      3. Capacity & Scaling Models: Formulaic limits based on physical constraints.
+      Invoke `item_expand_issue_tree` to build a MECE hypothesis DAG, prune unviable paths, and select the winning branch.
     required_artifacts:
-      - id: mathematical_catalog
+      - id: issue_tree
         type: file
-        path: "artifacts/mathematical_catalog.md"
+        path: "artifacts/issue_tree.json"
     gate:
       type: file_exists
-      path: "artifacts/mathematical_catalog.md"
-    on_success: 07_partition_multi_horizon_architecture
+      path: "artifacts/issue_tree.json"
+    on_success: COMPLETED
 
-  07_partition_multi_horizon_architecture:
+  12_standard_persona_metrics:
     type: action
-    title: "Partition Multi-Horizon Architecture Roadmap"
+    title: "Persona Pressing Questions & Metric Grammar"
     brief:
-      purpose: "Partition the distilled requirements and technical components across three horizons: H1 (Foundational / MVP), H2 (Expansion / Automation), and H3 (Aspirational / Advanced Frontiers)."
-      input_from: "06_build_mathematical_implementation_catalog"
-      input_standard: "Valid mathematical_catalog.md and metric_grammar.json"
+      purpose: "Model target personas and standardize acceptance criteria into Metric Grammar tuples in parallel with issue tree expansion."
+      input_from: "artifacts/raw_desires.json and artifacts/operational_reality.md"
+      output_artifacts:
+        - "artifacts/persona_models.json"
+        - "artifacts/metric_grammar.json"
+      success_criteria:
+        - "persona_models.json and metric_grammar.json are valid"
+      effort_budget: "~500 tokens"
+    prompt: |
+      Model >= 2 personas with pressing_questions in artifacts/persona_models.json and standardize Metric Grammar tuples in artifacts/metric_grammar.json.
+    required_artifacts:
+      - id: persona_models
+        type: file
+        path: "artifacts/persona_models.json"
+      - id: metric_grammar_std
+        type: file
+        path: "artifacts/metric_grammar.json"
+    gate:
+      type: file_exists
+      path: "artifacts/metric_grammar.json"
+    on_success: COMPLETED
+
+  13_standard_fanin_synthesis:
+    type: action
+    title: "Standard Tier Direct Fan-In Synthesis"
+    brief:
+      purpose: "Converge 2-branch outputs directly (no Synthesizer needed below 3 branches) and partition H1/H2/H3 horizons."
+      input_from: "11_standard_issue_tree and 12_standard_persona_metrics"
       output_artifacts:
         - "artifacts/architecture_horizons.json"
       success_criteria:
-        - "architecture_horizons.json partitions features into h1_core, h2_expansion, and h3_aspirational with clear milestone criteria"
-      effort_budget: "~1 A4 page context (~500 tokens)"
+        - "architecture_horizons.json partitions features into h1_core, h2_expansion, h3_aspirational"
+      effort_budget: "~400 tokens"
     prompt: |
-      Structure the architecture roadmap across horizons:
-      - Horizon 1 (Core / MVP): Immediate critical path, zero bloat, hard requirements.
-      - Horizon 2 (Expansion): Automated workflows, secondary persona optimizations.
-      - Horizon 3 (Aspirational Frontiers): Deep ML fine-tuning, complex agent swarms.
-      Save to artifacts/architecture_horizons.json.
+      Synthesize issue_tree.json, persona_models.json, and metric_grammar.json into artifacts/architecture_horizons.json (h1_core, h2_expansion, h3_aspirational).
+      If an unresolvable Pareto contradiction is found, update artifacts/triage_verdict.json signal to RED.
     required_artifacts:
       - id: architecture_horizons
         type: file
@@ -213,27 +207,148 @@ nodes:
     gate:
       type: file_exists
       path: "artifacts/architecture_horizons.json"
+    on_success: 14_standard_escalation_check
+
+  14_standard_escalation_check:
+    type: differential_track
+    title: "Standard-to-Deep Escalation Gate"
+    conditions:
+      - name: escalate_red
+        check:
+          type: json_field
+          file: "artifacts/triage_verdict.json"
+          field: "signal"
+          operator: "eq"
+          value: "RED"
+        next: 20_deep_swarm_fanout
+      - name: proceed_to_audit
+        default: true
+        next: 08_dual_custody_alterego_audit
+
+  20_deep_swarm_fanout:
+    type: parallel_execution
+    title: "Red Tier: Deep Swarm 3-Branch Fan-Out"
+    branches:
+      triz_issue_tree_branch:
+        first_node: 21_divergent_issue_tree
+      deep_persona_metric_branch:
+        first_node: 22_persona_and_metric_grammar
+      math_horizon_branch:
+        first_node: 23_math_catalog_and_horizons
+    join: 24_synthesizer_fanin
+
+  21_divergent_issue_tree:
+    type: divergent_thinking
+    title: "Deep MECE Issue Tree & TRIZ Contradiction Audit"
+    brief:
+      purpose: "Deconstruct systemic bottlenecks into MECE hypotheses and apply TRIZ contradiction elimination (declaring secondary trade-offs)."
+      input_from: "artifacts/raw_desires.json, artifacts/operational_reality.md, artifacts/triage_verdict.json"
+      output_artifacts:
+        - "artifacts/issue_tree.json"
+        - "artifacts/issue_tree.mmd"
+      success_criteria:
+        - "issue_tree.json resolves or surfaces Pareto contradictions with explicit prune rationales"
+      effort_budget: "~600 tokens"
+    prompt: |
+      Invoke `item_expand_issue_tree` with >= 3 MECE branches. Explicitly check for false Pareto compromises (TRIZ: Segmentation, Taking Out, Beforehand Cushioning, Inversion) and declare secondary trade-offs.
+    required_artifacts:
+      - id: deep_issue_tree
+        type: file
+        path: "artifacts/issue_tree.json"
+    gate:
+      type: file_exists
+      path: "artifacts/issue_tree.json"
+    on_success: COMPLETED
+
+  22_persona_and_metric_grammar:
+    type: action
+    title: "Deep Persona Modeling & Falsifiable Metric Grammar"
+    brief:
+      purpose: "Model all stakeholder personas, pressing questions, and strict Metric Grammar quadruples."
+      input_from: "artifacts/raw_desires.json and artifacts/operational_reality.md"
+      output_artifacts:
+        - "artifacts/persona_models.json"
+        - "artifacts/metric_grammar.json"
+      success_criteria:
+        - "persona_models.json and metric_grammar.json satisfy validate_requirements.ts"
+      effort_budget: "~500 tokens"
+    prompt: |
+      Generate artifacts/persona_models.json (>= 2 personas with pressing_questions) and artifacts/metric_grammar.json.
+    required_artifacts:
+      - id: deep_persona_models
+        type: file
+        path: "artifacts/persona_models.json"
+      - id: deep_metric_grammar
+        type: file
+        path: "artifacts/metric_grammar.json"
+    gate:
+      type: file_exists
+      path: "artifacts/metric_grammar.json"
+    on_success: COMPLETED
+
+  23_math_catalog_and_horizons:
+    type: action
+    title: "Mathematical Catalog, Horizons & File Boundary Allowlist"
+    brief:
+      purpose: "Formulate mathematical loss bounds, H1/H2/H3 partitioning, and explicit Zero-Decision file boundary allowlist."
+      input_from: "artifacts/operational_reality.md"
+      output_artifacts:
+        - "artifacts/mathematical_catalog.md"
+        - "artifacts/architecture_horizons.json"
+      success_criteria:
+        - "mathematical_catalog.md includes complexity/loss formulas; architecture_horizons.json defines H1/H2/H3 and target file boundary"
+      effort_budget: "~500 tokens"
+    prompt: |
+      Draft artifacts/mathematical_catalog.md (loss functions, O(N) bounds, capacity limits) and artifacts/architecture_horizons.json (h1_core, h2_expansion, h3_aspirational, plus explicit target_file_boundary list).
+    required_artifacts:
+      - id: mathematical_catalog
+        type: file
+        path: "artifacts/mathematical_catalog.md"
+      - id: deep_architecture_horizons
+        type: file
+        path: "artifacts/architecture_horizons.json"
+    gate:
+      type: file_exists
+      path: "artifacts/architecture_horizons.json"
+    on_success: COMPLETED
+
+  24_synthesizer_fanin:
+    type: action
+    title: "Synthesizer Fan-In & Context Compaction"
+    brief:
+      purpose: "Aggregate 3-branch deep swarm outputs via a Synthesizer pass, deduplicating contradictions and keeping root context clean."
+      input_from: "21_divergent_issue_tree, 22_persona_and_metric_grammar, 23_math_catalog_and_horizons"
+      output_artifacts:
+        - "artifacts/synthesis_report.md"
+      success_criteria:
+        - "artifacts/synthesis_report.md consolidates Blocker/Major/Nit risks, TRIZ resolutions, and file boundary allowlist"
+      effort_budget: "~500 tokens"
+    prompt: |
+      Synthesize artifacts/issue_tree.json, artifacts/persona_models.json, artifacts/metric_grammar.json, artifacts/mathematical_catalog.md, and artifacts/architecture_horizons.json into a deduplicated artifacts/synthesis_report.md (categorized by Blocker/Major/Nit).
+    required_artifacts:
+      - id: synthesis_report
+        type: file
+        path: "artifacts/synthesis_report.md"
+    gate:
+      type: file_exists
+      path: "artifacts/synthesis_report.md"
     on_success: 08_dual_custody_alterego_audit
 
   08_dual_custody_alterego_audit:
     type: review
-    title: "Dual-Custody Alter Ego Audit & Decision Logging"
+    title: "Dual-Custody Clean-Context Alter Ego Audit"
     brief:
-      purpose: "Enforce democratic checks-and-balances: the author of the requirements cannot approve them. A designated Alter Ego reviews the artifacts against their own loss function (e.g. Violet for schema validity, Passionlip for resource frugality) and logs acceptance/rejection/counter-proposal via item_record_decision."
-      input_from: "07_partition_multi_horizon_architecture"
-      input_standard: "Completed artifacts from nodes 01-07"
+      purpose: "Enforce democratic checks-and-balances: an independent clean-context Alter Ego audits the artifacts and logs verdict via item_record_decision."
+      input_from: "Active tier artifacts"
       output_artifacts:
         - "artifacts/audit_verdict.json"
       success_criteria:
-        - "audit_verdict.json contains reviewer, status ('accepted' | 'counter_proposed'), and check details"
+        - "audit_verdict.json contains reviewer, status, and triage (PROPOSE_FIX | CONTEST | ESCALATE | DECLINE)"
         - "Decision recorded in artifacts/decision_ledger.json via item_record_decision"
-      effort_budget: "~1 A4 page context (~500 tokens)"
+      effort_budget: "~500 tokens"
     prompt: |
-      Have an independent Alter Ego review the architecture package:
-      1. Check whether requirements violate hardware or latency budgets.
-      2. If discrepancy found, formulate counter-proposal.
-      3. Call `item_record_decision` to log the audit result into artifacts/decision_ledger.json.
-      4. Save verdict to artifacts/audit_verdict.json.
+      Spawn an independent clean-context Alter Ego (pointer-only, zero parent history) to audit the generated artifacts against its loss function.
+      Call `item_record_decision` to log the verdict into artifacts/decision_ledger.json and save artifacts/audit_verdict.json.
     required_artifacts:
       - id: audit_verdict
         type: file
@@ -248,11 +363,9 @@ nodes:
     title: "Senpai Review: Purified Architectural Blueprint"
     review_prompt: |
       The Corrupted Grail has transformed raw desires into a purified architectural blueprint:
-      - Issue Tree DAG: artifacts/issue_tree.json & artifacts/issue_tree.mmd
-      - Personas & Pressing Questions: artifacts/persona_models.json
-      - Standardized Metric Grammar: artifacts/metric_grammar.json
-      - Mathematical Catalog: artifacts/mathematical_catalog.md
-      - Horizon Roadmap: artifacts/architecture_horizons.json
+      - Triage Verdict: artifacts/triage_verdict.json
+      - Metric Grammar: artifacts/metric_grammar.json
+      - Issue Tree / Horizons / Synthesis (Standard & Deep tiers): artifacts/
       - Forensic Audit Verdict: artifacts/audit_verdict.json
       Confirm if the purified architecture is ready for implementation handoff.
     required_params:
@@ -260,4 +373,4 @@ nodes:
         type: boolean
         description: "Set to true to approve the architecture package"
     on_approval: COMPLETED
-    on_rejection: 01_intake_raw_desires
+    on_rejection: 08_dual_custody_alterego_audit

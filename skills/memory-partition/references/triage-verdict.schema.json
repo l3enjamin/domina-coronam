@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MemoryPartitionTriageVerdict",
+  "type": "object",
+  "required": ["signal", "files_read", "findings", "escalation_reason"],
+  "properties": {
+    "signal": {
+      "type": "string",
+      "enum": ["GREEN", "YELLOW", "RED"],
+      "description": "Traffic-light escalation signal: GREEN (micro pass/minor fix), YELLOW (standard parallel partition), RED (deep swarm + aurea-poculum)."
+    },
+    "files_read": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^.+:\\d+-\\d+$"
+      },
+      "description": "Verified file ranges read by the partition validator in 'path:start-end' format."
+    },
+    "contradiction_detected": {
+      "type": "boolean",
+      "description": "True if an unresolvable Pareto or architectural contradiction was detected."
+    },
+    "escalation_reason": {
+      "type": "string",
+      "description": "Concise justification for the chosen traffic-light signal."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "scope", "claim", "evidence"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["Blocker", "Major", "Nit"] },
+          "scope": { "type": "string", "description": "Target file path and line range or section header." },
+          "claim": { "type": "string" },
+          "evidence": { "type": "string", "description": "Concrete file/symbol/spec reference backing the finding." },
+          "triage": { "type": "string", "enum": ["PROPOSE_FIX", "CONTEST", "ESCALATE", "DECLINE"] },
+          "triage_rationale": { "type": "string" }
+        }
+      }
+    },
+    "settled_finding_ids": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Previously contested or accepted-risk finding IDs that must not be reopened."
+    }
+  }
+}

@@ -19,12 +19,14 @@ dependencies:
 > 2. **Divergent-Thinking Issue Tree (MECE Hypothesis DAG)**: LLMs naturally greedily jump to nearest tokens rather than optimal solutions. We force structured divergent thinking via `item_expand_issue_tree`, constructing MECE issue trees with explicit pruning rationales and visual Mermaid outputs (`artifacts/issue_tree.mmd`).
 > 3. **Design Thinking Grounding**: Implements the 7-stage Design Thinking protocol distilled from industrial product research: Operational Reality -> Persona Archetypes -> Pressing Questions -> Metric Grammar -> Mathematical Catalog -> Horizon Partitioning -> Dual-Custody Audit.
 > 4. **Standardized Metric Grammar**: Banishes subjective descriptions. All acceptance criteria must be expressed as strict four-tuples: `(metric_name, comparison_operator, threshold_value, evaluation_window)`.
-> 5. **Dual-Custody Democratic Validation**: The author agent cannot unilaterally validate its own requirements spec. Dual-custody review by a peer Alter Ego is enforced and forensic decision trails are immutably logged via `item_record_decision`.
+> 5. **Dynamic Traffic-Light Scaling (Micro -> Standard -> Deep Swarm)**: Always start at Micro (`memory-partition` clean-context triage) to prevent context bloat. `GREEN` fast-tracks to lightweight metrics; `YELLOW` triggers 2-branch `parallel_execution` fan-out; `RED` escalates to 3-branch Deep Swarm + TRIZ contradiction elimination + Synthesizer fan-in.
+> 6. **Dual-Custody Democratic Validation**: The author agent cannot unilaterally validate its own requirements spec. Clean-context review by a peer Alter Ego is enforced and forensic decision trails are immutably logged via `item_record_decision`.
 
 ## Bundled Resources & Tooling
 - **Design Thinking Doctrine**: [references/design-thinking-doctrine.md](references/design-thinking-doctrine.md)
 - **Divergent Issue Tree Guide**: [references/divergent-issue-tree-guide.md](references/divergent-issue-tree-guide.md)
 - **HVE Hypothesis Framework**: [references/hve-hypothesis-framework.md](references/hve-hypothesis-framework.md)
+- **Memory Partition Rubric**: [../memory-partition/references/partition-rubric.md](../memory-partition/references/partition-rubric.md)
 - **Requirements Validator**: [scripts/validate_requirements.ts](scripts/validate_requirements.ts)
 
 ## Instructions
@@ -40,11 +42,14 @@ dependencies:
    - **IF `type == "prompt"`:**
      - **EXECUTE — Workstation brief & output requirements.**
      - **SUBMIT — Tool `item_submit_result` with generated artifacts and parameters.**
+   - **IF `type == "fork"`:**
+     - **DISPATCH — Spawn parallel subagents via `invoke_subagent` for each branch.**
+     - **CLAIM — Each subagent calls `item_claim_branch` and executes its branch until `COMPLETED`.**
    - **IF `type == "divergent_thinking"`:**
      - **CONSTRUCT — MECE Issue Tree via `item_expand_issue_tree`.**
      - **SUBMIT — Tool `item_submit_result` with issue tree results.**
    - **IF `type == "review"`:**
-     - **AUDIT — Alter Ego dual-custody audit and log via `item_record_decision`.**
+     - **AUDIT — Clean-context Alter Ego dual-custody audit and log via `item_record_decision`.**
      - **APPROVE — Tool `item_approve_checkpoint` (approved: true/false).**
    - **IF `type == "checkpoint"`:**
      - **CHECKPOINT — Senpai review gate.**

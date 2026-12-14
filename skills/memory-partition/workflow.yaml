@@ -1,0 +1,213 @@
+name: memory-partition
+version: "1.0.0"
+initial_node: 01_micro_partition_review
+
+complexity_threshold:
+  layers: 3
+  nodes: 10
+
+variables:
+  target_path: ""
+  line_range: "full file"
+  standard_path: ""
+
+nodes:
+  01_micro_partition_review:
+    type: action
+    title: "Micro Clean-Context Partition Review"
+    brief:
+      purpose: "Run a single zero-context read-only adversarial validation pass to avoid upfront complexity guessing and prevent context bloat."
+      input_from: "User or parent workflow (pointer-only: target_path, line_range, standard_path)"
+      input_standard: "Valid target_path; no parent conversation history passed to validator"
+      output_artifacts:
+        - "artifacts/triage_verdict.json"
+      success_criteria:
+        - "artifacts/triage_verdict.json conforms to references/triage-verdict.schema.json with signal in {GREEN, YELLOW, RED} and non-empty files_read"
+      effort_budget: "~1 A4 page context (~500 tokens)"
+    prompt: |
+      Spawn ONE clean-context read-only subagent via `invoke_subagent`:
+      - Pass ONLY: target_path={{target_path}}, line_range={{line_range}}, standard_path={{standard_path}}, and references/partition-rubric.md.
+      - Do NOT pass parent conversation history or author rationale.
+      - Require structured JSON matching references/triage-verdict.schema.json.
+      - Apply objective GREEN / YELLOW / RED tripwires from references/partition-rubric.md.
+      Write the result to artifacts/triage_verdict.json.
+    required_artifacts:
+      - id: triage_verdict
+        type: file
+        path: "artifacts/triage_verdict.json"
+    gate:
+      type: file_exists
+      path: "artifacts/triage_verdict.json"
+    on_success: 02_traffic_light_router
+
+  02_traffic_light_router:
+    type: differential_track
+    title: "Traffic-Light Escalation Router"
+    conditions:
+      - name: green_micro_pass
+        check:
+          type: json_field
+          file: "artifacts/triage_verdict.json"
+          field: "signal"
+          operator: "eq"
+          value: "GREEN"
+        next: 03_micro_fix_and_close
+      - name: yellow_standard_fanout
+        check:
+          type: json_field
+          file: "artifacts/triage_verdict.json"
+          field: "signal"
+          operator: "eq"
+          value: "YELLOW"
+        next: 10_standard_partition_fork
+      - name: red_deep_swarm
+        check:
+          type: json_field
+          file: "artifacts/triage_verdict.json"
+          field: "signal"
+          operator: "eq"
+          value: "RED"
+        next: 20_deep_swarm_handoff
+      - name: default_fallback
+        default: true
+        next: 10_standard_partition_fork
+
+  03_micro_fix_and_close:
+    type: action
+    title: "Micro Tier Resolution & Close"
+    brief:
+      purpose: "Resolve any minor Nits locally without spawning additional subagents or synthesizer overhead."
+      input_from: "01_micro_partition_review (artifacts/triage_verdict.json)"
+      output_artifacts:
+        - "artifacts/triage_verdict.json"
+      success_criteria:
+        - "Any accepted Nits fixed or declined; verdict finalized at Micro tier"
+      effort_budget: "~300 tokens"
+    prompt: |
+      Signal is GREEN. Review findings in artifacts/triage_verdict.json:
+      - Apply any minor local fixes directly, or record DECLINE/CONTEST with citation.
+      - Do not spawn additional reviewers.
+    on_success: COMPLETED
+
+  10_standard_partition_fork:
+    type: parallel_execution
+    title: "Standard Tier Orthogonal Partition Fan-Out"
+    branches:
+      comprehension_partition:
+        first_node: 11_comprehension_partition
+      readiness_partition:
+        first_node: 12_readiness_partition
+    join: 13_standard_fanin_check
+
+  11_comprehension_partition:
+    type: action
+    title: "Clean-Context Comprehension & Ambiguity Audit"
+    brief:
+      purpose: "Paraphrase the target artifact without external context to expose unstated assumptions and clarity gaps."
+      input_from: "target_path={{target_path}}, line_range={{line_range}}"
+      output_artifacts:
+        - "artifacts/partition_comprehension.json"
+      success_criteria:
+        - "artifacts/partition_comprehension.json contains paraphrase, files_read, and structured findings"
+      effort_budget: "~500 tokens"
+    prompt: |
+      Spawn a clean-context subagent to audit {{target_path}} ({{line_range}}) for self-containment and clarity.
+      Require a 2-4 sentence paraphrase plus structured findings matching references/triage-verdict.schema.json.
+      Save to artifacts/partition_comprehension.json.
+    required_artifacts:
+      - id: partition_comprehension
+        type: file
+        path: "artifacts/partition_comprehension.json"
+    gate:
+      type: file_exists
+      path: "artifacts/partition_comprehension.json"
+    on_success: COMPLETED
+
+  12_readiness_partition:
+    type: action
+    title: "Clean-Context Feasibility & Boundary Audit"
+    brief:
+      purpose: "Verify file boundaries, edge cases, test coverage, and zero-decision readiness."
+      input_from: "target_path={{target_path}}, line_range={{line_range}}, standard_path={{standard_path}}"
+      output_artifacts:
+        - "artifacts/partition_readiness.json"
+      success_criteria:
+        - "artifacts/partition_readiness.json contains files_read and structured findings"
+      effort_budget: "~500 tokens"
+    prompt: |
+      Spawn a clean-context subagent to audit {{target_path}} ({{line_range}}) against {{standard_path}} for boundary violations, missing edge cases, and implementation readiness.
+      Save structured JSON to artifacts/partition_readiness.json.
+    required_artifacts:
+      - id: partition_readiness
+        type: file
+        path: "artifacts/partition_readiness.json"
+    gate:
+      type: file_exists
+      path: "artifacts/partition_readiness.json"
+    on_success: COMPLETED
+
+  13_standard_fanin_check:
+    type: action
+    title: "Direct Fan-In Triage & Escalation Check"
+    brief:
+      purpose: "Merge 2-partition outputs directly (no Synthesizer needed below 3 partitions) and triage into PROPOSE_FIX, CONTEST, ESCALATE, or DECLINE."
+      input_from: "artifacts/partition_comprehension.json and artifacts/partition_readiness.json"
+      output_artifacts:
+        - "artifacts/triage_verdict.json"
+      success_criteria:
+        - "artifacts/triage_verdict.json updated with merged triaged findings and updated signal (YELLOW or RED)"
+      effort_budget: "~500 tokens"
+    prompt: |
+      Merge artifacts/partition_comprehension.json and artifacts/partition_readiness.json directly:
+      1. Classify each finding as PROPOSE_FIX, CONTEST (with checkable citation), ESCALATE, or DECLINE.
+      2. If any Blocker or unresolvable Pareto contradiction was discovered, set signal to "RED"; otherwise keep "YELLOW".
+      3. Save updated artifacts/triage_verdict.json.
+    required_artifacts:
+      - id: triage_verdict_merged
+        type: file
+        path: "artifacts/triage_verdict.json"
+    gate:
+      type: file_exists
+      path: "artifacts/triage_verdict.json"
+    on_success: 14_standard_escalation_router
+
+  14_standard_escalation_router:
+    type: differential_track
+    title: "Standard-to-Deep Escalation Check"
+    conditions:
+      - name: escalate_to_red
+        check:
+          type: json_field
+          file: "artifacts/triage_verdict.json"
+          field: "signal"
+          operator: "eq"
+          value: "RED"
+        next: 20_deep_swarm_handoff
+      - name: stay_standard
+        default: true
+        next: 15_standard_checkpoint
+
+  15_standard_checkpoint:
+    type: checkpoint
+    title: "Senpai Review: Standard Partition Triage"
+    review_prompt: |
+      Standard Tier memory-partition audit completed.
+      Review triaged findings (PROPOSE_FIX / CONTEST / ESCALATE / DECLINE) in artifacts/triage_verdict.json.
+      Approve to apply accepted fixes and conclude, or reject to re-triage findings.
+    required_params:
+      - name: approved
+        type: boolean
+        description: "Set to true to approve standard tier resolution"
+    on_approval: COMPLETED
+    on_rejection: 13_standard_fanin_check
+
+  20_deep_swarm_handoff:
+    type: handoff
+    title: "Escalate RED Verdict to Aurea Poculum Deep Swarm"
+    handoff_target:
+      skill_name: "aurea-poculum"
+      workflow_path: "skills/aurea-poculum/workflow.yaml"
+      intake_node: "01_intake_raw_desires"
+      handoff_artifact: "artifacts/triage_verdict.json"
+      fallback_instructions: "Activate aurea-poculum in Deep Swarm mode using artifacts/triage_verdict.json as input."
+    on_success: COMPLETED
