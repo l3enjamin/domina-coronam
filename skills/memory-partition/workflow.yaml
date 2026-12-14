@@ -4,7 +4,7 @@ initial_node: 01_micro_partition_review
 
 complexity_threshold:
   layers: 3
-  nodes: 8
+  nodes: 10
 
 variables:
   target_path: ""
@@ -193,21 +193,21 @@ nodes:
     review_prompt: |
       Standard Tier memory-partition audit completed.
       Review triaged findings (PROPOSE_FIX / CONTEST / ESCALATE / DECLINE) in artifacts/triage_verdict.json.
-      Approve to apply accepted fixes and conclude, or reject to re-run partitions.
+      Approve to apply accepted fixes and conclude, or reject to re-triage findings.
     required_params:
       - name: approved
         type: boolean
         description: "Set to true to approve standard tier resolution"
     on_approval: COMPLETED
-    on_rejection: 10_standard_partition_fork
+    on_rejection: 13_standard_fanin_check
 
   20_deep_swarm_handoff:
     type: handoff
     title: "Escalate RED Verdict to Aurea Poculum Deep Swarm"
     handoff_target:
       skill_name: "aurea-poculum"
-      workflow_path: "../aurea-poculum/workflow.yaml"
-      intake_node: "20_deep_swarm_fanout"
+      workflow_path: "skills/aurea-poculum/workflow.yaml"
+      intake_node: "01_intake_raw_desires"
       handoff_artifact: "artifacts/triage_verdict.json"
       fallback_instructions: "Activate aurea-poculum in Deep Swarm mode using artifacts/triage_verdict.json as input."
     on_success: COMPLETED

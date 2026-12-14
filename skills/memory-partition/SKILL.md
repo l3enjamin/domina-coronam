@@ -47,7 +47,7 @@ dependencies:
      - **CHECKPOINT — Present triaged findings to Senpai.**
      - **APPROVE — Tool `item_approve_checkpoint` (approved: true/false).**
    - **IF `type == "handoff"`:**
-     - **HANDOFF — Complete current session and initialize `aurea-poculum` at `20_deep_swarm_fanout`.**
+     - **HANDOFF — Complete current session and initialize `aurea-poculum` at `01_intake_raw_desires`.**
    - **IF `type == "completed"`:**
      - **BREAK — Loop complete.**
 

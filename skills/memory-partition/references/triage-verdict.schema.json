@@ -11,6 +11,7 @@
     },
     "files_read": {
       "type": "array",
+      "minItems": 1,
       "items": {
         "type": "string",
         "pattern": "^.+:\\d+-\\d+$"

@@ -4,7 +4,7 @@ initial_node: 01_intake_raw_desires
 
 complexity_threshold:
   layers: 4
-  nodes: 14
+  nodes: 16
 
 variables:
   project_vision: ""
@@ -231,7 +231,7 @@ nodes:
     branches:
       triz_issue_tree_branch:
         first_node: 21_divergent_issue_tree
-      persona_metric_branch:
+      deep_persona_metric_branch:
         first_node: 22_persona_and_metric_grammar
       math_horizon_branch:
         first_node: 23_math_catalog_and_horizons
@@ -373,4 +373,4 @@ nodes:
         type: boolean
         description: "Set to true to approve the architecture package"
     on_approval: COMPLETED
-    on_rejection: 02_micro_reality_and_triage
+    on_rejection: 08_dual_custody_alterego_audit
