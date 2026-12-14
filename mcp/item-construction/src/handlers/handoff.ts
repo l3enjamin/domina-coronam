@@ -1,5 +1,5 @@
 import { existsSync } from "fs";
-import { delimiter, resolve } from "path";
+import { delimiter, dirname, resolve } from "path";
 import {
   NodeHandler,
   WorkflowNode,
@@ -11,6 +11,7 @@ import {
   HandoffTarget
 } from "../types";
 import { interpolateTemplate } from "../engine/template";
+import { getWorkspaceRoot } from "../security";
 
 const SAFE_SKILL_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 
@@ -38,7 +39,12 @@ export class HandoffHandler implements NodeHandler {
     // Check target workflow existence
     const potentialPaths: string[] = [];
     if (rawTarget.workflow_path) {
-      potentialPaths.push(resolve(context.cwd, interpolateTemplate(rawTarget.workflow_path, vars)));
+      // A relative workflow_path is tried against the scaffold's own directory first,
+      // then the workspace root, then the session state directory (legacy behaviour).
+      const rel = interpolateTemplate(rawTarget.workflow_path, vars);
+      for (const base of [dirname(state.scaffold_path), getWorkspaceRoot(), context.cwd]) {
+        potentialPaths.push(resolve(base, rel));
+      }
     }
     // Only build skill-name based paths from a name that cannot traverse directories.
     if (SAFE_SKILL_NAME.test(skillName)) {

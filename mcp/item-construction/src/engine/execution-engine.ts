@@ -4,7 +4,8 @@ import {
   StepSubmission,
   GateResult,
   ExecutionContext,
-  BranchState
+  BranchState,
+  WorkflowDefinition
 } from "../types";
 import { parseWorkflowScaffold } from "../scaffold/parser";
 import { StateManager } from "../state/state-manager";
@@ -21,6 +22,21 @@ export class ExecutionEngine {
   constructor(stateManager?: StateManager, registry?: NodeHandlerRegistry) {
     this.stateManager = stateManager || new StateManager();
     this.registry = registry || defaultRegistry;
+  }
+
+  /**
+   * Moves the main cursor. Entering a parallel_execution node always starts a fresh
+   * fan-out: branch state left over from an earlier pass (for example after a
+   * checkpoint rejection loops back to the fork) is discarded so the branches really re-run.
+   */
+  private moveMainCursor(state: SessionState, workflow: WorkflowDefinition, nodeId: string): void {
+    const target = workflow.nodes[nodeId];
+    if (target?.type === "parallel_execution" && target.branches) {
+      for (const bId of Object.keys(target.branches)) {
+        delete state.branches[bId];
+      }
+    }
+    state.cursor.current_node = nodeId;
   }
 
   initSession(
@@ -123,7 +139,7 @@ export class ExecutionEngine {
       if (branchId) {
         state.branches[branchId].cursor.current_node = evalResult.transition;
       } else {
-        state.cursor.current_node = evalResult.transition;
+        this.moveMainCursor(state, workflow, evalResult.transition);
       }
 
       this.stateManager.saveState(state);
@@ -261,13 +277,13 @@ export class ExecutionEngine {
             siblingIds.length > 0 &&
             siblingIds.every(id => state.branches[id]?.status === "COMPLETED")
           ) {
-            state.cursor.current_node = branch.join_node || parentNode?.on_success || "COMPLETED";
+            this.moveMainCursor(state, workflow, branch.join_node || parentNode?.on_success || "COMPLETED");
           }
         } else {
           branch.cursor.current_node = nextNode;
         }
       } else {
-        state.cursor.current_node = nextNode;
+        this.moveMainCursor(state, workflow, nextNode);
         if (nextNode === "COMPLETED") {
           state.status = "COMPLETED";
           state.cursor.status = "COMPLETED";
@@ -335,7 +351,7 @@ export class ExecutionEngine {
     const nextNode = approved
       ? (node.on_approval || node.on_success || "COMPLETED")
       : (node.on_rejection || node.on_failure || checkpointId);
-    state.cursor.current_node = nextNode;
+    this.moveMainCursor(state, workflow, nextNode);
     if (nextNode === "COMPLETED") {
       state.status = "COMPLETED";
     }
