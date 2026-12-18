@@ -335,7 +335,7 @@ nodes:
     on_success: 08_dual_custody_alterego_audit
 
   08_dual_custody_alterego_audit:
-    type: review
+    type: action
     title: "Dual-Custody Clean-Context Alter Ego Audit"
     brief:
       purpose: "Enforce democratic checks-and-balances: an independent clean-context Alter Ego audits the artifacts and logs verdict via item_record_decision."
